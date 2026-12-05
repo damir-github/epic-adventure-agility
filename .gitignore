@@ -1,0 +1,31 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Claude Code (personal, machine-local settings)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Dependencies / build output
+node_modules/
+dist/
+build/
+out/
+bin/
+obj/
+coverage/
+*.log
+__pycache__/
+.venv/
