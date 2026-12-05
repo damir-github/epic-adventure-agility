@@ -7,6 +7,9 @@ Guidance for Claude Code when working in this repository.
 **Epic Adventure Agility** — new project; the tech stack and structure are not decided yet.
 Update this file as soon as the stack, build commands and layout are set.
 
+A mobile app for Epic Adventure's dog-agility video courses (web counterpart: https://epic-adventure.thinkific.com/).
+Product docs live in `docs/`; the functional specification is `docs/functional-specification.md`.
+
 - Remote: https://github.com/damir-github/epic-adventure-agility
 - Development branch: `mvp` (feature branches start here)
 - Stable branch: `main`
