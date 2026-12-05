@@ -8,7 +8,8 @@ Guidance for Claude Code when working in this repository.
 Update this file as soon as the stack, build commands and layout are set.
 
 - Remote: https://github.com/damir-github/epic-adventure-agility
-- Default branch: `main`
+- Development branch: `mvp` (feature branches start here)
+- Stable branch: `main`
 
 ## Commands
 
@@ -21,13 +22,15 @@ Update this file as soon as the stack, build commands and layout are set.
 
 ## Git strategy
 
-`main` is the development branch: it holds the latest integrated work and should always build.
-There is no separate `develop` or release branch.
+Two long-lived branches:
 
-**Every feature gets its own branch**, cut from an up-to-date `main`:
+- **`mvp`** is the development branch: it holds the latest integrated work and should always build.
+- **`main`** is the stable branch: it only receives `mvp` through a pull request when a milestone is ready.
+
+**Every feature gets its own branch**, cut from an up-to-date `mvp`:
 
 ```
-git switch main
+git switch mvp
 git pull
 git switch -c feature/<short-name>
 ```
@@ -45,14 +48,15 @@ Workflow:
 
 1. One branch = one feature. Don't mix unrelated changes; start a new branch instead.
 2. Commit small, focused steps with imperative-mood messages ("Add player jump").
-3. Keep the branch current: `git pull --rebase origin main` before pushing if `main` moved.
-4. Push the branch and open a pull request into `main`.
+3. Keep the branch current: `git pull --rebase origin mvp` before pushing if `mvp` moved.
+4. Push the branch and open a pull request into `mvp` (`--base mvp`).
 5. Merge with **squash merge** once it builds and is reviewed, then delete the branch.
 
 Rules for Claude:
 
-- Never commit directly to `main`; when starting work on `main`, create the right branch first.
-- Never force-push `main`. Force-push (`--force-with-lease`) only on your own feature branch.
+- Never commit directly to `mvp` or `main`; when starting work, create the right branch from `mvp` first.
+- Feature pull requests always target `mvp`, never `main`.
+- Never force-push `mvp` or `main`. Force-push (`--force-with-lease`) only on your own feature branch.
 - Don't merge pull requests unless explicitly asked.
 
 ## Conventions
