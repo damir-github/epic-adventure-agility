@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Functional specification (mobile app + admin web app) |
-| **Version** | 0.7 (draft, for refinement) |
+| **Version** | 0.8 (draft, for refinement) |
 | **Date** | 2026-12-06 |
 | **Status** | Draft |
 | **Related web school** | https://epic-adventure.thinkific.com/ (separate product, not integrated) |
@@ -19,6 +19,7 @@
 | 0.5 | 2026-12-06 | Warm-up and cool-down exercises are generic content, not part of any course: the admin creates them and composes the blocks; every workout includes the blocks automatically and the user can skip them while running the workout. Their videos play for every signed-in user. Level rule defined: beginner dogs → basic exercises; intermediate and advanced dogs → basic and advanced exercises. User data is stored on the server and synced across the user's devices (former P-21 moved into the MVP); a started workout survives loss of signal. Device limit: reinstalling on the same phone keeps its place, unused devices are released after 60 days, and users can sign out their own devices (device list from P-20). Admin statistics are totals only. Screenshot/recording block limited to video screens. Plan repeats get an end; new flow for planning, training and reviewing. |
 | 0.6 | 2026-12-06 | Dog profile: name, date of birth and experience level are required. Prerequisites always reference exercises in the same course. Performance ratings apply only to course exercises, not to warm-up and cool-down exercises. Review fixes: corrected FR-EX-04 reference; the whole next exercise and its key are preloaded; unpublished or deleted content is handled in workouts, history and blocks; blocking signs the user out; invitation links expire after 7 days; plans follow the phone's local time; workout requirements listed in order. |
 | 0.7 | 2026-12-06 | Deleting a dog or a scheduled workout is defined; replacing a published exercise's video keeps the old one playing until the new one is ready; changing or resetting the password signs out other devices; changed terms must be accepted again; the first exercise is preloaded during the equipment checklist; last saved change wins across devices; backups kept 30 days, deleted data leaves backups within that time. Wording fixes in 7.2 and FR-WORK-09. |
+| 0.8 | 2026-12-06 | Course progress defined (X of Y exercises done per dog); countdown timer for exercises measured in time; a plan entry is completed when a session of that workout with that dog is saved that day; device limit fixed at 3 in the MVP; declining changed terms; admin can change a user's email; GDPR access requests by email; admin statistics change when users delete data; password reset by email signs out all devices. |
 
 ---
 
@@ -141,12 +142,12 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 |---|---|
 | FR-AUTH-01 | Accounts are created by the admin; the user receives an **invitation email** with a link to set a password. The link is valid for 7 days; after that the admin can resend it (FR-ADM-USER-02). |
 | FR-AUTH-02 | User signs in with email and password and can reset a forgotten password by email. |
-| FR-AUTH-03 | On first sign-in the user accepts terms and privacy policy. When either changes, the user must accept the new version on the next app start before continuing. |
+| FR-AUTH-03 | On first sign-in the user accepts terms and privacy policy. When either changes, the user must accept the new version on the next app start before continuing; a user who declines can only sign out or delete their account. |
 | FR-AUTH-04 | The user stays signed in until they sign out. |
 | FR-AUTH-05 | User can sign out and delete their account from the app (required by app stores). |
-| FR-AUTH-06 | **Device limit:** a user can be signed in on at most 3 devices at a time (default). Signing out frees the device. Reinstalling the app on the same phone keeps that phone's place (as far as the operating system allows recognising it). A device not used for 60 days is released automatically. |
+| FR-AUTH-06 | **Device limit:** a user can be signed in on at most 3 devices at a time (fixed in the MVP; making it configurable is proposal P-40). Signing out frees the device. Reinstalling the app on the same phone keeps that phone's place (as far as the operating system allows recognising it). A device not used for 60 days is released automatically. |
 | FR-AUTH-07 | When signing in on a further device, the user sees their signed-in devices (model, last use) and can sign one out to continue. The same list is available in Settings. The school can also free a device (FR-ADM-USER-06). |
-| FR-AUTH-08 | Changing the password in the app, or resetting it by email, signs the user out on all other devices. |
+| FR-AUTH-08 | Changing the password in the app signs the user out on all other devices. Resetting it by email signs the user out on all devices. |
 
 ### 5.2 Courses (COURSE)
 
@@ -156,6 +157,7 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 | FR-COURSE-02 | With no enabled courses, the user sees a short message that courses appear once enabled, and the school's contact email. |
 | FR-COURSE-03 | Course screen shows the description and sections with their exercises (thumbnail, title, level, done mark for the selected dog). |
 | FR-COURSE-04 | When access is removed, the course disappears from the app the next time it loads data. |
+| FR-COURSE-05 | **Course progress:** My courses and the course screen show "X of Y exercises done" for the selected dog, counting the course's published exercises that have a done mark. |
 
 ### 5.3 Exercises (EX)
 
@@ -193,8 +195,8 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 | FR-WORK-02 | User can edit and delete workouts. Deleting a workout that is scheduled asks for confirmation and removes its future plan entries; past sessions of that workout stay in the history (FR-LOG-05). |
 | FR-WORK-03 | **Warm-up / cool-down:** every workout automatically includes the admin's warm-up block at the start and cool-down block at the end. The user does not add or edit them; they are shown as one collapsible item each and always use the admin's current version. |
 | FR-WORK-04 | **Run a workout** with a chosen dog (default: the selected dog). Before starting, an **equipment checklist** lists the equipment of all exercises. Exercises are shown one after another (video, steps, sets/repetitions) with Next / Previous; the screen stays awake. |
-| FR-WORK-05 | **Training mode:** a set/repetition counter, a rest timer that starts after each set, and audio cues (sound / voice) for rest end and next exercise, which can be muted. |
-| FR-WORK-06 | When an exercise is completed in a running workout (all sets counted or "Done" tapped), it is **automatically marked done** for the dog. Skipped exercises are not marked. Done exercises can be added to workouts again; doing them again updates the date last done. |
+| FR-WORK-05 | **Training mode:** a set/repetition counter, a countdown timer for exercises measured in time (the set counts as done when it ends), a rest timer that starts after each set, and audio cues (sound / voice) for rest end and next exercise, which can be muted. |
+| FR-WORK-06 | When an exercise is completed in a running workout (all sets counted, including timed sets, or "Done" tapped), it is **automatically marked done** for the dog. Skipped exercises are not marked. Done exercises can be added to workouts again; doing them again updates the date last done. |
 | FR-WORK-07 | **Rate and note:** after each course exercise the user can rate the dog's performance (1–5 stars) and add a note, **written or audio** (recorded in the app, up to 2 minutes). Rating and notes are optional and are saved in the session. Warm-up and cool-down exercises are not rated. |
 | FR-WORK-08 | Finishing or leaving a running workout saves a **session** (FR-LOG-01). |
 | FR-WORK-09 | If access to a course is removed, or an exercise is unpublished or deleted by the admin, the affected exercises in workouts are shown as "not available" and skipped. They come back if access returns or the exercise is published again. |
@@ -210,6 +212,7 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 | FR-PLAN-03 | **Calendar** view (week / month) shows planned and completed workouts per dog. |
 | FR-PLAN-04 | Optional **reminder** at a chosen time on planned days (local notification). Reminders fire on each of the user's devices where reminders are switched on in Settings. |
 | FR-PLAN-05 | Planned days and reminder times follow the phone's local time zone. |
+| FR-PLAN-06 | A planned workout counts as **completed** when a session of that workout with that dog is saved on that day, whether it was started from Today, the calendar or the workouts list. |
 
 ### 5.7 Training log (LOG)
 
@@ -277,6 +280,7 @@ Payment happens **outside** the system (e.g. web school, bank transfer). The adm
 | FR-ADM-USER-04 | The system records who changed a user's access and when. |
 | FR-ADM-USER-05 | Block a user and delete a user with their data. Blocking signs the user out on all devices immediately; a blocked user cannot sign in or play videos until unblocked. |
 | FR-ADM-USER-06 | On the user's page, see the user's signed-in devices (model, last use) and sign one out to free a place under the device limit. |
+| FR-ADM-USER-07 | Change a user's email address (used for sign-in); the user is informed at both the old and the new address. |
 
 ### 6.4 Feedback (ADM-FEED)
 
@@ -289,7 +293,7 @@ Payment happens **outside** the system (e.g. web school, bank transfer). The adm
 | ID | Requirement |
 |---|---|
 | FR-ADM-STAT-01 | **Dashboard:** active users (last 7 / 30 days), sessions per week, most-trained exercises, and drop-off (users with access who have not trained for 14 days or more), filterable by course and period. |
-| FR-ADM-STAT-02 | Statistics are **totals only**, computed from sessions and done marks. The admin does not see individual users' dogs, sessions, ratings or notes (written or audio). On a user's page the admin sees only the date the user last trained. |
+| FR-ADM-STAT-02 | Statistics are **totals only**, computed from sessions and done marks. The admin does not see individual users' dogs, sessions, ratings or notes (written or audio). On a user's page the admin sees only the date the user last trained. When users delete a dog or their account, those sessions also leave the statistics, so past totals can change. |
 
 ---
 
@@ -364,7 +368,7 @@ Admin unticks the course → the course disappears from the app at next load; vi
 | NFR-01 | Mobile app for **iOS and Android** (current and previous major OS version), phone, portrait (landscape for fullscreen video). |
 | NFR-02 | Admin web app works in current desktop Chrome, Edge, Safari and Firefox. |
 | NFR-03 | All traffic over HTTPS; passwords stored hashed; tokens in the phone's secure storage. |
-| NFR-04 | GDPR: consent to terms/privacy, account deletion (including dogs, sessions and audio notes), data hosted in the EU. |
+| NFR-04 | GDPR: consent to terms/privacy, account deletion (including dogs, sessions and audio notes), data hosted in the EU. Requests for a copy of personal data are made to the school's contact email and handled by the school within the legal deadline (an in-app export is not part of the MVP). |
 | NFR-05 | Daily backups of database, original videos and audio notes, kept for 30 days. Deleted accounts and data disappear from backups within those 30 days. |
 | NFR-06 | The app needs an internet connection to load content; a running workout survives loss of signal (FR-SYNC-02). Full offline use is a proposal (P-01). |
 | NFR-07 | English only; texts kept outside the code so translation is possible later. |
