@@ -4,13 +4,16 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**Epic Adventure Agility** — new project; the tech stack and structure are not decided yet.
-Update this file as soon as the stack, build commands and layout are set.
+**Epic Adventure Agility** — new project; no code yet. The planned stack (see `docs/technical-specification.md`):
+native iOS (Swift/SwiftUI) and Android (Kotlin/Compose) apps; Node.js/TypeScript API and worker (NestJS, PostgreSQL,
+Redis/BullMQ, ffmpeg); React + Vite admin web app; pnpm monorepo (`apps/`, `packages/`, `infra/`). Hosting is still open.
+Update this file with build commands and the real layout once code exists.
 
 A mobile app with exercise-based dog-agility courses, plus an admin web app that manages content,
 videos and per-user course access. Separate from (not synced with) the Thinkific web school
 https://epic-adventure.thinkific.com/.
-Product docs live in `docs/`; the functional specification is `docs/functional-specification.md`.
+Product docs live in `docs/`; the functional specification is `docs/functional-specification.md`,
+the technical specification is `docs/technical-specification.md`.
 
 - Remote: https://github.com/damir-github/epic-adventure-agility
 - Development branch: `mvp` (feature branches start here)
