@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Functional specification (mobile app + admin web app) |
-| **Version** | 0.8 (draft, for refinement) |
+| **Version** | 0.9 (draft, for refinement) |
 | **Date** | 2026-12-06 |
 | **Status** | Draft |
 | **Related web school** | https://epic-adventure.thinkific.com/ (separate product, not integrated) |
@@ -20,6 +20,7 @@
 | 0.6 | 2026-12-06 | Dog profile: name, date of birth and experience level are required. Prerequisites always reference exercises in the same course. Performance ratings apply only to course exercises, not to warm-up and cool-down exercises. Review fixes: corrected FR-EX-04 reference; the whole next exercise and its key are preloaded; unpublished or deleted content is handled in workouts, history and blocks; blocking signs the user out; invitation links expire after 7 days; plans follow the phone's local time; workout requirements listed in order. |
 | 0.7 | 2026-12-06 | Deleting a dog or a scheduled workout is defined; replacing a published exercise's video keeps the old one playing until the new one is ready; changing or resetting the password signs out other devices; changed terms must be accepted again; the first exercise is preloaded during the equipment checklist; last saved change wins across devices; backups kept 30 days, deleted data leaves backups within that time. Wording fixes in 7.2 and FR-WORK-09. |
 | 0.8 | 2026-12-06 | Course progress defined (X of Y exercises done per dog); countdown timer for exercises measured in time; a plan entry is completed when a session of that workout with that dog is saved that day; device limit fixed at 3 in the MVP; declining changed terms; admin can change a user's email; GDPR access requests by email; admin statistics change when users delete data; password reset by email signs out all devices. |
+| 0.9 | 2026-12-06 | Exercises can have optional photos (e.g. setup, handler position) with captions: shown on the exercise screen and in a fullscreen viewer, uploaded, ordered and captioned in the admin exercise editor. |
 
 ---
 
@@ -67,7 +68,7 @@ All parts are in scope of this project.
 | **User** | Dog handler using the mobile app. |
 | **Course** | A set of exercises on one topic, grouped into sections. The unit of access. |
 | **Section** | A group of exercises within a course. |
-| **Exercise** | A single drill with a video, short steps and a few attributes. The core content unit. |
+| **Exercise** | A single drill with a video, optional photos, short steps and a few attributes. The core content unit. |
 | **Access** | Admin decision that a user may use a course. |
 | **Workout** | A user's own ordered list of exercises with sets, repetitions and rest, run with one of the user's dogs. |
 | **Generic exercise** | An exercise that belongs to no course and applies to any course; used in the warm-up and cool-down blocks. |
@@ -107,6 +108,7 @@ Course   (title, cover image, short description, status)
 └── Section   (title, order)
     └── Exercise
         ├── Video (one, required)
+        ├── Photos (0–6, optional; each with an optional caption, in a set order)
         ├── Steps (3–5 short lines)
         ├── Goal (one sentence)
         ├── Common mistakes (short list, optional)
@@ -163,12 +165,13 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 
 | ID | Requirement |
 |---|---|
-| FR-EX-01 | Exercise screen: video, steps, goal, common mistakes, skill category, equipment, level, suitable for, minimum age, contraindications, prerequisites (linked; always in the same course), default sets/repetitions/rest, safety note. Empty optional fields are hidden. |
+| FR-EX-01 | Exercise screen: video, photos, steps, goal, common mistakes, skill category, equipment, level, suitable for, minimum age, contraindications, prerequisites (linked; always in the same course), default sets/repetitions/rest, safety note. Empty optional fields are hidden. |
 | FR-EX-02 | Video controls: play/pause, seek, fullscreen (landscape), slow motion (0.5× and 0.25×). |
 | FR-EX-03 | "Next / previous exercise" within the section. |
 | FR-EX-04 | Exercises done with the selected dog show a **done** mark and the date last done, in the course and in the exercise browser. Done marks are set automatically from workouts (FR-WORK-06); there is no manual marking. |
 | FR-EX-05 | **Exercise browser:** all exercises of the user's enabled courses in one list, with search by title and filters by skill category, level and equipment. |
 | FR-EX-06 | "Add to workout" from the exercise screen and the browser, also for exercises already done. |
+| FR-EX-07 | **Photos:** an exercise's photos are shown as a row of thumbnails under the goal on the exercise screen, in the admin's order. Tapping one opens a fullscreen viewer with the caption, swipe to the next photo and pinch to zoom. Without photos the row is hidden. |
 
 ### 5.4 Dog profile (DOG)
 
@@ -267,6 +270,7 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 | FR-ADM-CONT-06 | Compose the **warm-up block** and **cool-down block** from generic exercises: pick, order and set default sets/repetitions/duration. Changes apply to all users' workouts. |
 | FR-ADM-CONT-07 | Before unpublishing or deleting a course or exercise, the admin sees how many users' workouts contain it. A generic exercise cannot be unpublished or deleted while a warm-up or cool-down block uses it. |
 | FR-ADM-CONT-08 | **Replace the video** of a published exercise: the old video keeps playing for users until the new one is processed and "ready", then the exercise switches to the new video. |
+| FR-ADM-CONT-09 | **Photos:** in the exercise editor, add up to 6 photos (JPEG, PNG or HEIC, up to 15 MB each), add or edit a caption (up to 120 characters), reorder them by dragging and delete them. Photos are optional, are resized automatically for phones and appear in the phone preview. The same applies to generic exercises. |
 
 ### 6.3 Users and access (ADM-USER)
 
@@ -333,6 +337,7 @@ Stronger measures (offline downloads with stored keys, watermark, DRM) are in se
 | FR-VID-07 | In a running workout, the whole video of the next exercise and its key are preloaded, so it plays without delay and without signal. The first exercise is preloaded while the equipment checklist is shown. Preloaded data is kept only in the app's private storage and deleted when the workout ends. |
 | FR-VID-08 | On video screens only (exercise screen, running workout, fullscreen player): Android blocks screenshots and screen recording; iOS hides and pauses the video while screen recording or mirroring is active, with a short message. |
 | FR-VID-09 | At most 3 registered devices per user (FR-AUTH-06); other devices get no keys. |
+| FR-VID-10 | Exercise photos are stored privately; the app receives them only through expiring links issued to users who may see the exercise. |
 
 ---
 
@@ -344,7 +349,7 @@ Stronger measures (offline downloads with stored keys, watermark, DRM) are in se
 3. User receives the invitation email, installs the app, sets a password and sees the course.
 
 ### 8.2 Admin adds an exercise
-Create/open course and section → new exercise → fill fields → upload video → wait for "ready" → preview on phone layout → publish.
+Create/open course and section → new exercise → fill fields → upload video and optional photos → wait for "ready" → preview on phone layout → publish.
 
 ### 8.3 User trains
 Sign in → add dog → My courses → course → exercise (watch, slow motion) → add to a workout → run the workout at the field. When an exercise is done with the chosen dog in the workout, it is marked as done automatically for that dog. Done exercises can be added to a workout again.

@@ -3,16 +3,17 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.1 (draft, for refinement) |
+| **Version** | 0.2 (draft, for refinement) |
 | **Date** | 2026-12-06 |
 | **Status** | Draft |
-| **Based on** | [Functional specification](functional-specification.md) v0.8 |
+| **Based on** | [Functional specification](functional-specification.md) v0.9 |
 
 ### Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft: stack (native iOS/Android, Node.js/TypeScript + PostgreSQL, React admin), architecture, data model, API, auth and devices, video pipeline and protection, sync, jobs, security, hosting options (left open), CI/CD and traceability to the functional specification. |
+| 0.2 | 2026-12-06 | Exercise photos (FS v0.9): `exercise_photos` table, admin upload and app photo endpoints, image processing job, exercise screen photo row and viewer, photos in the exercise editor and phone preview. |
 
 ---
 
@@ -73,7 +74,7 @@ The MVP only: FS sections 4–9. Proposals from FS section 10 are not designed h
 | **Worker** | Same codebase as the API, separate process: video transcoding (ffmpeg), emails, scheduled cleanup, statistics refresh. |
 | **PostgreSQL** | Single source of truth for content, users, access and user training data. |
 | **Redis** | BullMQ job queues; short-lived cache of user/device status for immediate revocation; rate-limit counters. |
-| **Object storage** | S3-compatible, EU region. Bucket `private` (originals, audio notes; never public) and bucket `media` (encrypted HLS segments, posters; read only through the CDN). |
+| **Object storage** | S3-compatible, EU region. Bucket `private` (original videos, exercise photos, audio notes; never public) and bucket `media` (encrypted HLS segments, posters; read only through the CDN). |
 | **CDN** | Caches encrypted segments and posters close to users (FR-VID-05). |
 | **Email service** | Transactional emails: invitation, password reset, email change (EU provider). |
 
@@ -161,6 +162,7 @@ PostgreSQL schema, managed by Prisma migrations. All primary keys are UUIDs. All
 | `exercise_prerequisites` | exercise_id, prerequisite_id | Trigger/check that both exercises have the same non-null `course_id` (FR-ADM-CONT-01). |
 | `skill_categories`, `equipment` | id, name, sort_order | Admin-maintained lists (FS Q6). |
 | `videos` | id, exercise_id, status (`uploading`/`processing`/`ready`/`failed`), original_key, hls_prefix, poster_key, duration_s, key_enc (AES key, encrypted at rest), error, created_at, ready_at | One row per uploaded version; `exercises.current_video_id` switches only when a new row becomes `ready` (FR-ADM-CONT-08). |
+| `exercise_photos` | id, exercise_id, status (`uploading`/`processing`/`ready`/`failed`), original_key, large_key, thumb_key, width, height, caption (≤ 120 chars), sort_order, created_at | 0–6 rows per exercise, enforced by the API (FR-ADM-CONT-09). Only `ready` photos reach the app. Deleted rows are hard-deleted and their objects removed by `storage.delete`. |
 | `blocks` | id, kind (`warmup`/`cooldown`), updated_at | Exactly one row per kind in the MVP (FS Q7 may add one per level). |
 | `block_items` | block_id, exercise_id (generic only), sort_order, sets, reps, duration_s, rest_s | FR-ADM-CONT-06. |
 
@@ -219,7 +221,8 @@ Courses and exercises are **soft-deleted** (`deleted_at`) because sessions and w
 | Public account pages (web) | `GET /auth/invitations/{token}` · `POST /auth/invitations/{token}/accept` (set password) · `POST /auth/password/reset` (token + new password) | FR-AUTH-01, 02 |
 | Me | `GET /me` (profile, status, pending terms, devices) · `POST /me/terms/accept` · `DELETE /me` | FR-AUTH-03, 05, FR-SET-01 |
 | Devices | `GET /devices` · `DELETE /devices/{id}` (sign out a device) | FR-AUTH-06, 07 |
-| Content | `GET /content` (enabled published courses with sections and exercises, generic exercises of the blocks, blocks, skill categories, equipment) | FR-COURSE-01..04, FR-EX-01, 05, FR-WORK-03 |
+| Content | `GET /content` (enabled published courses with sections and exercises incl. photo IDs, sizes and captions, generic exercises of the blocks, blocks, skill categories, equipment) | FR-COURSE-01..04, FR-EX-01, 05, 07, FR-WORK-03 |
+| Photos | `GET /photos/{id}/{size}` (`thumb` or `large`) → `302` to a signed GET URL (5 min) after the access check | FR-EX-07, FR-VID-10 |
 | Playback | `POST /videos/{exerciseId}/playback` → `{ masterUrl, posterUrl, expiresAt }` · `GET /hls/{token}/master.m3u8` · `GET /hls/{token}/{rendition}.m3u8` · `GET /keys/{videoId}` | FR-VID-03, 04, 09 |
 | Sync | `GET /sync?cursor=` → changed dogs, workouts, workout items, plans, plan entries, sessions, items, notes, done marks, tombstones, next cursor | FR-SYNC-01 |
 | Dogs | `PUT /dogs/{id}` · `DELETE /dogs/{id}` · `POST /dogs/{id}/photo-upload` (pre-signed URL) | FR-DOG-01, 04 |
@@ -241,6 +244,7 @@ Exercise history (FR-LOG-03) is computed in the app from synced sessions; no ext
 | Courses, sections, exercises | CRUD, `POST …/reorder`, `POST …/publish`, `POST …/unpublish`, `GET …/usage` (number of users whose workouts contain it) | FR-ADM-CONT-01, 03, 07 |
 | Generic exercises, blocks | CRUD for exercises with `course_id = null`; `PUT /blocks/{kind}` (items) | FR-ADM-CONT-05, 06, 07 |
 | Videos | `POST /exercises/{id}/videos` (create upload, S3 multipart pre-signed parts) · `POST /videos/{id}/complete` · `GET /videos/{id}` (status) · `POST /videos/{id}/playback` (admin preview) | FR-ADM-CONT-02, 04, 08 |
+| Exercise photos | `POST /exercises/{id}/photos` (create row + pre-signed PUT URL; `409 PHOTO_LIMIT` at 6) · `POST /photos/{id}/complete` · `PATCH /photos/{id}` (caption) · `PUT /exercises/{id}/photos/order` · `DELETE /photos/{id}` | FR-ADM-CONT-09 |
 | Users | `GET /users?q=` · `POST /users` (+ invitation) · `POST /users/{id}/invitation` (resend) · `PATCH /users/{id}` (name, email) · `POST /users/{id}/block` / `unblock` · `DELETE /users/{id}` · `PUT /users/{id}/access/{courseId}` · `GET /users/{id}/access-audit` · `GET/DELETE /users/{id}/devices/{deviceId}` | FR-ADM-USER-01..07 |
 | Feedback | `GET /feedback` | FR-ADM-FEED-01 |
 | Statistics | `GET /stats/dashboard?courseId=&from=&to=` | FR-ADM-STAT-01, 02 |
@@ -358,6 +362,13 @@ On success the row becomes `ready`; if it is the exercise's newest upload, `exer
 
 Other screens stay capturable.
 
+### 8.7 Exercise photos (FR-EX-07, FR-ADM-CONT-09, FR-VID-10)
+
+1. **Upload:** the editor checks type (JPEG, PNG, HEIC) and size (≤ 15 MB) in the browser, then `POST /admin/exercises/{id}/photos` creates an `exercise_photos` row (`uploading`) and returns a pre-signed PUT URL to the **private** bucket; `POST /admin/photos/{id}/complete` queues `photo.process`.
+2. **Processing (worker, `sharp`/libvips with libheif):** applies EXIF rotation, strips metadata (including location), and writes WebP versions: `large` (longest side 1600 px) and `thumb` (480 px). Status becomes `ready`, or `failed` with a message.
+3. **Delivery:** the app gets photo IDs from `/content` and loads `GET /v1/photos/{id}/{size}`. The API checks that the user can see the exercise (section 6.5) and redirects to a 5-minute signed URL; photos are not on the public CDN. The apps cache downloaded photos on disk (cleared on sign-out) and prefetch thumbnails of the visible exercise.
+4. Changes to photos (add, caption, order, delete) apply at the next content load, like other content edits. Photos of a deleted exercise are removed with it.
+
 ---
 
 ## 9. Mobile apps
@@ -378,7 +389,8 @@ Both apps implement the same screens and rules; the shared reference is FS §5 p
 | Sign in, device limit, terms | Device list on `DEVICE_LIMIT_REACHED`; terms gate on start. Declining allows only sign-out or account deletion. | FR-AUTH-02..07 |
 | Home | Selected-dog picker, **Today** (plan entries for the local date), shortcuts. | FR-DOG-02, FR-PLAN-02 |
 | My courses, course | Progress "X of Y", sections, done marks and last-done date. | FR-COURSE-01..05, FR-EX-04 |
-| Exercise | Player (poster, play/pause, seek, fullscreen landscape, 0.5× and 0.25×), fields with empty optional ones hidden, prerequisites as links, previous/next in section, suitability warning, exercise history for the selected dog, "Add to workout". | FR-EX-01..04, 06, FR-DOG-03, FR-LOG-03 |
+| Exercise | Player (poster, play/pause, seek, fullscreen landscape, 0.5× and 0.25×), fields with empty optional ones hidden, **photo row** (thumbnails under the goal, hidden without photos), prerequisites as links, previous/next in section, suitability warning, exercise history for the selected dog, "Add to workout". | FR-EX-01..04, 06, 07, FR-DOG-03, FR-LOG-03 |
+| Photo viewer | Fullscreen, opened from a thumbnail: swipe between photos, pinch to zoom, caption and "n of N"; closes back to the exercise. | FR-EX-07 |
 | Exercise browser | Search by title, filters by skill category, level, equipment; computed locally from the content payload. | FR-EX-05 |
 | Dogs | List and form with required/optional fields; delete with confirmation text. | FR-DOG-01, 04 |
 | Workouts | List, editor (add, reorder by drag, sets/reps or duration, rest), warm-up/cool-down shown as collapsible items. | FR-WORK-01..03 |
@@ -427,7 +439,7 @@ Both apps implement the same screens and rules; the shared reference is FS §5 p
 | Sign in + TOTP | Enrolment on first sign-in. | FR-ADM-AUTH-01 |
 | Courses | List, create/edit, status, reorder (drag), delete with usage count. | FR-ADM-CONT-01, 03, 07 |
 | Course detail | Sections and exercises with drag reorder. | FR-ADM-CONT-01 |
-| Exercise editor | All fields of FS §4; prerequisites picker limited to the same course; video upload with status; replace video; **phone preview** panel. | FR-ADM-CONT-01..04, 08 |
+| Exercise editor | All fields of FS §4; prerequisites picker limited to the same course; video upload with status; replace video; **photos** (up to 6: drop or browse, caption, drag to reorder, delete, processing status); **phone preview** panel. | FR-ADM-CONT-01..04, 08, 09 |
 | Generic exercises | Same editor without course; delete/unpublish blocked while used in a block. | FR-ADM-CONT-05, 07 |
 | Warm-up / cool-down | Pick, order and set defaults for each block. | FR-ADM-CONT-06 |
 | Users | Search by name or email, create + invite, resend invitation. | FR-ADM-USER-01, 02 |
@@ -436,7 +448,7 @@ Both apps implement the same screens and rules; the shared reference is FS §5 p
 | Dashboard | Statistics with course and period filters. | FR-ADM-STAT-01 |
 | Admins, terms | Add admins; publish new terms/privacy versions. | FR-ADM-AUTH-02, FR-AUTH-03 |
 
-**Phone preview (FR-ADM-CONT-04):** a React component that renders the exercise screen at phone size (390 × 844 pt) following the app design tokens, with the video played via `hls.js` and the admin key endpoint. It is an approximation of the native screens; the design system keeps spacing, fonts and colours the same on all three.
+**Phone preview (FR-ADM-CONT-04):** a React component that renders the exercise screen at phone size (390 × 844 pt) following the app design tokens, with the video played via `hls.js` and the admin key endpoint, and the exercise's photo row. It is an approximation of the native screens; the design system keeps spacing, fonts and colours the same on all three.
 
 Public account pages (`account.<domain>`: set password, reset password) are part of the same build but use no admin session.
 
@@ -463,11 +475,12 @@ Public account pages (`account.<domain>`: set password, reset password) are part
 | Job | Trigger | Purpose |
 |---|---|---|
 | `video.transcode` | Upload complete | ffmpeg pipeline, poster, status, video switch (section 8.2). |
+| `photo.process` | Photo upload complete | Rotate, strip metadata, write `large` and `thumb` WebP, status (section 8.7). |
 | `video.cleanup` | 24 h after replacement; exercise delete | Delete old HLS output, original and key. |
 | `email.send` | Invitation, reset, email change | Render template and send via provider; retries. |
 | `devices.release` | Daily | Revoke devices unused for 60 days (FR-AUTH-06). |
 | `tokens.cleanup` | Daily | Delete expired invitations, reset tokens and refresh tokens. |
-| `storage.delete` | Dog / account / note deletion | Delete audio notes and photos from storage. |
+| `storage.delete` | Dog / account / note / exercise photo deletion | Delete audio notes, dog photos and exercise photos from storage. |
 | `stats.refresh` | Hourly | Refresh statistics views (if used). |
 
 Jobs are idempotent and retried with exponential backoff; failures are logged and visible in the admin video status where relevant.
@@ -583,6 +596,7 @@ The code is the same for all options (TD-08); the choice changes only deployment
 | FR-EX-04 | 4.4, 9.2 |
 | FR-EX-05 | 9.2 |
 | FR-EX-06 | 9.2 |
+| FR-EX-07 | 5.2, 8.7, 9.2 |
 | FR-DOG-01 | 4.4, 9.2 |
 | FR-DOG-02 | 9.2 |
 | FR-DOG-03 | 7 |
@@ -624,6 +638,7 @@ The code is the same for all options (TD-08); the choice changes only deployment
 | FR-ADM-CONT-06 | 4.2, 10 |
 | FR-ADM-CONT-07 | 7 |
 | FR-ADM-CONT-08 | 4.2, 8.2 |
+| FR-ADM-CONT-09 | 4.2, 5.3, 8.7, 10 |
 | FR-ADM-USER-01 | 5.3, 10 |
 | FR-ADM-USER-02 | 6.1, 10 |
 | FR-ADM-USER-03 | 4.3, 10 |
@@ -643,6 +658,7 @@ The code is the same for all options (TD-08); the choice changes only deployment
 | FR-VID-07 | 8.5 |
 | FR-VID-08 | 8.6 |
 | FR-VID-09 | 6.3, 6.5 |
+| FR-VID-10 | 5.2, 8.7 |
 | NFR-01 | 9.6 |
 | NFR-02 | 3.1, 10 |
 | NFR-03 | 6.2, 14 |
@@ -681,3 +697,4 @@ The code is the same for all options (TD-08); the choice changes only deployment
 | R-06 | NFR-01 (current + previous OS major) excludes many Android phones (Android 16+). | Recommend refining NFR-01 to e.g. Android 10+ (minSdk 29) and iOS 17+; cost is small with Compose and SwiftUI. |
 | R-07 | Two native apps double the client work and can drift apart. | One screen spec (FS + designs), shared API contract, parallel feature checklist per release. |
 | R-08 | Transcoding is CPU-heavy on a small server. | Separate worker container with concurrency 1; uploads are rare (admin only). |
+| R-09 | The prebuilt `sharp` package cannot decode HEIC. | Build the worker image with libvips + libheif; if that is not practical, convert HEIC to JPEG in the browser before upload. |

@@ -90,6 +90,10 @@ figcaption p{margin:6px 0 0}
 .thumb .ok{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
 .thumb .ok .ic{width:12px;height:12px;stroke-width:3}
 .poster{position:absolute;inset:0}.poster svg{display:block;width:100%;height:100%}
+.photos{display:flex;gap:8px;margin:0 0 4px;overflow:hidden}
+.photos .ph{width:86px;height:64px;border-radius:10px;overflow:hidden;flex:none;position:relative;background:#9db8a6}
+.photos .ph .n{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:1px 5px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}
 .video{position:relative;aspect-ratio:16/9;background:#000;flex:none}
 .playbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
 .vctl{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#141615;color:#fff;font-size:12px;flex:none}
@@ -182,7 +186,7 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
 
 <div class="page">
   <h1>Epic Adventure Agility — mobile app mockups (MVP)</h1>
-  <p>Mid-fidelity screens for the iOS and Android apps, drawn from the <a class="lnk" href="../functional-specification.md">functional specification v0.8</a> (section 5, flows in section 8) and the <a class="lnk" href="../technical-specification.md">technical specification v0.1</a> (section 9). Each frame lists the requirements it covers. Branding is still open (FS Q5): colours, fonts and the logo are placeholders, defined once as CSS variables at the top of this file.</p>
+  <p>Mid-fidelity screens for the iOS and Android apps, drawn from the <a class="lnk" href="../functional-specification.md">functional specification v0.9</a> (section 5, flows in section 8) and the <a class="lnk" href="../technical-specification.md">technical specification v0.2</a> (section 9). Each frame lists the requirements it covers. Branding is still open (FS Q5): colours, fonts and the logo are placeholders, defined once as CSS variables at the top of this file.</p>
   <p>Phone, portrait, 390 × 844 pt; landscape only for the fullscreen player. One exercise per screen, large tap targets and primary actions at the bottom (FS §2). The app sells nothing: no purchase buttons or links (NFR-08). Sample data: dogs Luna (intermediate) and Max (beginner, 9 months), course “Jumping Foundations”.</p>
   <div class="legend">
     <span><i class="sw" style="background:var(--accent)"></i>Accent (placeholder)</span>
@@ -445,8 +449,9 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
   <div class="body" style="padding-top:14px">
     <div class="chips mb"><span class="chip basic">Basic</span><span class="chip">Collection</span><span class="done"><i data-i="check" class="sm"></i>Done 3 Dec · Luna</span></div>
     <h2 style="margin:0 0 4px;font-size:24px">Wrap left</h2>
-    <p style="margin:0 0 14px;color:#333;line-height:1.45"><b>Goal:</b> Luna collects and wraps the wing tightly on your cue.</p>
-    <div class="label" style="margin-top:0">Steps</div>
+    <p style="margin:0 0 12px;color:#333;line-height:1.45"><b>Goal:</b> Luna collects and wraps the wing tightly on your cue.</p>
+    <div class="photos"><div class="ph"><div class="poster" data-scene="4"></div></div><div class="ph"><div class="poster" data-scene="5"></div></div><div class="ph"><div class="poster" data-scene="3"></div><span class="n">+1</span></div></div>
+    <div class="label" style="margin-top:12px">Steps</div>
     <ol class="steps">
       <li>Set one jump with wings, bar low.</li>
       <li>Start your dog on your left, 3 m from the jump.</li>
@@ -462,7 +467,7 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
     </div>
   </div>
 </div></div>
-<figcaption><b>Exercise</b> <span class="cap">Capture protected</span><code>FR-EX-01</code> <code>FR-EX-02</code> <code>FR-EX-03</code> <code>FR-EX-04</code> <code>FR-EX-06</code> <code>FR-VID-06</code><p>Video with play/pause, seek, speed and fullscreen. Previous / next stay within the section.</p></figcaption></figure>
+<figcaption><b>Exercise</b> <span class="cap">Capture protected</span><code>FR-EX-01</code> <code>FR-EX-02</code> <code>FR-EX-03</code> <code>FR-EX-04</code> <code>FR-EX-06</code> <code>FR-EX-07</code> <code>FR-VID-06</code><p>Video with play/pause, seek, speed and fullscreen. Photos (here 4: setup, handler position…) as a row of thumbnails under the goal; hidden when the exercise has none. Previous / next stay within the section.</p></figcaption></figure>
 
 <figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
   <div class="top"><div class="side"><i data-i="chev-l"></i>Collection</div><h1 style="font-size:15px">Wrap left</h1><div class="side r small muted">1 of 3</div></div>
@@ -488,6 +493,18 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
   <div class="foot tabbed"><div class="btn"><i data-i="plus"></i>Add to workout</div></div>
 </div></div>
 <figcaption><b>Exercise — scrolled</b><code>FR-EX-01</code> <code>FR-LOG-03</code><p>Remaining fields, prerequisites as links (same course), safety note and past ratings and notes for the selected dog.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr dark" style="background:#000;color:#fff">
+  <div class="top" style="color:#fff"><div class="side"><i data-i="x"></i></div><h1 style="font-size:15px;color:#fff">2 of 4</h1><div class="side r"></div></div>
+  <div style="flex:1;display:flex;align-items:center;position:relative">
+    <div style="position:relative;width:100%;aspect-ratio:4/3"><div class="poster" data-scene="5"></div></div>
+  </div>
+  <div style="padding:14px 20px 40px;background:linear-gradient(transparent,rgba(0,0,0,.6))">
+    <p style="margin:0 0 16px;font-size:15px;line-height:1.45">Handler position at the cue: shoulders turned to the wing, left arm low.</p>
+    <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+  </div>
+</div></div>
+<figcaption><b>Photo viewer</b> <span class="cap">Capture protected</span><code>FR-EX-07</code> <code>FR-VID-10</code><p>Opens from a thumbnail. Swipe for the next photo, pinch to zoom, caption underneath. Photos load through short-lived links only for users who may see the exercise.</p></figcaption></figure>
 
 <figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
   <div class="top"><div class="side"><i data-i="chev-l"></i>Grids</div><h1></h1><div class="side r small muted">2 of 2</div></div>
@@ -1111,6 +1128,8 @@ document.querySelectorAll('i[data-i]').forEach(el => {
 
 /* Poster images: a simple agility field with jumps; three variants. */
 function scene(n) {
+  if (n === 4) return photoSetup();
+  if (n === 5) return photoHandler();
   const sky = ['#bcd6ea','#cfe0d6','#e7d9c4'][n-1], grass = ['#6e9f5a','#5f9150','#7aa564'][n-1];
   const jumps = { 1:[[60,60],[200,70]], 2:[[40,72],[120,66],[200,72],[280,66]], 3:[[150,62]] }[n];
   let j = '';
@@ -1120,6 +1139,22 @@ function scene(n) {
   });
   const cone = n === 3 ? '<path d="M60 120l8-22 8 22z" fill="#f08a24"/><path d="M250 120l8-22 8 22z" fill="#f08a24"/>' : '';
   return `<svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice"><rect width="360" height="160" fill="${sky}"/><rect y="70" width="360" height="90" fill="${grass}"/><path d="M0 70 Q90 58 180 68 T360 64 V74 H0z" fill="#4f7d43" opacity=".5"/>${j}${cone}</svg>`;
+}
+/* Exercise photos: a top-down setup diagram and a handler at the jump. */
+function photoSetup() {
+  return `<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice"><rect width="240" height="180" fill="#7aa564"/>`+
+    `<g stroke="#ffffff" stroke-opacity=".25"><path d="M0 45H240M0 90H240M0 135H240M60 0V180M120 0V180M180 0V180"/></g>`+
+    `<rect x="92" y="58" width="56" height="6" fill="#e8553f"/><rect x="84" y="54" width="10" height="14" fill="#f4f4f4"/><rect x="146" y="54" width="10" height="14" fill="#f4f4f4"/>`+
+    `<path d="M60 150 C70 110 80 80 110 70 C140 62 160 40 140 28 C118 16 96 40 104 58" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`+
+    `<circle cx="60" cy="150" r="7" fill="#f08a24"/><circle cx="40" cy="118" r="8" fill="#2f6fb3"/><text x="40" y="122" font-size="10" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">H</text>`+
+    `<text x="66" y="168" font-size="11" font-family="sans-serif" fill="#fff">3 m</text></svg>`;
+}
+function photoHandler() {
+  return `<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice"><rect width="240" height="180" fill="#cfe0d6"/><rect y="92" width="240" height="88" fill="#6e9f5a"/>`+
+    `<rect x="132" y="76" width="9" height="46" fill="#f4f4f4"/><rect x="206" y="76" width="9" height="46" fill="#f4f4f4"/><rect x="139" y="100" width="70" height="6" fill="#e8553f"/>`+
+    `<circle cx="92" cy="58" r="11" fill="#e3b48f"/><path d="M80 72 Q92 66 104 72 L108 118 H76z" fill="#2f6fb3"/><path d="M80 78 L62 104" stroke="#2f6fb3" stroke-width="7" stroke-linecap="round"/>`+
+    `<path d="M80 118 L76 150 M104 118 L110 150" stroke="#33393a" stroke-width="8" stroke-linecap="round"/>`+
+    `<ellipse cx="158" cy="132" rx="22" ry="9" fill="#33393a"/><circle cx="180" cy="124" r="7" fill="#33393a"/></svg>`;
 }
 document.querySelectorAll('.poster').forEach(p => p.innerHTML = scene(+p.dataset.scene || 1));
 
