@@ -132,6 +132,15 @@ figcaption p{margin:6px 0 0}
 .box{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden;margin-bottom:14px}
 .avatar{width:32px;height:32px;border-radius:50%;background:#8aa3c9;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
 .prog{height:6px;background:#e1e6e3;border-radius:3px;overflow:hidden}.prog b{display:block;height:100%;background:var(--accent)}
+.aphotos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.aph .img{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#9db8a6;cursor:grab}
+.aph .img.proc{background:#eef3f9;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default}
+.aph .del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.9);color:var(--danger);display:grid;place-items:center}
+.aph .cap{margin-top:4px;font-size:11.5px;line-height:1.3;border:1px solid var(--line);border-radius:6px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aph .cap.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-2)}
+.aph .cap.ph{color:var(--muted)}
+.aph.add{aspect-ratio:4/3;border:2px dashed #b9cfc4;border-radius:8px;background:#f7fbf9;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600}
+.pv .pph{display:flex;gap:8px;margin:0 0 12px}.pv .pph div{position:relative;width:86px;height:64px;border-radius:10px;overflow:hidden;flex:none}
 .drop{border:2px dashed #b9cfc4;border-radius:12px;background:#f7fbf9;padding:18px;text-align:center;color:var(--muted)}
 .qr{width:150px;height:150px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
 .code6{display:flex;gap:8px}.code6 span{width:44px;height:52px;border:1px solid #d3d9d6;border-radius:9px;display:grid;place-items:center;font-size:22px;font-weight:700;background:#fff}
@@ -161,7 +170,7 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
 
 <div class="page">
   <h1>Epic Adventure Agility — admin web app mockups (MVP)</h1>
-  <p>Mid-fidelity pages for the admin web app (desktop browser, 1280 × 800), drawn from the <a class="lnk" href="../functional-specification.md">functional specification v0.8</a> (section 6, flows 8.1, 8.2 and 8.4) and the <a class="lnk" href="../technical-specification.md">technical specification v0.1</a> (section 10). Each page lists the requirements it covers. Colours and logo are placeholders (branding is open, FS Q5) and match the mobile mockups.</p>
+  <p>Mid-fidelity pages for the admin web app (desktop browser, 1280 × 800), drawn from the <a class="lnk" href="../functional-specification.md">functional specification v0.9</a> (section 6, flows 8.1, 8.2 and 8.4) and the <a class="lnk" href="../technical-specification.md">technical specification v0.2</a> (section 10). Each page lists the requirements it covers. Colours and logo are placeholders (branding is open, FS Q5) and match the mobile mockups.</p>
   <p>One admin role with full rights. The admin sees statistics as totals only: no individual user’s dogs, sessions, ratings or notes (FR-ADM-STAT-02). Payment happens outside the system; the admin confirms it and enables the course.</p>
   <nav class="toc">
     <a href="#g-auth">1 Sign in</a><a href="#g-dash">2 Dashboard</a><a href="#g-content">3 Courses and exercises</a>
@@ -342,6 +351,16 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
             <div class="btn sm ghost" style="padding:0"><i data-i="plus" class="sm"></i>Add step (4 of 5)</div>
           </div>
           <div class="field"><label>Common mistakes</label><div class="input area">Cue comes too late: the dog lands wide.<br>Handler steps into the dog’s line.</div></div>
+          <div class="field"><label>Photos (optional, up to 6 · drag to reorder)</label>
+            <div class="aphotos">
+              <div class="aph"><div class="img"><div class="poster" data-scene="4"></div><span class="del"><i data-i="trash" class="sm"></i></span></div><div class="cap">Setup from above</div></div>
+              <div class="aph"><div class="img"><div class="poster" data-scene="5"></div><span class="del"><i data-i="trash" class="sm"></i></span></div><div class="cap focus">Handler position at the cue…</div></div>
+              <div class="aph"><div class="img"><div class="poster" data-scene="3"></div><span class="del"><i data-i="trash" class="sm"></i></span></div><div class="cap ph">Add caption</div></div>
+              <div class="aph"><div class="img proc"><div class="prog" style="width:70%;margin:0"><b style="width:55%;background:var(--basic)"></b></div><span class="s" style="margin-top:6px">Processing</span></div><div class="cap ph">wing-detail.heic</div></div>
+              <div class="aph add"><i data-i="plus"></i><span>Add photo</span></div>
+            </div>
+            <div class="s" style="margin-top:6px">JPEG, PNG or HEIC, up to 15 MB. Resized for phones automatically; location data removed.</div>
+          </div>
         </div>
         <div>
           <div class="field"><label class="req">Video</label>
@@ -372,7 +391,8 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
         <div class="bd">
           <div style="display:flex;gap:6px;margin-bottom:10px"><span class="chip basic">Basic</span><span class="chip">Collection</span></div>
           <h2 style="margin:0 0 4px;font-size:24px">Wrap left</h2>
-          <p style="margin:0 0 14px;line-height:1.45"><b>Goal:</b> Your dog collects and wraps the wing tightly on your cue.</p>
+          <p style="margin:0 0 12px;line-height:1.45"><b>Goal:</b> Your dog collects and wraps the wing tightly on your cue.</p>
+          <div class="pph"><div><div class="poster" data-scene="4"></div></div><div><div class="poster" data-scene="5"></div></div><div><div class="poster" data-scene="3"></div></div></div>
           <ol><li>Set one jump with wings, bar low.</li><li>Start your dog on your left, 3 m from the jump.</li><li>Cue the wrap as the dog lifts; turn your shoulders.</li><li>Reward on the landing side, close to the wing.</li></ol>
         </div>
         <div class="ft"><div class="pbtn">+ Add to workout</div></div>
@@ -381,7 +401,7 @@ a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
     </div>
   </div>
 </div>
-<figcaption><b>Exercise editor with phone preview</b><code>FR-ADM-CONT-01</code> <code>FR-ADM-CONT-02</code> <code>FR-ADM-CONT-04</code> <code>FR-ADM-CONT-08</code><p>The Content tab is shown. Attributes holds equipment, suitable for and minimum age; Defaults and safety holds contraindications and the safety note (all fields of FS §4). The prerequisite picker only offers exercises of the same course. A replacement video processes while the old one keeps playing.</p></figcaption></figure>
+<figcaption><b>Exercise editor with phone preview</b><code>FR-ADM-CONT-01</code> <code>FR-ADM-CONT-02</code> <code>FR-ADM-CONT-04</code> <code>FR-ADM-CONT-08</code> <code>FR-ADM-CONT-09</code><p>The Content tab is shown. Photos: up to 6, drag to reorder, caption under each, trash to delete; a new photo shows “Processing” until resized, then appears in the phone preview. Attributes holds equipment, suitable for and minimum age; Defaults and safety holds contraindications and the safety note (all fields of FS §4). The prerequisite picker only offers exercises of the same course. A replacement video processes while the old one keeps playing.</p></figcaption></figure>
 
 <figure class="shot"><div class="win" data-url="admin.epic-adventure.example/exercises/new" data-nav="courses">
   <div class="mhead">
@@ -673,7 +693,25 @@ document.querySelectorAll('i[data-i]').forEach(el => {
   el.outerHTML = `<svg class="ic ${el.className}" viewBox="0 0 24 24" style="${el.getAttribute('style') || ''}" aria-hidden="true">${ICONS[el.dataset.i] || ''}</svg>`;
 });
 
+/* Exercise photos: a top-down setup diagram and a handler at the jump. */
+function photoSetup() {
+  return `<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice"><rect width="240" height="180" fill="#7aa564"/>`+
+    `<g stroke="#ffffff" stroke-opacity=".25"><path d="M0 45H240M0 90H240M0 135H240M60 0V180M120 0V180M180 0V180"/></g>`+
+    `<rect x="92" y="58" width="56" height="6" fill="#e8553f"/><rect x="84" y="54" width="10" height="14" fill="#f4f4f4"/><rect x="146" y="54" width="10" height="14" fill="#f4f4f4"/>`+
+    `<path d="M60 150 C70 110 80 80 110 70 C140 62 160 40 140 28 C118 16 96 40 104 58" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`+
+    `<circle cx="60" cy="150" r="7" fill="#f08a24"/><circle cx="40" cy="118" r="8" fill="#2f6fb3"/><text x="40" y="122" font-size="10" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">H</text>`+
+    `<text x="66" y="168" font-size="11" font-family="sans-serif" fill="#fff">3 m</text></svg>`;
+}
+function photoHandler() {
+  return `<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice"><rect width="240" height="180" fill="#cfe0d6"/><rect y="92" width="240" height="88" fill="#6e9f5a"/>`+
+    `<rect x="132" y="76" width="9" height="46" fill="#f4f4f4"/><rect x="206" y="76" width="9" height="46" fill="#f4f4f4"/><rect x="139" y="100" width="70" height="6" fill="#e8553f"/>`+
+    `<circle cx="92" cy="58" r="11" fill="#e3b48f"/><path d="M80 72 Q92 66 104 72 L108 118 H76z" fill="#2f6fb3"/><path d="M80 78 L62 104" stroke="#2f6fb3" stroke-width="7" stroke-linecap="round"/>`+
+    `<path d="M80 118 L76 150 M104 118 L110 150" stroke="#33393a" stroke-width="8" stroke-linecap="round"/>`+
+    `<ellipse cx="158" cy="132" rx="22" ry="9" fill="#33393a"/><circle cx="180" cy="124" r="7" fill="#33393a"/></svg>`;
+}
 function scene(n) {
+  if (n === 4) return photoSetup();
+  if (n === 5) return photoHandler();
   const sky = ['#bcd6ea','#cfe0d6','#e7d9c4'][n-1], grass = ['#6e9f5a','#5f9150','#7aa564'][n-1];
   const jumps = { 1:[[60,60],[200,70]], 2:[[40,72],[120,66],[200,72],[280,66]], 3:[[150,62]] }[n];
   let j = '';
