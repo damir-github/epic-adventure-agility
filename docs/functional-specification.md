@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document** | Functional specification (mobile app + admin web app) |
-| **Version** | 0.4 (draft, for refinement) |
-| **Date** | 2026-12-05 |
+| **Version** | 0.5 (draft, for refinement) |
+| **Date** | 2026-12-06 |
 | **Status** | Draft |
 | **Related web school** | https://epic-adventure.thinkific.com/ (separate product, not integrated) |
 
@@ -16,6 +16,7 @@
 | 0.2 | 2026-12-05 | Exercise-only content managed in a new admin web app; admin enables courses per user after payment; videos on the project's own server with a protection proposal. |
 | 0.3 | 2026-12-05 | Scope reduced to a minimum MVP (sections 5–7). All other ideas moved to [section 10, Proposed additional functionality](#10-proposed-additional-functionality), to be decided later. |
 | 0.4 | 2026-12-05 | Workouts: dog performance rating and written or audio notes per exercise; exercises are marked done automatically when completed in a workout and can be added again. Exercise rating with comment (former FR-FEED-01) and its flow removed. Moved into the MVP: P-07, P-08, P-09, P-10, P-11, P-13, P-14, P-35, P-38, P-50, P-51. |
+| 0.5 | 2026-12-06 | Warm-up and cool-down exercises are generic content, not part of any course: the admin creates them and composes the blocks; every workout includes the blocks automatically and the user can skip them while running the workout. Their videos play for every signed-in user. Level rule defined: beginner dogs → basic exercises; intermediate and advanced dogs → basic and advanced exercises. User data is stored on the server and synced across the user's devices (former P-21 moved into the MVP); a started workout survives loss of signal. Device limit: reinstalling on the same phone keeps its place, unused devices are released after 60 days, and users can sign out their own devices (device list from P-20). Admin statistics are totals only. Screenshot/recording block limited to video screens. Plan repeats get an end; new flow for planning, training and reviewing. |
 
 ---
 
@@ -66,7 +67,8 @@ All parts are in scope of this project.
 | **Exercise** | A single drill with a video, short steps and a few attributes. The core content unit. |
 | **Access** | Admin decision that a user may use a course. |
 | **Workout** | A user's own ordered list of exercises with sets, repetitions and rest, run with one of the user's dogs. |
-| **Warm-up / cool-down block** | An admin-defined, ordered set of exercises that can be added automatically at the start / end of a workout. |
+| **Generic exercise** | An exercise that belongs to no course and applies to any course; used in the warm-up and cool-down blocks. |
+| **Warm-up / cool-down block** | An admin-defined, ordered set of generic exercises, included automatically at the start / end of every workout. |
 | **Training plan** | Workouts scheduled on days for a dog. |
 | **Session** | One run of a workout with a dog: date, duration, exercises done, ratings and notes. |
 | **Done** | An exercise completed with a dog in a running workout. |
@@ -116,10 +118,14 @@ Course   (title, cover image, short description, status)
         ├── Safety note (optional)
         └── Status (draft / published)
 
-Warm-up block / Cool-down block   (ordered exercises, default sets/reps/duration)
+Generic exercises   (same fields as a course exercise; belong to no course)
+├── Warm-up block    (ordered generic exercises, default sets/reps/duration)
+└── Cool-down block  (ordered generic exercises, default sets/reps/duration)
 ```
 
-Content is created in the admin web app and is independent of the web school. Only published content reaches users. Exercises used in the warm-up and cool-down blocks are available to all users, whatever courses are enabled for them.
+Content is created in the admin web app and is independent of the web school. Only published content reaches users.
+
+Warm-up and cool-down are **not related to courses**. The admin creates a set of generic exercises that apply to any course and composes the warm-up and cool-down blocks from them. Generic exercises are available to every signed-in user, whatever courses are enabled for them. They appear only inside the blocks, not in course lists or the exercise browser.
 
 ---
 
@@ -136,7 +142,8 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 | FR-AUTH-03 | On first sign-in the user accepts terms and privacy policy. |
 | FR-AUTH-04 | The user stays signed in until they sign out. |
 | FR-AUTH-05 | User can sign out and delete their account from the app (required by app stores). |
-| FR-AUTH-06 | **Device limit:** a user can be signed in on at most 3 devices at a time (default). Signing in on a further device is refused with a message to sign out on another device or contact the school. Signing out frees the device. |
+| FR-AUTH-06 | **Device limit:** a user can be signed in on at most 3 devices at a time (default). Signing out frees the device. Reinstalling the app on the same phone keeps that phone's place (as far as the operating system allows recognising it). A device not used for 60 days is released automatically. |
+| FR-AUTH-07 | When signing in on a further device, the user sees their signed-in devices (model, last use) and can sign one out to continue. The same list is available in Settings. The school can also free a device (FR-ADM-USER-06). |
 
 ### 5.2 Courses (COURSE)
 
@@ -164,7 +171,15 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 |---|---|
 | FR-DOG-01 | User can add, edit and delete dogs: name, photo, date of birth, breed, height, weight, jump height, experience level (beginner / intermediate / advanced), health notes. |
 | FR-DOG-02 | If the user has more than one dog, they pick the **selected dog** on the home screen; done marks, plans and the training history shown belong to that dog. |
-| FR-DOG-03 | **Suitability warnings:** if the dog is younger than an exercise's minimum age, or its experience level is below the exercise level, a warning is shown on the exercise screen and when the exercise is added to a workout or a workout is started with that dog. Contraindications are shown next to the warning so the handler can check them against the dog's health notes. Warnings inform; they do not block. |
+| FR-DOG-03 | **Suitability warnings:** if the dog is younger than an exercise's minimum age, or the exercise level does not suit the dog's experience level (table below), a warning is shown on the exercise screen and when the exercise is added to a workout or a workout is started with that dog. Contraindications are shown next to the warning so the handler can check them against the dog's health notes. Warnings inform; they do not block. |
+
+Suitable exercise levels per dog experience level (used by FR-DOG-03):
+
+| Dog experience level | Suitable exercise levels |
+|---|---|
+| Beginner | Basic |
+| Intermediate | Basic, advanced |
+| Advanced | Basic, advanced |
 
 ### 5.5 My workouts (WORK)
 
@@ -172,7 +187,9 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 |---|---|
 | FR-WORK-01 | User can create a workout: name it, add exercises from any enabled course, reorder them and change sets, repetitions (or duration) and rest time per exercise. |
 | FR-WORK-02 | User can edit and delete workouts. |
-| FR-WORK-03 | **Warm-up / cool-down:** a workout can include the admin's warm-up block at the start and cool-down block at the end (on by default, can be switched off per workout). Blocks are shown as one collapsible item and update when the admin changes them. |
+| FR-WORK-03 | **Warm-up / cool-down:** every workout automatically includes the admin's warm-up block at the start and cool-down block at the end. The user does not add or edit them; they are shown as one collapsible item each and always use the admin's current version. |
+| FR-WORK-10 | While running a workout, the user can **skip** the whole warm-up or cool-down block, or single exercises in it. Skipped and completed block exercises are recorded in the session. |
+| FR-WORK-11 | Generic exercises from the blocks do not get done marks and do not count in course progress. |
 | FR-WORK-04 | **Run a workout** with a chosen dog (default: the selected dog). Before starting, an **equipment checklist** lists the equipment of all exercises. Exercises are shown one after another (video, steps, sets/repetitions) with Next / Previous; the screen stays awake. |
 | FR-WORK-05 | **Training mode:** a set/repetition counter, a rest timer that starts after each set, and audio cues (sound / voice) for rest end and next exercise, which can be muted. |
 | FR-WORK-06 | When an exercise is completed in a running workout (all sets counted or "Done" tapped), it is **automatically marked done** for the dog. Skipped exercises are not marked. Done exercises can be added to workouts again; doing them again updates the date last done. |
@@ -184,10 +201,10 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 
 | ID | Requirement |
 |---|---|
-| FR-PLAN-01 | User can schedule a workout for a dog on one or more days (single date or repeat on weekdays) and remove it again. |
+| FR-PLAN-01 | User can schedule a workout for a dog on one or more days (single date, or repeat on chosen weekdays until an end date or for a number of weeks) and remove it again. |
 | FR-PLAN-02 | **Today** view on the home screen shows the workouts planned for today for the selected dog, with a start button. |
 | FR-PLAN-03 | **Calendar** view (week / month) shows planned and completed workouts per dog. |
-| FR-PLAN-04 | Optional **reminder** at a chosen time on planned days (local notification on the phone). |
+| FR-PLAN-04 | Optional **reminder** at a chosen time on planned days (local notification). Reminders fire on each of the user's devices where reminders are switched on in Settings. |
 
 ### 5.7 Training log (LOG)
 
@@ -208,7 +225,15 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 
 | ID | Requirement |
 |---|---|
-| FR-SET-01 | Settings: account email, change password, reminders and audio cues on/off, sign out, delete account, terms, privacy policy, contact. |
+| FR-SET-01 | Settings: account email, change password, reminders and audio cues on/off (per device), signed-in devices (FR-AUTH-07), sign out, delete account, terms, privacy policy, contact. |
+
+### 5.10 Data and connection (SYNC)
+
+| ID | Requirement |
+|---|---|
+| FR-SYNC-01 | The user's dogs, workouts, plans, done marks and sessions (including audio notes) are stored on the server, so they are available on all the user's devices and survive reinstalling the app. Changes on one device appear on the others the next time they load data. |
+| FR-SYNC-02 | **Loss of signal during a workout:** a running workout continues; videos already loaded keep playing, and a video that cannot load shows a short message while steps and counters stay usable. Sessions, ratings and notes (including audio) are saved on the phone first and uploaded automatically when the connection returns, so nothing is lost. |
+| FR-SYNC-03 | Data not yet uploaded is marked in the history; the app warns before signing out if there is data not yet uploaded. |
 
 ---
 
@@ -229,7 +254,8 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 | FR-ADM-CONT-02 | Upload a video for an exercise; the admin sees its status (uploading, processing, ready, failed). |
 | FR-ADM-CONT-03 | Set a course or exercise to draft or published; only published content is visible in the app. |
 | FR-ADM-CONT-04 | **Phone preview:** see a draft or published exercise as it will look on the exercise screen of the app, before publishing. |
-| FR-ADM-CONT-05 | Define the **warm-up block** and **cool-down block**: pick, order and set default sets/repetitions/duration for their exercises. |
+| FR-ADM-CONT-05 | Create, edit, publish and delete **generic exercises** (same fields and video upload as course exercises, without a course). |
+| FR-ADM-CONT-06 | Compose the **warm-up block** and **cool-down block** from generic exercises: pick, order and set default sets/repetitions/duration. Changes apply to all users' workouts. |
 
 ### 6.3 Users and access (ADM-USER)
 
@@ -255,7 +281,7 @@ Payment happens **outside** the system (e.g. web school, bank transfer). The adm
 | ID | Requirement |
 |---|---|
 | FR-ADM-STAT-01 | **Dashboard:** active users (last 7 / 30 days), sessions per week, most-trained exercises, and drop-off (users with access who have not trained for 14 days or more), filterable by course and period. |
-| FR-ADM-STAT-02 | Statistics use sessions and done marks only; users' written and audio notes are not shown to the admin. |
+| FR-ADM-STAT-02 | Statistics are **totals only**, computed from sessions and done marks. The admin does not see individual users' dogs, sessions, ratings or notes (written or audio). On a user's page the admin sees only the date the user last trained. |
 
 ---
 
@@ -273,11 +299,11 @@ No protection can stop someone filming the screen with another camera; the aim i
 1. **Private originals.** Uploaded files are stored on the server in private storage, never reachable from the internet.
 2. **Streaming format.** The server converts each upload to adaptive streaming (HLS) in three qualities (360p, 720p, 1080p) with **short 2-second segments**, plus a poster image.
 3. **Encryption.** Every segment is encrypted (AES-128) with its own key per video.
-4. **Key check.** The player asks the backend for the key. The backend returns it only to a signed-in, non-blocked user with access to a course containing that video, on a registered device. Disabling access stops new keys immediately.
+4. **Key check.** The player asks the backend for the key. The backend returns it only to a signed-in, non-blocked user with access to a course containing that video, on a registered device. Videos of generic warm-up / cool-down exercises are available to every signed-in, non-blocked user. Disabling access stops new keys immediately.
 5. **Expiring links.** The app gets a playlist link that is signed for that user and expires after a few minutes.
 6. **Cache for speed.** Encrypted segments are safe to cache, so a cache / CDN in front of the server delivers them quickly and keeps the server load low.
 7. **Quick start.** The app shows the poster at once, starts at a medium quality and adapts; during a workout it preloads the next exercise's first segments.
-8. **Screen recording.** On Android the app blocks screenshots and screen recording; on iOS it hides the video while the screen is being recorded or mirrored.
+8. **Screen recording.** On video screens (exercise screen, running workout, fullscreen player), Android blocks screenshots and screen recording, and iOS hides the video while the screen is being recorded or mirrored. Other screens, such as the training history, can be captured normally.
 9. **Device limit.** Keys and playlists are issued only to devices registered to the user, at most 3 per user.
 
 Stronger measures (offline downloads with stored keys, watermark, DRM) are in section 10.
@@ -288,12 +314,12 @@ Stronger measures (offline downloads with stored keys, watermark, DRM) are in se
 |---|---|
 | FR-VID-01 | Original video files are stored privately and never served to the app. |
 | FR-VID-02 | Uploads are converted automatically to HLS in 3 qualities with 2 s segments and a poster image. |
-| FR-VID-03 | All segments are encrypted; keys are issued only to authenticated users with access to the course, on a registered device. |
+| FR-VID-03 | All segments are encrypted; keys are issued only to authenticated users with access to the course, on a registered device. Videos of generic (warm-up / cool-down) exercises are issued to every authenticated, non-blocked user on a registered device. |
 | FR-VID-04 | Playlist links are signed per user and expire (default 5 minutes). |
 | FR-VID-05 | Encrypted segments are delivered through a cache/CDN layer. |
 | FR-VID-06 | Poster shown immediately; playback starts within 1.5 s on 4G in 90 % of cases. |
 | FR-VID-07 | In a running workout, the next exercise's video is preloaded. |
-| FR-VID-08 | Android: screenshots and screen recording of the app are blocked. iOS: video is hidden and paused while screen recording or mirroring is active, with a short message. |
+| FR-VID-08 | On video screens only (exercise screen, running workout, fullscreen player): Android blocks screenshots and screen recording; iOS hides and pauses the video while screen recording or mirroring is active, with a short message. |
 | FR-VID-09 | At most 3 registered devices per user (FR-AUTH-06); other devices get no keys. |
 
 ---
@@ -314,6 +340,13 @@ Sign in → add dog → My courses → course → exercise (watch, slow motion) 
 ### 8.4 Access removed
 Admin unticks the course → the course disappears from the app at next load; videos no longer play.
 
+### 8.5 Plan, train and review
+1. User builds a workout (warm-up and cool-down are included automatically) and schedules it for a dog, e.g. Tuesdays and Thursdays for 4 weeks, with a reminder.
+2. On the day: reminder → **Today** → start → equipment checklist.
+3. Warm-up (or skip) → exercises with counter and rest timer → after each exercise, optional rating and written or audio note → cool-down (or skip).
+4. Session saved; completed course exercises are marked done for the dog. If the signal dropped, the session uploads later.
+5. Later: **History** for the dog → open the session, play audio notes; **Statistics** show training per week and ratings over time.
+
 ---
 
 ## 9. Non-functional requirements (MVP)
@@ -325,18 +358,19 @@ Admin unticks the course → the course disappears from the app at next load; vi
 | NFR-03 | All traffic over HTTPS; passwords stored hashed; tokens in the phone's secure storage. |
 | NFR-04 | GDPR: consent to terms/privacy, account deletion (including dogs, sessions and audio notes), data hosted in the EU. |
 | NFR-05 | Daily backups of database, original videos and audio notes. |
-| NFR-06 | The app needs an internet connection (offline use is a proposal in section 10). |
+| NFR-06 | The app needs an internet connection to load content; a running workout survives loss of signal (FR-SYNC-02). Full offline use is a proposal (P-01). |
 | NFR-07 | English only; texts kept outside the code so translation is possible later. |
 | NFR-08 | Complies with App Store and Google Play rules for apps whose content is bought elsewhere (no purchase buttons or links in the app). |
 | NFR-09 | Microphone and notification permissions are asked only when first needed (first audio note, first reminder); the app works without them. |
 | NFR-10 | Audio notes are stored privately and played only to their owner. |
+| NFR-11 | The privacy policy states that training data is stored on the server and used, as totals only, for the school's statistics; the legal basis is to be confirmed (Q9). |
 
 ---
 
 ## 10. Proposed additional functionality
 
 Not part of the MVP. To be reviewed and accepted, postponed or rejected. "Value" is a first suggestion.
-P-07, P-08, P-09, P-10, P-11, P-13, P-14, P-35, P-38, P-50 and P-51 were moved into the MVP in version 0.4; their numbers are not reused.
+P-07, P-08, P-09, P-10, P-11, P-13, P-14, P-35, P-38, P-50 and P-51 were moved into the MVP in version 0.4, and P-21 in version 0.5; their numbers are not reused.
 
 ### 10.1 Mobile app
 
@@ -354,8 +388,7 @@ P-07, P-08, P-09, P-10, P-11, P-13, P-14, P-35, P-38, P-50 and P-51 were moved i
 | P-17 | In-app messages: admin replies to feedback. | Medium |
 | P-18 | Push notifications: course enabled, new exercises, access ending, announcements. | Medium |
 | P-19 | "New" badges on new/updated content. | Low |
-| P-20 | Settings: units, video quality, dark mode, devices list. | Low |
-| P-21 | Sync across several devices of the user (dogs, workouts, progress). | Medium |
+| P-20 | Settings: units, video quality, dark mode. | Low |
 | P-22 | Training-load and age warnings based on instructor rules. | Medium |
 | P-23 | Workout sharing between users; community features. | Low |
 | P-24 | Personal review of user training videos by the instructor. | Low |
@@ -401,6 +434,7 @@ P-07, P-08, P-09, P-10, P-11, P-13, P-14, P-35, P-38, P-50 and P-51 were moved i
 | Q6 | Skill categories: final list from the instructor. |
 | Q7 | One warm-up and one cool-down block for everyone, or one per level? |
 | Q8 | Is a 1–5 star rating right for dog performance, or a simpler scale (e.g. good / OK / needs work)? |
+| Q9 | Legal basis for using training data in the school's statistics: legitimate interest or consent? (To be checked with a privacy adviser.) |
 
 ---
 
