@@ -22,6 +22,9 @@ the technical specification is `docs/technical-specification.md`, and mobile scr
 
 ## Commands
 
+- Export mockup screens as PNGs (to `docs/mockups/png/mobile` and `docs/mockups/png/admin`; rerun after changing a mockup):
+  `powershell -ExecutionPolicy Bypass -File scripts/export-mockup-images.ps1` (Windows; uses headless Edge or Chrome)
+
 <!-- Fill in once the stack is chosen, e.g.:
 - Install: `...`
 - Build:   `...`
