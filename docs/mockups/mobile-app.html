@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epic Adventure Agility — Mobile app mockups (MVP)</title>
+<style>
+/* ---------- Placeholder design tokens (branding is open, FS Q5) ---------- */
+:root{
+  --accent:#1f7a5a; --accent-2:#e4f2ec; --ink:#17201c; --muted:#68736e; --line:#e6e9e7;
+  --bg:#f4f6f5; --card:#fff; --warn:#8a5300; --warn-bg:#fff3dc; --danger:#c62828; --danger-bg:#fdecec;
+  --basic:#1d5fa8; --basic-bg:#e5effb; --adv:#7a3da6; --adv-bg:#f2e7fa; --star:#f2a900;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#dde2df;color:var(--ink)}
+.page{background:#fff;padding:32px 48px 24px;border-bottom:1px solid #cfd6d2}
+.page h1{margin:0 0 6px;font-size:28px}
+.page p{margin:4px 0;color:#444;max-width:980px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:13px;color:#444}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav.toc a{font-size:13px;color:var(--accent);text-decoration:none;background:var(--accent-2);padding:5px 10px;border-radius:999px}
+section.group{padding:28px 48px 12px}
+section.group>h2{margin:0 0 4px;font-size:22px}
+section.group>p{margin:0 0 20px;color:#444;max-width:980px}
+.grid{display:flex;flex-wrap:wrap;gap:40px 36px;align-items:flex-start}
+figure.shot{margin:0;width:410px}
+figure.shot.wide{width:864px}
+figcaption{margin-top:12px;font-size:13px;line-height:1.45;color:#333}
+figcaption b{display:block;font-size:15px;color:var(--ink)}
+figcaption code{font-size:11.5px;color:var(--accent);background:#fff;padding:1px 6px;border-radius:6px}
+figcaption .cap{display:inline-block;margin-left:6px;font-size:11px;background:#33393a;color:#fff;border-radius:6px;padding:1px 6px}
+figcaption p{margin:6px 0 0}
+
+/* ---------- Phone frame ---------- */
+.phone{background:#1c1c1c;padding:10px;border-radius:54px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative;font-size:15px}
+.land .scr{width:844px;height:390px}
+.sb{height:47px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 36px;font-weight:600;font-size:15px}
+.sb .ic{width:17px;height:17px}
+.dark{background:#0d0f0e;color:#f2f2f2}
+.top{flex:none;display:flex;align-items:center;gap:8px;padding:4px 14px 8px;min-height:46px;color:var(--accent)}
+.top h1{flex:1;margin:0;text-align:center;font-size:17px;font-weight:600;color:var(--ink)}
+.top .side{min-width:64px;display:flex;align-items:center;gap:2px;font-size:16px}
+.top .side.r{justify-content:flex-end}
+.large{margin:0;padding:2px 20px 10px;font-size:30px;font-weight:700;flex:none}
+.body{flex:1;overflow:hidden;padding:0 16px 16px}
+.body.flush{padding:0}
+.foot{flex:none;padding:12px 16px 30px;background:var(--card);border-top:1px solid var(--line)}
+.foot.tabbed{padding-bottom:12px}
+.tabbar{flex:none;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 4px 26px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#8a938f;width:64px}
+.tab.on{color:var(--accent);font-weight:600}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111}
+.dark .homebar,.land .homebar{background:#ddd}
+
+/* ---------- Components ---------- */
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.ic.sm{width:16px;height:16px}.ic.lg{width:30px;height:30px}.ic.xl{width:40px;height:40px}
+.ic.fill{fill:currentColor}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;font-weight:600;font-size:16px;background:var(--accent);color:#fff;width:100%}
+.btn.sec{background:var(--accent-2);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:var(--danger-bg);color:var(--danger)}
+.btn.line{background:#fff;color:var(--ink);border:1px solid #d5dad7}
+.btn.sm{height:38px;font-size:14px;width:auto;padding:0 14px;border-radius:10px}
+.btn.huge{height:64px;font-size:18px;border-radius:18px}
+.rowb{display:flex;gap:10px}.rowb>*{flex:1}
+.mt{margin-top:10px}.mt2{margin-top:18px}.mb{margin-bottom:10px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.list{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);min-height:50px}
+.li:last-child{border-bottom:0}
+.grow{flex:1;min-width:0}
+.t{font-weight:600;font-size:15px}
+.s{font-size:13px;color:var(--muted);margin-top:2px}
+.muted{color:var(--muted)}
+.chev{color:#b6bdb9}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 4px 6px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#eceeed;color:#444;white-space:nowrap}
+.chip.basic{background:var(--basic-bg);color:var(--basic)}
+.chip.adv{background:var(--adv-bg);color:var(--adv)}
+.chip.on{background:var(--accent);color:#fff}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.na{background:#eceeed;color:#8a8f8c}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.done{color:var(--accent);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.thumb{width:68px;height:46px;border-radius:9px;overflow:hidden;flex:none;position:relative;background:#9db8a6}
+.thumb .ok{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
+.thumb .ok .ic{width:12px;height:12px;stroke-width:3}
+.poster{position:absolute;inset:0}.poster svg{display:block;width:100%;height:100%}
+.video{position:relative;aspect-ratio:16/9;background:#000;flex:none}
+.playbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.vctl{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#141615;color:#fff;font-size:12px;flex:none}
+.seek{flex:1;height:4px;background:#4a4f4d;border-radius:2px;position:relative}
+.seek b{position:absolute;left:0;top:0;bottom:0;width:28%;background:#fff;border-radius:2px}
+.seek b::after{content:"";position:absolute;right:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:#fff}
+.spd{display:flex;gap:4px}.spd span{padding:3px 7px;border-radius:6px;background:#2e3331}.spd .on{background:#fff;color:#111;font-weight:700}
+.warnbox{background:var(--warn-bg);color:#5c3a00;border-radius:12px;padding:12px;display:flex;gap:10px;font-size:13px;line-height:1.4}
+.warnbox .ic{color:var(--warn)}
+.infobox{background:var(--accent-2);color:#174f3b;border-radius:12px;padding:12px;display:flex;gap:10px;font-size:13px;line-height:1.4}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px 2px}
+.field label.req::after{content:" *";color:var(--danger)}
+.input{min-height:48px;border:1px solid #d5dad7;border-radius:12px;background:#fff;display:flex;align-items:center;padding:0 14px;font-size:16px;gap:8px}
+.input.ph{color:#9aa19d}
+.input.area{align-items:flex-start;padding:12px 14px;min-height:86px;font-size:15px}
+.toggle{width:48px;height:29px;border-radius:15px;background:#cfd4d1;position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on{background:var(--accent)}.toggle.on::after{left:22px}
+.seg{display:flex;background:#e7ebe9;border-radius:10px;padding:3px}
+.seg span{flex:1;text-align:center;padding:7px 4px;font-size:13px;font-weight:600;border-radius:8px;color:var(--muted)}
+.seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.progress{height:6px;background:#e1e6e3;border-radius:3px;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--accent);border-radius:3px}
+.scrim{position:absolute;inset:0;background:rgba(10,15,12,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:8px 16px 34px}
+.grabber{width:40px;height:5px;border-radius:3px;background:#d0d4d2;margin:0 auto 12px}
+.sheet h3,.dialog h3{margin:0 0 8px;font-size:19px}
+.dialog{position:absolute;left:26px;right:26px;top:50%;transform:translateY(-50%);background:#fff;border-radius:22px;padding:22px 20px 16px}
+.dialog p{font-size:14px;line-height:1.45;margin:0 0 10px;color:#333}
+.dialog ul{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.6}
+.banner{display:flex;gap:8px;align-items:center;background:#353b39;color:#fff;font-size:13px;padding:9px 16px;flex:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:#c9b48a;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.avatar.b{background:#8aa3c9}.avatar.lg{width:64px;height:64px;font-size:22px}
+.stars{display:flex;gap:4px;color:var(--star)}
+.stars .off{color:#d6dad8}
+.steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;margin-bottom:9px;font-size:14.5px;line-height:1.4}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-2);color:var(--accent);font-weight:700;font-size:13px;display:grid;place-items:center}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500}
+.icobox{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--accent-2);color:var(--accent);flex:none}
+.icobox.gray{background:#eceeed;color:#555}
+.big{font-size:72px;font-weight:700;line-height:1;letter-spacing:-1px}
+.center{text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:11px;color:var(--muted);font-weight:600;padding:4px 0}
+.cal .d{height:46px;border-radius:10px;font-size:15px;padding-top:6px;position:relative;background:#fff}
+.cal .d.x{background:transparent}
+.cal .d.today{outline:2px solid var(--accent)}
+.cal .d.sel{background:var(--accent);color:#fff}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 1px}
+.dot.p{border:1.6px solid var(--accent)}
+.dot.c{background:var(--accent)}
+.sel .dot.c{background:#fff}.sel .dot.p{border-color:#fff}
+.cal .dots{position:absolute;bottom:6px;left:0;right:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:8px}
+.bars div{flex:1;background:var(--accent);border-radius:6px 6px 2px 2px;position:relative}
+.bars div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.bars-x{display:flex;gap:10px;font-size:11px;color:var(--muted);margin-top:4px}.bars-x span{flex:1;text-align:center}
+.wave{display:flex;align-items:center;gap:2px;height:28px;flex:1}
+.wave i{display:block;width:3px;background:var(--accent);border-radius:2px}
+.pending{color:var(--warn);background:var(--warn-bg);font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;display:inline-flex;align-items:center;gap:3px}
+.rtop{flex:none;display:flex;align-items:center;gap:10px;padding:2px 16px 8px}
+.rtop .ttl{flex:1;text-align:center;font-size:14px;line-height:1.25}
+.rbtn{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.segbar{display:flex;gap:3px;padding:0 16px 10px;flex:none}
+.segbar i{flex:1;height:5px;border-radius:3px;background:#dde2df}
+.segbar i.w{background:#9cc7b4}.segbar i.d{background:var(--accent)}.segbar i.c{background:#4ea886}.segbar i.k{background:#bfc5c2}
+.counter{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:12px 16px;margin-bottom:10px}
+.counter .n{font-size:40px;font-weight:700;line-height:1}
+.round{width:56px;height:56px;border-radius:50%;background:var(--accent-2);color:var(--accent);display:grid;place-items:center}
+.round.solid{background:var(--accent);color:#fff}
+.check{width:24px;height:24px;border-radius:7px;border:2px solid #c2c8c5;flex:none;display:grid;place-items:center}
+.check.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.check.on .ic{width:16px;height:16px;stroke-width:3}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #c2c8c5;flex:none}
+.radio.on{border:7px solid var(--accent)}
+.wd{display:flex;gap:6px}.wd span{flex:1;height:40px;border-radius:12px;display:grid;place-items:center;background:#eef1ef;font-weight:600;font-size:14px}
+.wd .on{background:var(--accent);color:#fff}
+.grip{color:#b8bfbb}
+.na-row{opacity:.55}
+.collapse{background:#f0f6f3;border:1px dashed #b7d4c6}
+.logo{width:76px;height:76px;border-radius:22px;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px}
+.small{font-size:12.5px}
+a.lnk{color:var(--accent);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h1>Epic Adventure Agility — mobile app mockups (MVP)</h1>
+  <p>Mid-fidelity screens for the iOS and Android apps, drawn from the <a class="lnk" href="../functional-specification.md">functional specification v0.8</a> (section 5, flows in section 8) and the <a class="lnk" href="../technical-specification.md">technical specification v0.1</a> (section 9). Each frame lists the requirements it covers. Branding is still open (FS Q5): colours, fonts and the logo are placeholders, defined once as CSS variables at the top of this file.</p>
+  <p>Phone, portrait, 390 × 844 pt; landscape only for the fullscreen player. One exercise per screen, large tap targets and primary actions at the bottom (FS §2). The app sells nothing: no purchase buttons or links (NFR-08). Sample data: dogs Luna (intermediate) and Max (beginner, 9 months), course “Jumping Foundations”.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--accent)"></i>Accent (placeholder)</span>
+    <span><i class="sw" style="background:var(--basic-bg);border:1px solid var(--basic)"></i>Level: basic</span>
+    <span><i class="sw" style="background:var(--adv-bg);border:1px solid var(--adv)"></i>Level: advanced</span>
+    <span><i class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></i>Warning / not yet uploaded</span>
+    <span><span class="cap" style="background:#33393a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px">Capture protected</span>Video screen: no screenshots or recording (FR-VID-08)</span>
+  </div>
+  <nav class="toc">
+    <a href="#g-account">1 Account</a><a href="#g-home">2 Home</a><a href="#g-courses">3 Courses</a><a href="#g-exercise">4 Exercise</a>
+    <a href="#g-dogs">5 Dogs</a><a href="#g-workouts">6 Workouts</a><a href="#g-run">7 Running a workout</a><a href="#g-plan">8 Plan</a>
+    <a href="#g-history">9 History &amp; statistics</a><a href="#g-settings">10 More &amp; settings</a>
+  </nav>
+</div>
+
+<!-- ======================= 1. ACCOUNT ======================= -->
+<section class="group" id="g-account">
+<h2>1. Account</h2>
+<p>Accounts are created by the admin; the user sets a password from the invitation email (valid 7 days), accepts the terms, and is limited to 3 signed-in devices.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="body" style="padding:60px 24px 0">
+    <div class="logo"><i data-i="paw" class="lg"></i></div>
+    <h2 class="center" style="margin:0 0 4px;font-size:26px">Epic Adventure Agility</h2>
+    <p class="center muted" style="margin:0 0 34px">Sign in with the account from your invitation email.</p>
+    <div class="field"><label>Email</label><div class="input">ana.handler@example.com</div></div>
+    <div class="field"><label>Password</label><div class="input"><span class="grow">••••••••••</span><i data-i="eye" class="muted"></i></div></div>
+    <p style="text-align:right;margin:4px 0 26px"><a class="lnk">Forgot password?</a></p>
+    <div class="btn">Sign in</div>
+    <p class="center muted small" style="margin-top:36px">No account yet? Accounts are created by the school.<br>Contact <a class="lnk">school@epic-adventure.example</a></p>
+  </div>
+</div></div>
+<figcaption><b>Sign in</b><code>FR-AUTH-02</code> <code>FR-AUTH-04</code><p>Email and password; password reset by email. The user stays signed in until signing out.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side"></div><h1>Set your password</h1><div class="side r"></div></div>
+  <div class="body" style="padding:16px 24px 0">
+    <p style="margin:0 0 20px;line-height:1.45">Welcome, Ana. Choose a password for <b>ana.handler@example.com</b>.</p>
+    <div class="field"><label>New password</label><div class="input">••••••••••••</div></div>
+    <div class="field"><label>Repeat password</label><div class="input">••••••••••••</div></div>
+    <p class="muted small" style="margin:0 0 24px">At least 10 characters.</p>
+    <div class="infobox"><i data-i="info"></i><div>This invitation link is valid for 7 days. If it has expired, ask the school to send a new one.</div></div>
+  </div>
+  <div class="foot"><div class="btn">Set password and continue</div></div>
+</div></div>
+<figcaption><b>Set password (from invitation)</b><code>FR-AUTH-01</code><p>Opened from the invitation link. The same screen is used after “Forgot password” (resetting by email signs out all devices, FR-AUTH-08).</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side"></div><h1>Terms and privacy</h1><div class="side r"></div></div>
+  <div class="body" style="padding:8px 20px 0">
+    <div class="infobox mb"><i data-i="info"></i><div>We have updated our terms. Please read and accept them to continue.</div></div>
+    <div class="list">
+      <div class="li"><div class="icobox gray"><i data-i="doc"></i></div><div class="grow"><div class="t">Terms of use</div><div class="s">Version 2 · updated 1 Dec 2026</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="icobox gray"><i data-i="lock"></i></div><div class="grow"><div class="t">Privacy policy</div><div class="s">Version 2 · updated 1 Dec 2026</div></div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+    <div class="card" style="font-size:13.5px;line-height:1.5;color:#444">Your dogs, workouts, plans and training sessions (including audio notes) are stored on our server in the EU, so they are available on all your devices. The school uses them only as totals in its statistics.</div>
+    <div class="li" style="background:#fff;border-radius:14px"><div class="check on"><i data-i="check"></i></div><div class="grow" style="font-size:14px">I have read and accept the terms of use and the privacy policy.</div></div>
+  </div>
+  <div class="foot"><div class="btn">Accept and continue</div><div class="btn ghost mt" style="height:40px">Decline</div></div>
+</div></div>
+<figcaption><b>Terms and privacy</b><code>FR-AUTH-03</code> <code>NFR-04</code> <code>NFR-11</code><p>Shown on first sign-in and again on app start when either document changes.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side"></div><h1>Terms and privacy</h1><div class="side r"></div></div>
+  <div class="body" style="padding:8px 20px 0;opacity:.4">
+    <div class="list"><div class="li"><div class="grow t">Terms of use</div></div><div class="li"><div class="grow t">Privacy policy</div></div></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="dialog">
+    <h3>Decline the new terms?</h3>
+    <p>You can only use the app after accepting the current terms and privacy policy. You can sign out, or delete your account and all its data.</p>
+    <div class="btn">Review terms again</div>
+    <div class="btn line mt">Sign out</div>
+    <div class="btn ghost mt" style="color:var(--danger)">Delete account</div>
+  </div>
+</div></div>
+<figcaption><b>Declined terms</b><code>FR-AUTH-03</code> <code>FR-AUTH-05</code><p>A user who declines can only sign out or delete the account.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Back</div><h1>Device limit</h1><div class="side r"></div></div>
+  <div class="body" style="padding:8px 16px 0">
+    <h2 style="margin:6px 4px 6px;font-size:22px">You are signed in on 3 devices</h2>
+    <p style="margin:0 4px 16px;line-height:1.45;color:#444">You can use the app on up to 3 devices. Sign out one of them to continue on this phone.</p>
+    <div class="list">
+      <div class="li"><div class="icobox gray"><i data-i="device"></i></div><div class="grow"><div class="t">iPhone 15</div><div class="s">Last used today, 7:12</div></div><div class="btn sm line">Sign out</div></div>
+      <div class="li"><div class="icobox gray"><i data-i="device"></i></div><div class="grow"><div class="t">iPad Air</div><div class="s">Last used 18 Nov 2026</div></div><div class="btn sm line">Sign out</div></div>
+      <div class="li"><div class="icobox gray"><i data-i="device"></i></div><div class="grow"><div class="t">Samsung Galaxy S23</div><div class="s">Last used 2 Oct 2026</div></div><div class="btn sm line">Sign out</div></div>
+    </div>
+    <p class="muted small" style="margin:0 4px;line-height:1.45">Devices not used for 60 days are signed out automatically. Reinstalling the app on the same phone keeps its place.</p>
+  </div>
+  <div class="foot"><div class="btn line">Cancel</div></div>
+</div></div>
+<figcaption><b>Device limit reached</b><code>FR-AUTH-06</code> <code>FR-AUTH-07</code> <code>FR-VID-09</code><p>Shown when signing in on a 4th device. The same list is in Settings → Signed-in devices.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 2. HOME ======================= -->
+<section class="group" id="g-home">
+<h2>2. Home</h2>
+<p>The selected dog drives done marks, plans and history everywhere in the app. Today shows the workouts planned for the selected dog.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="home">
+  <div class="body" style="padding:6px 16px 0">
+    <div style="display:flex;align-items:center;gap:12px;margin:4px 4px 16px">
+      <div class="grow"><div class="muted small">Tuesday, 8 December</div><div style="font-size:28px;font-weight:700">Hi Ana</div></div>
+      <div class="avatar">A</div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px">
+      <div class="avatar" style="background:#b98d5a">L</div>
+      <div class="grow"><div class="s" style="margin:0">Training with</div><div class="t" style="font-size:17px">Luna</div></div>
+      <div class="chip">Switch dog <i data-i="chev-d" class="sm"></i></div>
+    </div>
+    <div class="label">Today</div>
+    <div class="card" style="padding:16px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div class="icobox"><i data-i="list"></i></div>
+        <div class="grow"><div class="t" style="font-size:17px">Tuesday turns</div><div class="s">6 exercises · about 40 min · warm-up and cool-down included</div><div class="s"><i data-i="bell" class="sm"></i> Reminder 17:30</div></div>
+      </div>
+      <div class="btn mt2"><i data-i="play" class="fill sm"></i>Start workout</div>
+    </div>
+    <div class="card" style="display:flex;gap:12px;align-items:center;opacity:.9">
+      <div class="icobox"><i data-i="check"></i></div>
+      <div class="grow"><div class="t">Quick foundations</div><div class="s">Completed at 8:05 · 22 min</div></div>
+      <span class="done"><i data-i="check" class="sm"></i>Done</span>
+    </div>
+    <div class="label">Shortcuts</div>
+    <div class="rowb">
+      <div class="card center" style="padding:14px 6px"><i data-i="book" style="color:var(--accent)"></i><div class="small" style="margin-top:6px;font-weight:600">My courses</div></div>
+      <div class="card center" style="padding:14px 6px"><i data-i="search" style="color:var(--accent)"></i><div class="small" style="margin-top:6px;font-weight:600">Browse</div></div>
+      <div class="card center" style="padding:14px 6px"><i data-i="history" style="color:var(--accent)"></i><div class="small" style="margin-top:6px;font-weight:600">History</div></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Home with Today</b><code>FR-DOG-02</code> <code>FR-PLAN-02</code> <code>FR-PLAN-06</code><p>Planned workouts for today with a start button; a plan entry shows as completed once a session of that workout with that dog is saved today.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="home">
+  <div class="body" style="padding:6px 16px 0;opacity:.35">
+    <div style="font-size:28px;font-weight:700;margin:22px 4px 16px">Hi Ana</div>
+    <div class="card" style="height:62px"></div><div class="card" style="height:150px"></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" style="padding-bottom:110px">
+    <div class="grabber"></div>
+    <h3>Train with</h3>
+    <div class="list" style="box-shadow:none;border:1px solid var(--line)">
+      <div class="li"><div class="avatar" style="background:#b98d5a">L</div><div class="grow"><div class="t">Luna</div><div class="s">Border Collie · 2 years · Intermediate</div></div><div class="radio on"></div></div>
+      <div class="li"><div class="avatar b">M</div><div class="grow"><div class="t">Max</div><div class="s">Shetland Sheepdog · 9 months · Beginner</div></div><div class="radio"></div></div>
+    </div>
+    <div class="btn sec"><i data-i="plus"></i>Add a dog</div>
+  </div>
+</div></div>
+<figcaption><b>Switch selected dog</b><code>FR-DOG-02</code><p>Shown only when the user has more than one dog.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="home">
+  <div class="body" style="padding:6px 16px 0">
+    <div style="margin:4px 4px 22px"><div class="muted small">Tuesday, 8 December</div><div style="font-size:28px;font-weight:700">Hi Ana</div></div>
+    <div class="card center" style="padding:36px 22px">
+      <div class="logo" style="background:var(--accent-2);color:var(--accent)"><i data-i="paw" class="xl"></i></div>
+      <h3 style="margin:0 0 6px;font-size:20px">Add your first dog</h3>
+      <p class="muted" style="margin:0 0 20px;line-height:1.45">Done marks, plans and your training history are kept per dog.</p>
+      <div class="btn"><i data-i="plus"></i>Add a dog</div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Home before adding a dog</b><code>FR-DOG-01</code><p>First step of flow 8.3 (sign in → add dog → courses).</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 3. COURSES ======================= -->
+<section class="group" id="g-courses">
+<h2>3. Courses</h2>
+<p>Only courses the admin enabled appear. Progress is “X of Y exercises done” for the selected dog.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"><i data-i="search"></i></div></div>
+  <h2 class="large">My courses</h2>
+  <div class="body">
+    <div class="chip mb" style="margin-left:4px">Progress for Luna</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="height:132px;position:relative"><div class="poster" data-scene="1"></div></div>
+      <div style="padding:14px">
+        <div class="t" style="font-size:18px">Jumping Foundations</div>
+        <div class="s mb">Collection, wraps and grids for a confident jumper.</div>
+        <div class="progress"><b style="width:40%"></b></div>
+        <div class="s" style="margin-top:6px"><b style="color:var(--ink)">12 of 30</b> exercises done</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="height:132px;position:relative"><div class="poster" data-scene="2"></div></div>
+      <div style="padding:14px">
+        <div class="t" style="font-size:18px">Handling on the Run</div>
+        <div class="s mb">Turns, threadles and backsides at speed.</div>
+        <div class="progress"><b style="width:18%"></b></div>
+        <div class="s" style="margin-top:6px"><b style="color:var(--ink)">4 of 22</b> exercises done</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>My courses</b><code>FR-COURSE-01</code> <code>FR-COURSE-05</code><p>A course removed by the admin disappears the next time the app loads data (FR-COURSE-04).</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"></div></div>
+  <h2 class="large">My courses</h2>
+  <div class="body" style="display:flex;align-items:center">
+    <div class="center" style="padding:0 24px;margin-top:-80px">
+      <div class="logo" style="background:#eceeed;color:#7c8581"><i data-i="book" class="xl"></i></div>
+      <h3 style="margin:0 0 8px;font-size:20px">No courses yet</h3>
+      <p class="muted" style="line-height:1.5;margin:0 0 18px">Your courses appear here once the school enables them for your account.</p>
+      <p style="margin:0" class="small">Questions? <a class="lnk">school@epic-adventure.example</a></p>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>No courses (empty state)</b><code>FR-COURSE-02</code> <code>NFR-08</code><p>Mentions only the contact email; no purchase links (open question Q3).</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Courses</div><h1></h1><div class="side r"></div></div>
+  <div class="body flush">
+    <div style="padding:0 20px 12px">
+      <h2 style="margin:0 0 6px;font-size:26px">Jumping Foundations</h2>
+      <p class="muted" style="margin:0 0 12px;line-height:1.45;font-size:14px">Short drills that build collection, tight wraps and rhythm through grids. Start with section 1.</p>
+      <div class="progress"><b style="width:40%"></b></div>
+      <div class="s" style="margin-top:6px"><b style="color:var(--ink)">12 of 30</b> exercises done with Luna</div>
+    </div>
+    <div style="padding:0 16px">
+      <div class="label" style="margin-top:6px">1 · Collection</div>
+      <div class="list">
+        <div class="li"><div class="thumb"><div class="poster" data-scene="1"></div><span class="ok"><i data-i="check"></i></span></div><div class="grow"><div class="t">Wrap left</div><div class="chips" style="margin-top:4px"><span class="chip basic">Basic</span><span class="done"><i data-i="check" class="sm"></i>Done 3 Dec</span></div></div><i data-i="chev-r" class="chev"></i></div>
+        <div class="li"><div class="thumb"><div class="poster" data-scene="2"></div><span class="ok"><i data-i="check"></i></span></div><div class="grow"><div class="t">Wrap right</div><div class="chips" style="margin-top:4px"><span class="chip basic">Basic</span><span class="done"><i data-i="check" class="sm"></i>Done 1 Dec</span></div></div><i data-i="chev-r" class="chev"></i></div>
+        <div class="li"><div class="thumb"><div class="poster" data-scene="3"></div></div><div class="grow"><div class="t">Tight turn on one jump</div><div class="chips" style="margin-top:4px"><span class="chip adv">Advanced</span></div></div><i data-i="chev-r" class="chev"></i></div>
+      </div>
+      <div class="label">2 · Grids</div>
+      <div class="list">
+        <div class="li"><div class="thumb"><div class="poster" data-scene="2"></div><span class="ok"><i data-i="check"></i></span></div><div class="grow"><div class="t">Bounce grid</div><div class="chips" style="margin-top:4px"><span class="chip basic">Basic</span><span class="done"><i data-i="check" class="sm"></i>Done 26 Nov</span></div></div><i data-i="chev-r" class="chev"></i></div>
+        <div class="li"><div class="thumb"><div class="poster" data-scene="1"></div></div><div class="grow"><div class="t">Serpentine grid</div><div class="chips" style="margin-top:4px"><span class="chip adv">Advanced</span></div></div><i data-i="chev-r" class="chev"></i></div>
+      </div>
+      <div class="label">3 · Turns</div>
+      <div class="list">
+        <div class="li"><div class="thumb"><div class="poster" data-scene="3"></div></div><div class="grow"><div class="t">Threadle</div><div class="chips" style="margin-top:4px"><span class="chip adv">Advanced</span></div></div><i data-i="chev-r" class="chev"></i></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Course</b><code>FR-COURSE-03</code> <code>FR-COURSE-05</code> <code>FR-EX-04</code><p>Description, sections and exercises with thumbnail, title, level and done mark with the date last done for the selected dog.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 4. EXERCISE ======================= -->
+<section class="group" id="g-exercise">
+<h2>4. Exercise</h2>
+<p>One exercise per screen: the video on top, then what to do. The poster shows at once; slow motion at 0.5× and 0.25×. Optional fields that are empty are hidden.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Collection</div><h1></h1><div class="side r small muted">1 of 3</div></div>
+  <div class="video"><div class="poster" data-scene="1"></div><div class="playbtn"><i data-i="play" class="fill lg"></i></div></div>
+  <div class="vctl"><i data-i="play" class="fill sm"></i><span>0:14</span><div class="seek"><b></b></div><span>0:48</span><div class="spd"><span>1×</span><span class="on">0.5×</span><span>0.25×</span></div><i data-i="full" class="sm"></i></div>
+  <div class="body" style="padding-top:14px">
+    <div class="chips mb"><span class="chip basic">Basic</span><span class="chip">Collection</span><span class="done"><i data-i="check" class="sm"></i>Done 3 Dec · Luna</span></div>
+    <h2 style="margin:0 0 4px;font-size:24px">Wrap left</h2>
+    <p style="margin:0 0 14px;color:#333;line-height:1.45"><b>Goal:</b> Luna collects and wraps the wing tightly on your cue.</p>
+    <div class="label" style="margin-top:0">Steps</div>
+    <ol class="steps">
+      <li>Set one jump with wings, bar low.</li>
+      <li>Start your dog on your left, 3 m from the jump.</li>
+      <li>Cue the wrap as the dog lifts; turn your shoulders.</li>
+      <li>Reward on the landing side, close to the wing.</li>
+    </ol>
+  </div>
+  <div class="foot tabbed">
+    <div class="rowb" style="align-items:center">
+      <div class="rbtn" style="flex:none"><i data-i="chev-l"></i></div>
+      <div class="btn"><i data-i="plus"></i>Add to workout</div>
+      <div class="rbtn" style="flex:none"><i data-i="chev-r"></i></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Exercise</b> <span class="cap">Capture protected</span><code>FR-EX-01</code> <code>FR-EX-02</code> <code>FR-EX-03</code> <code>FR-EX-04</code> <code>FR-EX-06</code> <code>FR-VID-06</code><p>Video with play/pause, seek, speed and fullscreen. Previous / next stay within the section.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Collection</div><h1 style="font-size:15px">Wrap left</h1><div class="side r small muted">1 of 3</div></div>
+  <div class="body">
+    <div class="label" style="margin-top:4px">Common mistakes</div>
+    <div class="card" style="font-size:14px;line-height:1.55;padding:12px 14px">· Cue comes too late: the dog lands wide.<br>· Handler steps into the dog’s line.</div>
+    <div class="label">Details</div>
+    <div class="card"><dl class="kv">
+      <dt>Equipment</dt><dd>1 jump with wings, toy</dd>
+      <dt>Suitable for</dt><dd>Young dogs, retraining</dd>
+      <dt>Minimum age</dt><dd>12 months</dd>
+      <dt>Default</dt><dd>3 sets × 5 reps · rest 60 s</dd>
+      <dt>Before this</dt><dd><a class="lnk">Wing focus</a>, <a class="lnk">Rear crosses</a></dd>
+      <dt>Avoid if</dt><dd>Shoulder or back problems</dd>
+    </dl></div>
+    <div class="warnbox mb"><i data-i="warn"></i><div><b>Safety:</b> keep the bar at elbow height or lower for dogs under 18 months.</div></div>
+    <div class="label">Luna’s history</div>
+    <div class="list">
+      <div class="li"><div class="grow"><div class="t" style="font-size:14px">3 Dec · Tuesday turns</div><div class="s">“Much tighter on the second set.”</div></div><div class="stars"><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm off"></i></div></div>
+      <div class="li"><div class="grow"><div class="t" style="font-size:14px">1 Dec · Tuesday turns</div><div class="s"><i data-i="mic" class="sm"></i> Audio note · 0:34</div></div><div class="stars"><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm off"></i><i data-i="star" class="fill sm off"></i></div></div>
+    </div>
+  </div>
+  <div class="foot tabbed"><div class="btn"><i data-i="plus"></i>Add to workout</div></div>
+</div></div>
+<figcaption><b>Exercise — scrolled</b><code>FR-EX-01</code> <code>FR-LOG-03</code><p>Remaining fields, prerequisites as links (same course), safety note and past ratings and notes for the selected dog.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Grids</div><h1></h1><div class="side r small muted">2 of 2</div></div>
+  <div class="video"><div class="poster" data-scene="2"></div><div class="playbtn"><i data-i="play" class="fill lg"></i></div></div>
+  <div class="vctl"><i data-i="play" class="fill sm"></i><span>0:00</span><div class="seek"><b style="width:0"></b></div><span>1:12</span><div class="spd"><span class="on">1×</span><span>0.5×</span><span>0.25×</span></div><i data-i="full" class="sm"></i></div>
+  <div class="body" style="padding-top:14px">
+    <div class="chips mb"><span class="chip adv">Advanced</span><span class="chip">Grids</span></div>
+    <h2 style="margin:0 0 12px;font-size:24px">Serpentine grid</h2>
+    <div class="warnbox mb"><i data-i="warn"></i><div><b>May not suit Max.</b> Max is 9 months old; this exercise is for dogs from 15 months. Advanced exercises are not suggested for beginner dogs.<div style="margin-top:6px"><b>Avoid if:</b> joint problems, still growing.</div><div style="margin-top:6px">Max’s health notes: <i>none</i></div></div></div>
+    <p style="margin:0;line-height:1.45;color:#333"><b>Goal:</b> Keep rhythm and line through four jumps set as a serpentine.</p>
+  </div>
+  <div class="foot tabbed"><div class="btn"><i data-i="plus"></i>Add to workout</div></div>
+</div></div>
+<figcaption><b>Exercise with suitability warning</b> <span class="cap">Capture protected</span><code>FR-DOG-03</code><p>Selected dog Max (beginner, 9 months). The warning informs but does not block; contraindications are shown next to it.</p></figcaption></figure>
+
+<figure class="shot wide"><div class="phone land"><div class="scr dark" style="background:#000">
+  <div class="poster" data-scene="1" style="opacity:.95"></div>
+  <div style="position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:18px 54px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff">
+    <i data-i="x"></i><div class="grow" style="font-weight:600">Wrap left</div><i data-i="vol"></i>
+  </div>
+  <div class="playbtn" style="width:72px;height:72px"><i data-i="pause" class="xl"></i></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:18px 54px 26px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:13px">
+    <span>0:21</span><div class="seek"><b style="width:44%"></b></div><span>0:48</span>
+    <div class="spd"><span>1×</span><span>0.5×</span><span class="on">0.25×</span></div><i data-i="full"></i>
+  </div>
+</div></div>
+<figcaption><b>Fullscreen player (landscape)</b> <span class="cap">Capture protected</span><code>FR-EX-02</code> <code>FR-VID-08</code><p>The only landscape screen. On iOS the video pauses and hides with a short message while screen recording or mirroring is active.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="courses">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"></div></div>
+  <h2 class="large" style="padding-top:0">Browse</h2>
+  <div class="body flush">
+    <div style="padding:0 16px">
+      <div class="input ph" style="height:44px;background:#e9ecea;border:0"><i data-i="search" class="sm"></i>wrap</div>
+      <div class="chips" style="margin:12px 0 6px;flex-wrap:nowrap;overflow:hidden">
+        <span class="chip on">Collection <i data-i="x" class="sm"></i></span><span class="chip">Level <i data-i="chev-d" class="sm"></i></span><span class="chip">Equipment <i data-i="chev-d" class="sm"></i></span><span class="chip">Skill</span>
+      </div>
+      <div class="s" style="margin:8px 4px 8px">4 exercises · all your courses</div>
+      <div class="list">
+        <div class="li"><div class="thumb"><div class="poster" data-scene="1"></div><span class="ok"><i data-i="check"></i></span></div><div class="grow"><div class="t">Wrap left</div><div class="s">Jumping Foundations</div><div class="chips" style="margin-top:4px"><span class="chip basic">Basic</span><span class="done"><i data-i="check" class="sm"></i>3 Dec</span></div></div><i data-i="plus" style="color:var(--accent)"></i></div>
+        <div class="li"><div class="thumb"><div class="poster" data-scene="2"></div><span class="ok"><i data-i="check"></i></span></div><div class="grow"><div class="t">Wrap right</div><div class="s">Jumping Foundations</div><div class="chips" style="margin-top:4px"><span class="chip basic">Basic</span><span class="done"><i data-i="check" class="sm"></i>1 Dec</span></div></div><i data-i="plus" style="color:var(--accent)"></i></div>
+        <div class="li"><div class="thumb"><div class="poster" data-scene="3"></div></div><div class="grow"><div class="t">Wrap into a tunnel</div><div class="s">Handling on the Run</div><div class="chips" style="margin-top:4px"><span class="chip adv">Advanced</span></div></div><i data-i="plus" style="color:var(--accent)"></i></div>
+        <div class="li"><div class="thumb"><div class="poster" data-scene="1"></div></div><div class="grow"><div class="t">Double wrap</div><div class="s">Handling on the Run</div><div class="chips" style="margin-top:4px"><span class="chip adv">Advanced</span></div></div><i data-i="plus" style="color:var(--accent)"></i></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Exercise browser</b><code>FR-EX-05</code> <code>FR-EX-04</code> <code>FR-EX-06</code><p>All exercises of enabled courses; search by title, filter by skill category, level and equipment. “+” adds to a workout. Reached from the search icon on My courses and from Home.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 5. DOGS ======================= -->
+<section class="group" id="g-dogs">
+<h2>5. Dogs</h2>
+<p>Name, date of birth and experience level are required; everything else is optional.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>More</div><h1></h1><div class="side r"><i data-i="plus"></i></div></div>
+  <h2 class="large" style="padding-top:0">My dogs</h2>
+  <div class="body">
+    <div class="list">
+      <div class="li" style="padding:14px"><div class="avatar lg" style="background:#b98d5a">L</div><div class="grow"><div class="t" style="font-size:17px">Luna</div><div class="s">Border Collie · 2 years</div><div class="chips" style="margin-top:6px"><span class="chip">Intermediate</span><span class="chip">Selected</span></div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li" style="padding:14px"><div class="avatar lg b">M</div><div class="grow"><div class="t" style="font-size:17px">Max</div><div class="s">Shetland Sheepdog · 9 months</div><div class="chips" style="margin-top:6px"><span class="chip">Beginner</span></div></div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Dogs list</b><code>FR-DOG-01</code> <code>FR-DOG-02</code></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side">Cancel</div><h1>Edit dog</h1><div class="side r" style="font-weight:600">Save</div></div>
+  <div class="body">
+    <div class="center" style="margin:4px 0 14px"><div class="avatar lg" style="background:#b98d5a;margin:0 auto 6px">L</div><a class="lnk small">Change photo</a></div>
+    <div class="field"><label class="req">Name</label><div class="input">Luna</div></div>
+    <div class="field"><label class="req">Date of birth</label><div class="input"><span class="grow">14 Mar 2024</span><i data-i="cal" class="muted"></i></div></div>
+    <div class="field"><label class="req">Experience level</label><div class="seg"><span>Beginner</span><span class="on">Intermediate</span><span>Advanced</span></div></div>
+    <div class="label">Optional</div>
+    <div class="field"><label>Breed</label><div class="input">Border Collie</div></div>
+    <div class="rowb">
+      <div class="field"><label>Height</label><div class="input">52 cm</div></div>
+      <div class="field"><label>Weight</label><div class="input">17 kg</div></div>
+      <div class="field"><label>Jump height</label><div class="input">50 cm</div></div>
+    </div>
+    <div class="field"><label>Health notes</label><div class="input area">Mild stiffness after long runs; extra warm-up.</div></div>
+    <div class="btn ghost" style="color:var(--danger);height:40px"><i data-i="trash" class="sm"></i>Delete dog</div>
+  </div>
+</div></div>
+<figcaption><b>Dog form</b><code>FR-DOG-01</code><p>Required fields marked *. Health notes are shown next to suitability warnings.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side">Cancel</div><h1>Edit dog</h1><div class="side r">Save</div></div>
+  <div class="body" style="opacity:.35"><div class="avatar lg" style="margin:4px auto 14px"></div><div class="input mb"></div><div class="input mb"></div></div>
+  <div class="scrim"></div>
+  <div class="dialog">
+    <h3>Delete Luna?</h3>
+    <p>This permanently deletes everything kept for Luna:</p>
+    <ul><li>23 training sessions, including 6 audio notes</li><li>4 planned workouts</li><li>12 done marks and course progress</li></ul>
+    <p class="small muted">This cannot be undone. Your workouts are kept.</p>
+    <div class="btn" style="background:var(--danger)">Delete Luna</div>
+    <div class="btn ghost mt" style="height:42px">Cancel</div>
+  </div>
+</div></div>
+<figcaption><b>Delete dog confirmation</b><code>FR-DOG-04</code><p>Says what will be lost before deleting.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 6. WORKOUTS ======================= -->
+<section class="group" id="g-workouts">
+<h2>6. Workouts</h2>
+<p>A workout is the user’s own ordered list of exercises. The admin’s warm-up and cool-down blocks are added automatically at the start and end.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="workouts">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"><i data-i="plus"></i></div></div>
+  <h2 class="large" style="padding-top:0">Workouts</h2>
+  <div class="body">
+    <div class="list">
+      <div class="li" style="padding:14px"><div class="icobox"><i data-i="list"></i></div><div class="grow"><div class="t">Tuesday turns</div><div class="s">6 exercises · ~40 min · planned Tue, Thu</div></div><div class="round solid" style="width:42px;height:42px"><i data-i="play" class="fill sm"></i></div></div>
+      <div class="li" style="padding:14px"><div class="icobox"><i data-i="list"></i></div><div class="grow"><div class="t">Grid day</div><div class="s">4 exercises · ~30 min</div></div><div class="round solid" style="width:42px;height:42px"><i data-i="play" class="fill sm"></i></div></div>
+      <div class="li" style="padding:14px"><div class="icobox"><i data-i="list"></i></div><div class="grow"><div class="t">Quick foundations</div><div class="s">3 exercises · ~20 min · <span style="color:var(--warn)">1 not available</span></div></div><div class="round solid" style="width:42px;height:42px"><i data-i="play" class="fill sm"></i></div></div>
+    </div>
+    <div class="btn sec"><i data-i="plus"></i>New workout</div>
+  </div>
+</div></div>
+<figcaption><b>Workouts list</b><code>FR-WORK-01</code> <code>FR-WORK-02</code> <code>FR-WORK-04</code></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Workouts</div><h1></h1><div class="side r" style="font-weight:600">Done</div></div>
+  <div class="body">
+    <div class="field"><div class="input" style="font-weight:600;font-size:18px"><span class="grow">Tuesday turns</span><i data-i="edit" class="sm muted"></i></div></div>
+    <div class="li collapse" style="border-radius:14px;margin-bottom:10px"><div class="icobox" style="background:#fff"><i data-i="sun"></i></div><div class="grow"><div class="t">Warm-up</div><div class="s">3 exercises · 8 min · set by the school</div></div><i data-i="chev-d" class="chev"></i></div>
+    <div class="list">
+      <div class="li"><i data-i="grip" class="grip"></i><div class="grow"><div class="t">Wrap left</div><div class="s">3 × 5 reps · rest 60 s</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><i data-i="grip" class="grip"></i><div class="grow"><div class="t">Wrap right</div><div class="s">3 × 5 reps · rest 60 s</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><i data-i="grip" class="grip"></i><div class="grow"><div class="t">Bounce grid</div><div class="s">4 × 4 reps · rest 90 s</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><i data-i="grip" class="grip"></i><div class="grow"><div class="t">Stay and release</div><div class="s">2 × 1 min · rest 45 s</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li na-row"><i data-i="grip" class="grip"></i><div class="grow"><div class="t">Wrap into a tunnel</div><div class="s">Not available · will be skipped</div></div><span class="chip na">N/A</span></div>
+      <div class="li"><i data-i="grip" class="grip"></i><div class="grow"><div class="t">Threadle</div><div class="s">3 × 4 reps · rest 60 s</div></div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+    <div class="li collapse" style="border-radius:14px;margin-bottom:8px"><div class="icobox" style="background:#fff"><i data-i="moon"></i></div><div class="grow"><div class="t">Cool-down</div><div class="s">2 exercises · 6 min · set by the school</div></div><i data-i="chev-d" class="chev"></i></div>
+    <div class="btn sec" style="height:44px"><i data-i="plus"></i>Add exercise</div>
+  </div>
+  <div class="foot"><div class="rowb"><div class="btn line"><i data-i="cal" class="sm"></i>Schedule</div><div class="btn"><i data-i="play" class="fill sm"></i>Start</div></div></div>
+</div></div>
+<figcaption><b>Workout editor</b><code>FR-WORK-01</code> <code>FR-WORK-03</code> <code>FR-WORK-09</code><p>Drag to reorder. Warm-up and cool-down are collapsible, read-only and always the school’s current version. Exercises whose course access was removed or that were unpublished show as “not available”.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>Back</div><h1></h1><div class="side r"></div></div>
+  <div class="body" style="opacity:.35"><div class="input mb"></div><div class="card" style="height:300px"></div></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grabber"></div>
+    <h3>Wrap left</h3>
+    <p class="s" style="margin:0 0 14px">Jumping Foundations · Collection</p>
+    <div class="counter" style="background:#f4f6f5"><div><div class="s" style="margin:0">Sets</div><div class="n" style="font-size:28px">3</div></div><div class="rowb" style="flex:none;gap:8px"><div class="round" style="width:44px;height:44px"><i data-i="minus"></i></div><div class="round" style="width:44px;height:44px"><i data-i="plus"></i></div></div></div>
+    <div class="seg mb"><span class="on">Repetitions</span><span>Duration</span></div>
+    <div class="counter" style="background:#f4f6f5"><div><div class="s" style="margin:0">Repetitions per set</div><div class="n" style="font-size:28px">5</div></div><div class="rowb" style="flex:none;gap:8px"><div class="round" style="width:44px;height:44px"><i data-i="minus"></i></div><div class="round" style="width:44px;height:44px"><i data-i="plus"></i></div></div></div>
+    <div class="counter" style="background:#f4f6f5"><div><div class="s" style="margin:0">Rest between sets</div><div class="n" style="font-size:28px">60 s</div></div><div class="rowb" style="flex:none;gap:8px"><div class="round" style="width:44px;height:44px"><i data-i="minus"></i></div><div class="round" style="width:44px;height:44px"><i data-i="plus"></i></div></div></div>
+    <div class="label" style="margin-top:4px">Add to</div>
+    <div class="list" style="box-shadow:none;border:1px solid var(--line)">
+      <div class="li"><div class="radio on"></div><div class="grow t">Tuesday turns</div></div>
+      <div class="li"><div class="radio"></div><div class="grow t">Grid day</div></div>
+      <div class="li"><div class="radio"></div><div class="grow t" style="color:var(--accent)">New workout…</div></div>
+    </div>
+    <div class="btn">Add to workout</div>
+  </div>
+</div></div>
+<figcaption><b>Add to workout</b><code>FR-EX-06</code> <code>FR-WORK-01</code> <code>FR-DOG-03</code><p>Starts with the exercise’s default sets, repetitions or duration and rest. If the exercise does not suit the selected dog, the warning from the exercise screen is repeated here.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 7. RUN ======================= -->
+<section class="group" id="g-run">
+<h2>7. Running a workout</h2>
+<p>Built for the training field: big numbers and buttons, screen kept awake, audio cues. Progress bar segments: warm-up (light), course exercises, cool-down. Everything is saved on the phone first, so loss of signal loses nothing.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="top"><div class="side">Cancel</div><h1>Before you start</h1><div class="side r"></div></div>
+  <div class="body">
+    <div class="card" style="display:flex;gap:12px;align-items:center;padding:12px 14px"><div class="avatar" style="background:#b98d5a">L</div><div class="grow"><div class="t">Tuesday turns</div><div class="s">with Luna · 11 exercises incl. warm-up and cool-down</div></div><a class="lnk small">Change dog</a></div>
+    <div class="label">Equipment checklist</div>
+    <div class="list">
+      <div class="li"><div class="check on"><i data-i="check"></i></div><div class="grow t">3 jumps with wings</div></div>
+      <div class="li"><div class="check on"><i data-i="check"></i></div><div class="grow t">4 jump bars</div></div>
+      <div class="li"><div class="check on"><i data-i="check"></i></div><div class="grow t">Tunnel</div></div>
+      <div class="li"><div class="check"></div><div class="grow t">Cones (4)</div></div>
+      <div class="li"><div class="check"></div><div class="grow t">Toy or treats</div></div>
+    </div>
+    <div class="infobox"><i data-i="check"></i><div>First exercise video loaded and ready to play.</div></div>
+  </div>
+  <div class="foot"><div class="btn huge"><i data-i="play" class="fill"></i>Start workout</div></div>
+</div></div>
+<figcaption><b>Equipment checklist</b><code>FR-WORK-04</code> <code>FR-VID-07</code><p>Union of the equipment of all available exercises. The first video preloads meanwhile. Default dog is the selected dog; if an exercise does not suit the chosen dog, a warning appears here (FR-DOG-03).</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="rtop"><div class="rbtn"><i data-i="x"></i></div><div class="ttl"><b>Warm-up</b><br><span class="muted small">1 of 3 · Luna</span></div><div class="rbtn"><i data-i="vol"></i></div></div>
+  <div class="segbar"><i class="w" style="background:var(--accent)"></i><i class="w"></i><i class="w"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i></div>
+  <div class="video"><div class="poster" data-scene="3"></div><div class="playbtn"><i data-i="play" class="fill lg"></i></div></div>
+  <div class="body" style="padding-top:14px">
+    <div class="chips mb"><span class="chip">Warm-up</span><span class="chip">Not rated</span></div>
+    <h2 style="margin:0 0 10px;font-size:24px">Trot circles</h2>
+    <ol class="steps"><li>Trot your dog on a loose lead in big circles.</li><li>Change direction every 30 seconds.</li></ol>
+    <div class="counter"><div><div class="s" style="margin:0">Time left</div><div class="n">1:24</div></div><div class="round solid"><i data-i="pause"></i></div></div>
+    <div class="rowb"><div class="btn line">Skip exercise</div><div class="btn line">Skip warm-up</div></div>
+  </div>
+  <div class="foot"><div class="rowb" style="align-items:center"><div class="rbtn" style="flex:none;background:#eef1ef"><i data-i="chev-l"></i></div><div class="btn">Done</div><div class="rbtn" style="flex:none;background:#eef1ef"><i data-i="chev-r"></i></div></div></div>
+</div></div>
+<figcaption><b>Warm-up exercise</b> <span class="cap">Capture protected</span><code>FR-WORK-03</code> <code>FR-WORK-10</code> <code>FR-WORK-11</code><p>Skip one exercise or the whole block. Generic block exercises are not rated and get no done marks.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="rtop"><div class="rbtn"><i data-i="x"></i></div><div class="ttl"><b>Wrap left</b><br><span class="muted small">Exercise 4 of 11 · Luna</span></div><div class="rbtn"><i data-i="vol"></i></div></div>
+  <div class="segbar"><i class="d"></i><i class="d"></i><i class="k"></i><i class="d" style="background:#0f4d37"></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i></div>
+  <div class="video"><div class="poster" data-scene="1"></div><div class="playbtn"><i data-i="play" class="fill lg"></i></div></div>
+  <div class="vctl"><span>0:00</span><div class="seek"><b style="width:0"></b></div><span>0:48</span><div class="spd"><span class="on">1×</span><span>0.5×</span><span>0.25×</span></div></div>
+  <div class="body" style="padding-top:12px">
+    <ol class="steps" style="font-size:14px"><li>Bar low; dog on your left, 3 m out.</li><li>Cue the wrap as the dog lifts.</li><li>Reward on the landing side.</li></ol>
+    <div class="counter"><div><div class="s" style="margin:0">Set</div><div class="n">2 <span class="muted" style="font-size:24px">of 3</span></div></div><div style="text-align:right"><div class="s" style="margin:0">Reps this set</div><div class="n">3 <span class="muted" style="font-size:24px">/ 5</span></div></div></div>
+    <div class="rowb"><div class="btn line huge" style="flex:0 0 72px"><i data-i="minus"></i></div><div class="btn huge"><i data-i="plus"></i>Rep</div></div>
+  </div>
+  <div class="foot"><div class="rowb" style="align-items:center"><div class="rbtn" style="flex:none;background:#eef1ef"><i data-i="chev-l"></i></div><div class="btn sec">Skip</div><div class="btn">Done</div><div class="rbtn" style="flex:none;background:#eef1ef"><i data-i="chev-r"></i></div></div></div>
+</div></div>
+<figcaption><b>Exercise in training mode</b> <span class="cap">Capture protected</span><code>FR-WORK-04</code> <code>FR-WORK-05</code> <code>FR-WORK-06</code><p>Set and repetition counter. Completing all sets or tapping Done marks the exercise done for Luna; skipped exercises are not marked. The next exercise’s whole video is preloading. Speaker icon mutes audio cues.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="rtop"><div class="rbtn"><i data-i="x"></i></div><div class="ttl"><b>Wrap left</b><br><span class="muted small">Exercise 4 of 11 · Luna</span></div><div class="rbtn"><i data-i="vol"></i></div></div>
+  <div class="segbar"><i class="d"></i><i class="d"></i><i class="k"></i><i class="d" style="background:#0f4d37"></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i></div>
+  <div class="body center" style="padding-top:40px">
+    <div class="muted" style="font-weight:600;letter-spacing:.08em">REST</div>
+    <svg viewBox="0 0 200 200" style="width:240px;height:240px;margin:18px auto 0;display:block">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#e1e6e3" stroke-width="14"/>
+      <circle cx="100" cy="100" r="88" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="230" transform="rotate(-90 100 100)"/>
+      <text x="100" y="112" text-anchor="middle" font-size="46" font-weight="700" fill="var(--ink)">0:35</text>
+    </svg>
+    <p style="margin:18px 0 4px;font-size:17px"><b>Set 2 of 3 done</b></p>
+    <p class="muted" style="margin:0 0 26px">Next: set 3 · 5 reps</p>
+    <div class="rowb" style="padding:0 20px"><div class="btn line">+15 s</div><div class="btn sec">Skip rest</div></div>
+  </div>
+  <div class="foot"><div class="infobox" style="justify-content:center"><i data-i="vol"></i>A sound and voice cue play when rest ends.</div></div>
+</div></div>
+<figcaption><b>Rest timer</b><code>FR-WORK-05</code><p>Starts automatically after each set; audio cue at the end (can be muted).</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="banner"><i data-i="wifioff" class="sm"></i><div class="grow">No signal. Training continues; your session is saved on the phone.</div></div>
+  <div class="rtop" style="padding-top:8px"><div class="rbtn"><i data-i="x"></i></div><div class="ttl"><b>Stay and release</b><br><span class="muted small">Exercise 7 of 11 · Luna</span></div><div class="rbtn"><i data-i="mute"></i></div></div>
+  <div class="segbar"><i class="d"></i><i class="d"></i><i class="k"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d" style="background:#0f4d37"></i><i></i><i></i><i class="c"></i><i class="c"></i></div>
+  <div class="video" style="background:#2a2f2d"><div style="position:absolute;inset:0;display:grid;place-items:center;color:#d8dcda;text-align:center;font-size:14px;padding:20px"><div><i data-i="wifioff" class="lg"></i><div style="margin-top:8px">Video can’t load without signal.<br>Steps and timer still work.</div></div></div></div>
+  <div class="body" style="padding-top:14px">
+    <ol class="steps" style="font-size:14px"><li>Leave your dog in a stay behind the jump.</li><li>Release on your cue only.</li></ol>
+    <div class="center" style="margin-top:2px"><div class="s" style="margin:0">Set 1 of 2 · time left</div><div class="big">0:42</div></div>
+    <div class="rowb mt"><div class="btn line">+15 s</div><div class="btn sec"><i data-i="pause" class="sm"></i>Pause</div></div>
+  </div>
+  <div class="foot"><div class="rowb" style="align-items:center"><div class="rbtn" style="flex:none;background:#eef1ef"><i data-i="chev-l"></i></div><div class="btn sec">Skip</div><div class="btn">Done</div><div class="rbtn" style="flex:none;background:#eef1ef"><i data-i="chev-r"></i></div></div></div>
+</div></div>
+<figcaption><b>Timed exercise, offline</b> <span class="cap">Capture protected</span><code>FR-WORK-05</code> <code>FR-SYNC-02</code> <code>NFR-06</code><p>Countdown for exercises measured in time; the set counts as done when it ends. Shown here with lost signal and audio cues muted.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="rtop"><div class="rbtn"><i data-i="x"></i></div><div class="ttl"><b>Wrap left</b> · done<br><span class="muted small">Exercise 4 of 11 · Luna</span></div><div class="rbtn"><i data-i="vol"></i></div></div>
+  <div class="segbar"><i class="d"></i><i class="d"></i><i class="k"></i><i class="d" style="background:#0f4d37"></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i></div>
+  <div class="body">
+    <div class="infobox mb" style="margin-top:6px"><i data-i="check"></i><div><b>Marked done for Luna.</b> 3 sets · 15 reps</div></div>
+    <h2 style="margin:16px 0 4px;font-size:22px">How did Luna do?</h2>
+    <p class="muted" style="margin:0 0 12px">Optional</p>
+    <div class="stars" style="gap:10px;justify-content:center;margin:6px 0 20px"><i data-i="star" class="fill xl"></i><i data-i="star" class="fill xl"></i><i data-i="star" class="fill xl"></i><i data-i="star" class="fill xl"></i><i data-i="star" class="fill xl off"></i></div>
+    <div class="field"><label>Note</label><div class="input area">Much tighter on the second set. Late cue on rep 4.</div></div>
+    <div class="label" style="margin-top:4px">Or record an audio note</div>
+    <div class="card" style="display:flex;align-items:center;gap:12px">
+      <div class="round" style="background:var(--danger);color:#fff;width:52px;height:52px"><i data-i="stop" class="fill"></i></div>
+      <div class="wave" id="wave1"></div>
+      <div style="font-variant-numeric:tabular-nums;font-weight:600">0:18 <span class="muted" style="font-weight:400">/ 2:00</span></div>
+    </div>
+  </div>
+  <div class="foot"><div class="rowb"><div class="btn line">Skip</div><div class="btn">Save and next</div></div></div>
+</div></div>
+<figcaption><b>Rate and note</b><code>FR-WORK-07</code> <code>NFR-09</code><p>After each course exercise: 1–5 stars (scale still open, Q8), written note or audio note up to 2 minutes. The microphone permission is asked on the first recording.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr">
+  <div class="rtop"><div class="rbtn" style="visibility:hidden"></div><div class="ttl"><b>Workout finished</b></div><div class="rbtn" style="visibility:hidden"></div></div>
+  <div class="body">
+    <div class="center" style="margin:0 0 14px">
+      <div class="logo" style="margin-bottom:8px;width:64px;height:64px"><i data-i="check" class="xl"></i></div>
+      <h2 style="margin:0;font-size:24px">Great session, Luna!</h2>
+      <p class="muted" style="margin:4px 0 0">Tuesday turns · 8 Dec · 17:34</p>
+    </div>
+    <div class="rowb mb">
+      <div class="card center"><div class="t" style="font-size:22px">41 min</div><div class="s">Duration</div></div>
+      <div class="card center"><div class="t" style="font-size:22px">5</div><div class="s">Done</div></div>
+      <div class="card center"><div class="t" style="font-size:22px">2</div><div class="s">Skipped</div></div>
+    </div>
+    <div class="list">
+      <div class="li"><i data-i="check" style="color:var(--accent)"></i><div class="grow"><div class="t">Warm-up</div><div class="s">2 done · 1 skipped</div></div></div>
+      <div class="li"><i data-i="check" style="color:var(--accent)"></i><div class="grow"><div class="t">Wrap left</div><div class="s">3 × 5 · note</div></div><div class="stars"><i data-i="star" class="fill sm"></i><b style="font-size:13px;color:var(--ink)">4</b></div></div>
+      <div class="li"><i data-i="check" style="color:var(--accent)"></i><div class="grow"><div class="t">Wrap right</div><div class="s">3 × 5 · audio note</div></div><div class="stars"><i data-i="star" class="fill sm"></i><b style="font-size:13px;color:var(--ink)">3</b></div></div>
+      <div class="li na-row"><i data-i="skip" class="muted"></i><div class="grow"><div class="t">Wrap into a tunnel</div><div class="s">Not available</div></div></div>
+      <div class="li"><i data-i="dots" class="muted"></i><div class="grow s" style="margin:0">4 more</div></div>
+    </div>
+    <div class="infobox"><i data-i="upload"></i><div>Saved on this phone. Uploading when the connection returns.</div></div>
+  </div>
+  <div class="foot"><div class="btn">Close</div></div>
+</div></div>
+<figcaption><b>Workout finished</b><code>FR-WORK-08</code> <code>FR-LOG-01</code> <code>FR-SYNC-02</code><p>Finishing or leaving saves a session. Leaving early (×) asks for confirmation and saves what was done.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 8. PLAN ======================= -->
+<section class="group" id="g-plan">
+<h2>8. Plan</h2>
+<p>Workouts scheduled on days for a dog, with an optional reminder. Planned days follow the phone’s local time.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="plan">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"><i data-i="plus"></i></div></div>
+  <h2 class="large" style="padding-top:0">Plan <span class="muted" style="font-size:17px;font-weight:500">· Luna</span></h2>
+  <div class="body">
+    <div class="seg mb"><span>Week</span><span class="on">Month</span></div>
+    <div style="display:flex;align-items:center;margin:12px 4px 8px"><i data-i="chev-l" style="color:var(--accent)"></i><div class="grow center t">December 2026</div><i data-i="chev-r" style="color:var(--accent)"></i></div>
+    <div class="cal">
+      <div class="h">M</div><div class="h">T</div><div class="h">W</div><div class="h">T</div><div class="h">F</div><div class="h">S</div><div class="h">S</div>
+      <div class="d x"></div><div class="d">1<div class="dots"><i class="dot c"></i></div></div><div class="d">2</div><div class="d">3<div class="dots"><i class="dot c"></i></div></div><div class="d">4</div><div class="d">5<div class="dots"><i class="dot c"></i></div></div><div class="d">6</div>
+      <div class="d">7</div><div class="d sel">8<div class="dots"><i class="dot c"></i><i class="dot p"></i></div></div><div class="d">9</div><div class="d">10<div class="dots"><i class="dot p"></i></div></div><div class="d">11</div><div class="d">12</div><div class="d">13</div>
+      <div class="d">14</div><div class="d">15<div class="dots"><i class="dot p"></i></div></div><div class="d">16</div><div class="d">17<div class="dots"><i class="dot p"></i></div></div><div class="d">18</div><div class="d">19</div><div class="d">20</div>
+      <div class="d">21</div><div class="d">22<div class="dots"><i class="dot p"></i></div></div><div class="d">23</div><div class="d">24<div class="dots"><i class="dot p"></i></div></div><div class="d">25</div><div class="d">26</div><div class="d">27</div>
+      <div class="d">28</div><div class="d">29<div class="dots"><i class="dot p"></i></div></div><div class="d">30</div><div class="d">31<div class="dots"><i class="dot p"></i></div></div><div class="d x"></div><div class="d x"></div><div class="d x"></div>
+    </div>
+    <div class="s" style="margin:10px 4px 4px;display:flex;gap:16px"><span><i class="dot c"></i> Completed</span><span><i class="dot p"></i> Planned</span></div>
+    <div class="label">Tuesday 8 December</div>
+    <div class="list">
+      <div class="li"><i data-i="check" style="color:var(--accent)"></i><div class="grow"><div class="t">Quick foundations</div><div class="s">Completed 8:05 · 22 min</div></div></div>
+      <div class="li"><i data-i="clock" class="muted"></i><div class="grow"><div class="t">Tuesday turns</div><div class="s">Planned · reminder 17:30</div></div><div class="btn sm">Start</div></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Calendar (month)</b><code>FR-PLAN-03</code> <code>FR-PLAN-05</code> <code>FR-PLAN-06</code><p>Planned and completed workouts for the selected dog. A plan entry is completed when a session of that workout with that dog is saved that day, wherever it was started.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="plan">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"><i data-i="plus"></i></div></div>
+  <h2 class="large" style="padding-top:0">Plan <span class="muted" style="font-size:17px;font-weight:500">· Luna</span></h2>
+  <div class="body">
+    <div class="seg mb"><span class="on">Week</span><span>Month</span></div>
+    <div style="display:flex;align-items:center;margin:12px 4px 10px"><i data-i="chev-l" style="color:var(--accent)"></i><div class="grow center t">7 – 13 December</div><i data-i="chev-r" style="color:var(--accent)"></i></div>
+    <div class="list">
+      <div class="li"><div style="width:44px" class="center"><div class="s" style="margin:0">MON</div><div class="t">7</div></div><div class="grow s" style="margin:0">Rest day</div></div>
+      <div class="li" style="background:#f3faf6"><div style="width:44px" class="center"><div class="s" style="margin:0;color:var(--accent)">TUE</div><div class="t" style="color:var(--accent)">8</div></div><div class="grow"><div class="t" style="font-size:14px"><i data-i="check" class="sm" style="color:var(--accent)"></i> Quick foundations</div><div class="t" style="font-size:14px;margin-top:4px"><i data-i="clock" class="sm muted"></i> Tuesday turns · 17:30</div></div></div>
+      <div class="li"><div style="width:44px" class="center"><div class="s" style="margin:0">WED</div><div class="t">9</div></div><div class="grow s" style="margin:0">—</div></div>
+      <div class="li"><div style="width:44px" class="center"><div class="s" style="margin:0">THU</div><div class="t">10</div></div><div class="grow t" style="font-size:14px"><i data-i="clock" class="sm muted"></i> Tuesday turns · 17:30</div></div>
+      <div class="li"><div style="width:44px" class="center"><div class="s" style="margin:0">FRI</div><div class="t">11</div></div><div class="grow s" style="margin:0">—</div></div>
+      <div class="li"><div style="width:44px" class="center"><div class="s" style="margin:0">SAT</div><div class="t">12</div></div><div class="grow t" style="font-size:14px"><i data-i="clock" class="sm muted"></i> Grid day</div></div>
+      <div class="li"><div style="width:44px" class="center"><div class="s" style="margin:0">SUN</div><div class="t">13</div></div><div class="grow s" style="margin:0">—</div></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Calendar (week)</b><code>FR-PLAN-03</code><p>Tapping an entry opens it: start, change, or remove from the plan.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="plan">
+  <div class="body" style="opacity:.3;padding-top:60px"><div class="seg"></div><div class="card" style="height:300px;margin-top:20px"></div></div>
+  <div class="scrim"></div>
+  <div class="sheet" style="padding-bottom:34px">
+    <div class="grabber"></div>
+    <h3>Schedule workout</h3>
+    <div class="list" style="box-shadow:none;border:1px solid var(--line)">
+      <div class="li"><div class="grow s" style="margin:0">Workout</div><div class="t">Tuesday turns</div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow s" style="margin:0">Dog</div><div class="t">Luna</div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+    <div class="seg mb"><span>Once</span><span class="on">Repeat weekly</span></div>
+    <div class="label" style="margin-top:6px">On</div>
+    <div class="wd mb"><span>M</span><span class="on">T</span><span>W</span><span class="on">T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="label">Starting · ending</div>
+    <div class="list" style="box-shadow:none;border:1px solid var(--line)">
+      <div class="li"><div class="grow s" style="margin:0">Starts</div><div class="t">Tue 8 Dec</div></div>
+      <div class="li"><div class="grow"><div class="seg"><span>Until date</span><span class="on">For weeks</span></div></div><div class="t" style="min-width:72px;text-align:right">4 weeks</div></div>
+      <div class="li"><i data-i="bell" class="muted"></i><div class="grow t">Reminder</div><div class="t" style="color:var(--accent)">17:30</div><div class="toggle on"></div></div>
+    </div>
+    <p class="s" style="margin:-4px 4px 12px">8 workouts, last on Thu 31 Dec.</p>
+    <div class="btn">Add to plan</div>
+  </div>
+</div></div>
+<figcaption><b>Schedule sheet</b><code>FR-PLAN-01</code> <code>FR-PLAN-04</code> <code>NFR-09</code><p>Single date, or repeat on weekdays until a date or for a number of weeks. Notification permission is asked when the first reminder is set; reminders fire on devices where they are on in Settings.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 9. HISTORY ======================= -->
+<section class="group" id="g-history">
+<h2>9. History and statistics</h2>
+<p>Sessions per dog, newest first. Sessions not yet uploaded are marked. Statistics are per dog.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>More</div><h1></h1><div class="side r"><i data-i="chart"></i></div></div>
+  <h2 class="large" style="padding-top:0">History <span class="muted" style="font-size:17px;font-weight:500">· Luna</span></h2>
+  <div class="body">
+    <div class="label" style="margin-top:0">December</div>
+    <div class="list">
+      <div class="li"><div class="grow"><div class="t">Tuesday turns</div><div class="s">Tue 8 Dec · 17:34 · 41 min · 5 done</div><div style="margin-top:5px"><span class="pending"><i data-i="upload" class="sm"></i>Not yet uploaded</span></div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow"><div class="t">Quick foundations</div><div class="s">Tue 8 Dec · 8:05 · 22 min · 3 done</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow"><div class="t">Grid day</div><div class="s">Sat 5 Dec · 10:12 · 31 min · 4 done</div></div><i data-i="mic" class="sm muted"></i><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow"><div class="t">Tuesday turns</div><div class="s">Thu 3 Dec · 17:41 · 38 min · 6 done</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow"><div class="t">Tuesday turns</div><div class="s">Tue 1 Dec · 17:30 · 44 min · 6 done</div></div><i data-i="mic" class="sm muted"></i><i data-i="chev-r" class="chev"></i></div>
+    </div>
+    <div class="label">November</div>
+    <div class="list">
+      <div class="li"><div class="grow"><div class="t">Grid day</div><div class="s">Sat 28 Nov · 9:50 · 29 min · 4 done</div></div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow"><div class="t">Old turns <span class="chip na" style="margin-left:4px">Workout deleted</span></div><div class="s">Thu 26 Nov · 17:20 · 35 min · 5 done</div></div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>History</b><code>FR-LOG-02</code> <code>FR-SYNC-03</code> <code>FR-WORK-02</code><p>Past sessions stay even if their workout was deleted.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>History</div><h1></h1><div class="side r"></div></div>
+  <div class="body">
+    <h2 style="margin:0 0 2px;font-size:24px">Tuesday turns</h2>
+    <p class="muted" style="margin:0 0 12px">Luna · Thu 3 Dec · 17:41 · 38 min</p>
+    <div class="list">
+      <div class="li"><i data-i="check" style="color:var(--accent)"></i><div class="grow"><div class="t">Warm-up</div><div class="s">3 done</div></div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px"><div class="grow t">Wrap left</div><div class="stars"><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm off"></i></div></div>
+      <div class="s">3 × 5 reps</div>
+      <div style="display:flex;gap:8px;margin-top:8px;font-size:14px;line-height:1.4"><div class="grow">“Much tighter on the second set.”</div><i data-i="edit" class="sm muted"></i><i data-i="trash" class="sm muted"></i></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px"><div class="grow t">Wrap right</div><div class="stars"><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm"></i><i data-i="star" class="fill sm off"></i><i data-i="star" class="fill sm off"></i></div></div>
+      <div class="s">3 × 5 reps</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px;background:#f4f6f5;border-radius:12px;padding:8px 10px">
+        <div class="round solid" style="width:36px;height:36px"><i data-i="play" class="fill sm"></i></div><div class="wave" id="wave2"></div><span class="s" style="margin:0">0:34</span><i data-i="trash" class="sm muted"></i>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px"><div class="grow t">Serpentine grid</div><span class="chip na">Skipped</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px"><div class="grow t">Wrap into a tunnel</div><span class="chip na">No longer available</span></div>
+      <div class="s">2 × 4 reps · name kept after the exercise was unpublished</div>
+    </div>
+    <div class="list"><div class="li"><i data-i="skip" class="muted"></i><div class="grow"><div class="t">Cool-down</div><div class="s">Skipped</div></div></div></div>
+  </div>
+</div></div>
+<figcaption><b>Session detail</b><code>FR-LOG-01</code> <code>FR-LOG-02</code> <code>FR-LOG-05</code> <code>NFR-10</code><p>Exercises done and skipped, sets, ratings and notes. Play audio notes, edit written notes, delete notes.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>History</div><h1></h1><div class="side r"></div></div>
+  <h2 class="large" style="padding-top:0">Statistics <span class="muted" style="font-size:17px;font-weight:500">· Luna</span></h2>
+  <div class="body">
+    <div class="seg mb"><span>4 weeks</span><span class="on">12 weeks</span><span>Year</span></div>
+    <div class="card">
+      <div style="display:flex;align-items:baseline;gap:10px"><div class="t">Sessions per week</div><div class="grow"></div><div class="s" style="margin:0">avg 2.4 · 1 h 32 min</div></div>
+      <div class="bars"><div style="height:40%"><span>2</span></div><div style="height:60%"><span>3</span></div><div style="height:20%"><span>1</span></div><div style="height:60%"><span>3</span></div><div style="height:40%"><span>2</span></div><div style="height:80%"><span>4</span></div><div style="height:60%"><span>3</span></div><div style="height:60%;opacity:.55"><span>3</span></div></div>
+      <div class="bars-x"><span>19 Oct</span><span></span><span>2 Nov</span><span></span><span>16 Nov</span><span></span><span>30 Nov</span><span>now</span></div>
+    </div>
+    <div class="card">
+      <div class="t mb">Average rating over time</div>
+      <div class="chips mb"><span class="chip on">Wrap left</span><span class="chip">Wrap right</span><span class="chip">Bounce grid</span></div>
+      <svg viewBox="0 0 320 90" style="width:100%;height:90px;display:block">
+        <line x1="0" y1="18" x2="320" y2="18" stroke="#eef0ef"/><line x1="0" y1="50" x2="320" y2="50" stroke="#eef0ef"/><line x1="0" y1="82" x2="320" y2="82" stroke="#eef0ef"/>
+        <text x="0" y="14" font-size="10" fill="#8a938f">5</text><text x="0" y="78" font-size="10" fill="#8a938f">1</text>
+        <polyline points="20,66 70,58 120,58 170,42 220,34 270,34 310,26" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="var(--accent)"><circle cx="20" cy="66" r="4"/><circle cx="70" cy="58" r="4"/><circle cx="120" cy="58" r="4"/><circle cx="170" cy="42" r="4"/><circle cx="220" cy="34" r="4"/><circle cx="270" cy="34" r="4"/><circle cx="310" cy="26" r="4"/></g>
+      </svg>
+    </div>
+    <div class="card" style="padding-bottom:6px">
+      <div class="t mb">Most-done exercises</div>
+      <div class="li" style="padding:6px 0;min-height:0"><div class="grow">Wrap left</div><b>14×</b></div>
+      <div class="li" style="padding:6px 0;min-height:0"><div class="grow">Wrap right</div><b>12×</b></div>
+      <div class="li" style="padding:6px 0;min-height:0"><div class="grow">Bounce grid</div><b>9×</b></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Statistics</b><code>FR-LOG-04</code><p>Sessions and training time per week, average rating per exercise over time, most-done exercises.</p></figcaption></figure>
+
+</div></section>
+
+<!-- ======================= 10. SETTINGS ======================= -->
+<section class="group" id="g-settings">
+<h2>10. More and settings</h2>
+<p>“More” collects the less frequent screens. Reminders and audio cues are set per device.</p>
+<div class="grid">
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"></div><h1></h1><div class="side r"></div></div>
+  <h2 class="large" style="padding-top:0">More</h2>
+  <div class="body">
+    <div class="list">
+      <div class="li"><div class="icobox"><i data-i="paw"></i></div><div class="grow t">My dogs</div><span class="s" style="margin:0">2</span><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="icobox"><i data-i="history"></i></div><div class="grow t">History</div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="icobox"><i data-i="chart"></i></div><div class="grow t">Statistics</div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+    <div class="list">
+      <div class="li"><div class="icobox gray"><i data-i="gear"></i></div><div class="grow t">Settings</div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="icobox gray"><i data-i="msg"></i></div><div class="grow t">Send feedback</div><i data-i="chev-r" class="chev"></i></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>More</b><p>Navigation hub for dogs, history, statistics, settings and feedback.</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>More</div><h1>Settings</h1><div class="side r"></div></div>
+  <div class="body">
+    <div class="label" style="margin-top:4px">Account</div>
+    <div class="list">
+      <div class="li"><div class="grow t">Email</div><span class="s" style="margin:0">ana.handler@example.com</span></div>
+      <div class="li"><div class="grow t">Change password</div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow t">Signed-in devices</div><span class="s" style="margin:0">2 of 3</span><i data-i="chev-r" class="chev"></i></div>
+    </div>
+    <div class="label">On this device</div>
+    <div class="list">
+      <div class="li"><div class="grow"><div class="t">Workout reminders</div><div class="s">Notifications for planned workouts</div></div><div class="toggle on"></div></div>
+      <div class="li"><div class="grow"><div class="t">Audio cues</div><div class="s">Sound and voice in workouts</div></div><div class="toggle on"></div></div>
+    </div>
+    <div class="label">About</div>
+    <div class="list">
+      <div class="li"><div class="grow t">Terms of use</div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow t">Privacy policy</div><i data-i="chev-r" class="chev"></i></div>
+      <div class="li"><div class="grow t">Contact the school</div><i data-i="mail" class="chev"></i></div>
+    </div>
+    <div class="list">
+      <div class="li"><div class="grow t" style="color:var(--accent)">Sign out</div></div>
+      <div class="li"><div class="grow t" style="color:var(--danger)">Delete account</div></div>
+    </div>
+  </div>
+</div></div>
+<figcaption><b>Settings</b><code>FR-SET-01</code> <code>FR-AUTH-05</code> <code>FR-AUTH-07</code> <code>FR-AUTH-08</code><p>Changing the password signs out all other devices. Delete account removes dogs, sessions and audio notes (NFR-04).</p></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>More</div><h1>Settings</h1><div class="side r"></div></div>
+  <div class="body" style="opacity:.35"><div class="list" style="height:160px;margin-top:20px"></div><div class="list" style="height:110px"></div></div>
+  <div class="scrim"></div>
+  <div class="dialog">
+    <div class="icobox" style="background:var(--warn-bg);color:var(--warn);margin-bottom:12px"><i data-i="upload"></i></div>
+    <h3>Some training isn’t uploaded yet</h3>
+    <p>1 session from today (with 2 notes) is only on this phone. If you sign out now, it will be lost.</p>
+    <p class="small muted">Connect to the internet and wait for the upload to finish.</p>
+    <div class="btn">Stay signed in</div>
+    <div class="btn ghost mt" style="color:var(--danger);height:42px">Sign out anyway</div>
+  </div>
+</div></div>
+<figcaption><b>Sign out with pending uploads</b><code>FR-SYNC-03</code></figcaption></figure>
+
+<figure class="shot"><div class="phone"><div class="scr" data-tab="more">
+  <div class="top"><div class="side"><i data-i="chev-l"></i>More</div><h1>Send feedback</h1><div class="side r"></div></div>
+  <div class="body">
+    <p style="margin:6px 4px 14px;line-height:1.45;color:#333">Tell us what works, what’s missing or what is confusing in the app. The school reads every message.</p>
+    <div class="input area" style="min-height:220px;color:#333">It would help to see the steps bigger during a workout in bright sun.</div>
+    <p class="s" style="margin:8px 4px">Sent with your account email.</p>
+  </div>
+  <div class="foot tabbed"><div class="btn">Send</div></div>
+</div></div>
+<figcaption><b>Send feedback</b><code>FR-FEED-01</code><p>Plain text; appears in the admin feedback list.</p></figcaption></figure>
+
+</div></section>
+
+<p style="padding:20px 48px 48px;color:#555;font-size:13px">Mockups for discussion; not a final visual design. Source of truth for behaviour: <a class="lnk" href="../functional-specification.md">docs/functional-specification.md</a>.</p>
+
+<script>
+/* Small helpers so the markup above stays short: icons, status bars, tab bars and poster images. */
+const ICONS = {
+  home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  book:'<path d="M4 4h11a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M4 16a4 4 0 014-4h11"/>',
+  list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  dots:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  play:'<path d="M7 4.5v15l13-7.5z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  'chev-l':'<path d="M15 18l-6-6 6-6"/>','chev-r':'<path d="M9 6l6 6-6 6"/>','chev-d':'<path d="M6 9l6 6 6-6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/>',
+  star:'<path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  grip:'<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  paw:'<circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M7.5 17c0-3 2.2-5.5 4.5-5.5s4.5 2.5 4.5 5.5c0 2-1.5 3-4.5 3s-4.5-1-4.5-3z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>',
+  mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
+  wifioff:'<path d="M2 8.5a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 15.5a5 5 0 017 0M12 19.5h.01M3 3l18 18"/>',
+  upload:'<path d="M12 16V5M7 10l5-5 5 5M5 19h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+  device:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+  history:'<path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  skip:'<path d="M5 5l10 7-10 7zM19 5v14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
+  signal:'<path d="M3 20v-3M8 20v-6M13 20v-9M18 20V7" stroke-width="3"/>',
+  battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/><rect x="4" y="9" width="12" height="6" fill="currentColor" stroke="none"/>'
+};
+const TABS = [['home','home','Home'],['courses','book','Courses'],['workouts','list','Workouts'],['plan','cal','Plan'],['more','more','More']];
+
+document.querySelectorAll('.scr').forEach(scr => {
+  if (!scr.closest('.land')) {
+    scr.insertAdjacentHTML('afterbegin', '<div class="sb"><span>9:41</span><span><i data-i="signal" class="sm"></i> <i data-i="battery"></i></span></div>');
+  }
+  const tab = scr.dataset.tab;
+  if (tab) {
+    const bar = TABS.map(([id, ic, label]) => `<div class="tab${id === tab ? ' on' : ''}"><i data-i="${ic}"></i>${label}</div>`).join('');
+    // tab bar goes after the main content but under any overlay (scrim / sheet / dialog)
+    const overlay = scr.querySelector(':scope > .scrim');
+    const html = `<div class="tabbar">${bar}</div>`;
+    overlay ? overlay.insertAdjacentHTML('beforebegin', html) : scr.insertAdjacentHTML('beforeend', html);
+  }
+  scr.insertAdjacentHTML('beforeend', '<div class="homebar"></div>');
+});
+
+document.querySelectorAll('i[data-i]').forEach(el => {
+  const svg = `<svg class="ic ${el.className}" viewBox="0 0 24 24" style="${el.getAttribute('style') || ''}" aria-hidden="true">${ICONS[el.dataset.i] || ''}</svg>`;
+  el.outerHTML = svg;
+});
+
+/* Poster images: a simple agility field with jumps; three variants. */
+function scene(n) {
+  const sky = ['#bcd6ea','#cfe0d6','#e7d9c4'][n-1], grass = ['#6e9f5a','#5f9150','#7aa564'][n-1];
+  const jumps = { 1:[[60,60],[200,70]], 2:[[40,72],[120,66],[200,72],[280,66]], 3:[[150,62]] }[n];
+  let j = '';
+  jumps.forEach(([x,y]) => {
+    j += `<rect x="${x}" y="${y}" width="8" height="34" fill="#f4f4f4"/><rect x="${x+70}" y="${y}" width="8" height="34" fill="#f4f4f4"/>`+
+         `<rect x="${x+6}" y="${y+12}" width="66" height="5" fill="#e8553f"/><rect x="${x+6}" y="${y+12}" width="22" height="5" fill="#fff"/><rect x="${x+50}" y="${y+12}" width="22" height="5" fill="#fff"/>`;
+  });
+  const cone = n === 3 ? '<path d="M60 120l8-22 8 22z" fill="#f08a24"/><path d="M250 120l8-22 8 22z" fill="#f08a24"/>' : '';
+  return `<svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice"><rect width="360" height="160" fill="${sky}"/><rect y="70" width="360" height="90" fill="${grass}"/><path d="M0 70 Q90 58 180 68 T360 64 V74 H0z" fill="#4f7d43" opacity=".5"/>${j}${cone}</svg>`;
+}
+document.querySelectorAll('.poster').forEach(p => p.innerHTML = scene(+p.dataset.scene || 1));
+
+/* Audio waveforms */
+document.querySelectorAll('.wave').forEach((w, k) => {
+  let h = '';
+  for (let i = 0; i < 34; i++) h += `<i style="height:${6 + Math.round(18 * Math.abs(Math.sin(i * 0.7 + k)))}px;${k === 0 && i > 14 ? 'opacity:.25' : ''}"></i>`;
+  w.innerHTML = h;
+});
+</script>
+</body>
+</html>

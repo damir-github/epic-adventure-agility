@@ -13,7 +13,8 @@ A mobile app with exercise-based dog-agility courses, plus an admin web app that
 videos and per-user course access. Separate from (not synced with) the Thinkific web school
 https://epic-adventure.thinkific.com/.
 Product docs live in `docs/`; the functional specification is `docs/functional-specification.md`,
-the technical specification is `docs/technical-specification.md`.
+the technical specification is `docs/technical-specification.md`, and mobile screen mockups are in
+`docs/mockups/mobile-app.html` (open in a browser).
 
 - Remote: https://github.com/damir-github/epic-adventure-agility
 - Development branch: `mvp` (feature branches start here)
