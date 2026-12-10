@@ -124,7 +124,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine. *(Followed on the development machine with a fresh Docker Desktop install; a clean-machine run is still open.)*
 
 #### M0-03 API and worker skeleton
-**Branch:** `chore/api-skeleton` · **PR:** — · **TS:** §3.1, §5.1
+**Branch:** `chore/api-skeleton` · **PR:** #18 · **TS:** §3.1, §5.1
 
 - [x] `GET /v1/health` returns 200 with database and Redis status.
 - [x] Errors use the format `{ "error": { "code", "message", "details" } }`; an unknown route returns it with a stable code.
