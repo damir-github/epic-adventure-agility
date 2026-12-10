@@ -29,10 +29,13 @@ Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager
 - Install: `pnpm install`
 - Lint: `pnpm lint` (ESLint in every workspace)
 - Type-check: `pnpm typecheck`
-- Test: `pnpm test`
+- Test: `pnpm test` (API integration tests need the local stack running and migrations applied)
 - Format: `pnpm format` / `pnpm format:check` (Prettier; `docs/` is excluded)
 - Local services (PostgreSQL, Redis, RustFS, Mailpit; needs Docker Desktop): `pnpm stack:up` / `stack:down` / `stack:logs` / `stack:reset` — see `infra/README.md`
 - One workspace only: `pnpm --filter @eaa/<name> <script>`
+- API (`@eaa/api`, see `apps/api/README.md`): `db:migrate`, `dev` (API on :3000), `dev:worker`, `build`,
+  `queue:ping` (after build), `test:unit` (no services needed). Local config comes from the root `.env`
+  (copy `.env.example`).
 
 ## Layout
 
