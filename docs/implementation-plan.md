@@ -117,11 +117,11 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M0-02 Local stack
 **Branch:** `chore/local-stack` · **PR:** #17 · **TS:** §3.3, §15.3
 
-- [ ] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, RustFS (S3-compatible; replaces MinIO, which no longer publishes images) and Mailpit.
-- [ ] Buckets `private` and `media` are created automatically; `private` has no public read policy.
-- [ ] Mailpit web UI is reachable on localhost.
-- [ ] `.env.example` documents every environment variable with a safe local default.
-- [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine.
+- [x] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, RustFS (S3-compatible; replaces MinIO, which no longer publishes images) and Mailpit.
+- [x] Buckets `private` and `media` are created automatically; `private` has no public read policy.
+- [x] Mailpit web UI is reachable on localhost.
+- [x] `.env.example` documents every environment variable with a safe local default.
+- [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine. *(Followed on the development machine with a fresh Docker Desktop install; a clean-machine run is still open.)*
 
 #### M0-03 API and worker skeleton
 **Branch:** `chore/api-skeleton` · **PR:** — · **TS:** §3.1, §5.1
