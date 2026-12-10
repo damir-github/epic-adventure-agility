@@ -104,7 +104,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 **Goal:** an empty but complete repository where API, worker and admin run locally on Windows, CI checks every PR, and the two biggest technical unknowns are resolved.
 
 #### M0-01 Monorepo setup
-**Branch:** `chore/monorepo-setup` · **PR:** — · **TS:** §3.3
+**Branch:** `chore/monorepo-setup` · **PR:** #16 · **TS:** §3.3
 
 - [ ] `pnpm install` at the root succeeds on Windows and on the Linux CI runner. *(Windows verified; the Linux runner is checked in M0-08.)*
 - [x] Folders match TS §3.3: `apps/api`, `apps/admin`, `apps/ios`, `apps/android`, `packages/api-contract`, `packages/config`, `infra/`.
