@@ -3,10 +3,11 @@
 | | |
 |---|---|
 | **Document** | Implementation plan (MVP) |
-| **Version** | 0.2 (draft, for refinement) |
+| **Version** | 0.3 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
-| **Based on** | [Functional specification](functional-specification.md) v0.10 (FS), [Technical specification](technical-specification.md) v0.3 (TS) |
+| **Based on** | [Functional specification](functional-specification.md) v0.11 (FS), [Technical specification](technical-specification.md) v0.4 (TS) |
+| **Mockups** | [Mobile app](mockups/mobile-app.html) · [Admin web app](mockups/admin-web-app.html) |
 
 ### Change log
 
@@ -14,6 +15,7 @@
 |---|---|---|
 | 0.1 | 2026-12-10 | First draft: build principles, decisions needed, milestones M0–M10 with branches and exit criteria, parallel tracks, definition of done, traceability to the FS, risks. |
 | 0.2 | 2026-12-10 | Milestones split into numbered tasks (`Mx-yy`), each with branch, PR number field and acceptance criteria; PR tracking rules (section 3); admin usage counts moved to M6 because they need workouts. |
+| 0.3 | 2026-12-10 | Mockups as UI reference: principle B7, a **Mockups** line and a matching acceptance criterion in every task that builds screens or pages, rule 3.2.6. |
 
 ---
 
@@ -33,6 +35,7 @@ This document describes **in what order** the MVP is built. The FS says *what*, 
 | B4 | **Risky things first** | Unknowns that could change the design (offline HLS on iOS, HEIC processing) are proven in spikes in M0, before features depend on them. |
 | B5 | **Admin before app** | Content can only be shown in the app once it can be created in the admin web app; content milestones (M2–M4) come before the app browse milestone (M5). |
 | B6 | **MVP only** | FS §10 proposals stay out. New ideas go into the FS as proposals, not into tasks. |
+| B7 | **Mockups are the UI reference** | Screens and pages are built as shown in the [mobile](mockups/mobile-app.html) and [admin](mockups/admin-web-app.html) mockups (layout, content, states); behaviour follows the FS. A task that builds UI names its mockups. |
 
 ### 1.3 Milestones at a glance
 
@@ -77,7 +80,7 @@ Open questions from FS §11 and TS §18.1 that block a milestone. Each must be d
 
 ### 3.1 Task format
 
-Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field, the FS requirements it implements, and acceptance criteria as a checklist.
+Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field, the FS requirements it implements, the **mockups** it builds (UI tasks only), and acceptance criteria as a checklist.
 
 - **Backend, admin and infrastructure tasks** have one branch and one PR.
 - **App tasks** are built on both platforms and have one branch and one PR per platform (`feature/ios-…`, `feature/android-…`). The acceptance criteria apply to each platform.
@@ -90,6 +93,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 3. A task is **done** when all its criteria are ticked on `mvp`. A milestone is done when all its tasks are done and its exit check passes.
 4. If a criterion turns out wrong or impossible, the PR changes the criterion in this document and says why; it is never ticked without being met.
 5. Work that does not belong to any task gets a new task in this document first (next free number in the milestone).
+6. A UI task builds its screens as in the mockups it lists. If a screen has to differ (for example a platform convention or a spec change), the same PR updates the mockup and says why.
 
 ---
 
@@ -140,6 +144,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M0-05 Admin skeleton
 **Branch:** `chore/admin-skeleton` · **PR:** — · **TS:** §3.1, §10
 
+**Mockups:** [Admin mockups](mockups/admin-web-app.html): page frame and navigation (all pages).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] `pnpm dev` serves the admin app; layout (navigation, header) follows `docs/mockups/admin-web-app.html`.
 - [ ] The app calls the health endpoint through the generated client and shows the result.
 - [ ] Routes under `/account/*` render without the admin layout (for set-password and reset pages).
@@ -148,6 +155,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M0-06 iOS skeleton
 **Branch:** `chore/ios-skeleton` · **PR:** — · **TS:** §3.1, §9.1, §9.6
 
+**Mockups:** [Mobile mockups](mockups/mobile-app.html): design tokens (CSS variables) and tab bar.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Xcode project (SwiftUI, Swift 6) with deployment target iOS 17.0 builds and runs its unit tests in CI on macOS.
 - [ ] The API client is generated from `openapi.json` by `swift-openapi-generator`.
 - [ ] The app shows the health status of a configurable API base URL (local or staging).
@@ -157,6 +167,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M0-07 Android skeleton
 **Branch:** `chore/android-skeleton` · **PR:** — · **TS:** §3.1, §9.1, §9.6
 
+**Mockups:** [Mobile mockups](mockups/mobile-app.html): design tokens (CSS variables) and tab bar.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Gradle project (Kotlin, Compose, Material 3) with `minSdk 29` builds a debug APK and runs lint and unit tests in CI.
 - [ ] The API client is generated from `openapi.json` by OpenAPI Generator.
 - [ ] The app shows the health status of a configurable API base URL.
@@ -195,6 +208,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M1-01 Admin authentication
 **Branch:** `feature/admin-auth` · **PR:** — · **FS:** FR-ADM-AUTH-01 · **TS:** §4.1, §6.4
 
+**Mockups:** [Admin §1 Sign in](mockups/admin-web-app.html#g-auth): sign in and two-factor code, two-factor setup.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] A CLI/seed command creates the first admin.
 - [ ] Sign-in with wrong email or password shows one generic error.
 - [ ] The first sign-in forces TOTP enrolment with a QR code; later sign-ins require a valid code (±1 step); wrong codes are refused.
@@ -214,6 +230,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M1-03 User invitations and set-password page
 **Branch:** `feature/user-invitations` · **PR:** — · **FS:** FR-AUTH-01, FR-ADM-USER-02 · **TS:** §6.1
 
+**Mockups:** [Admin §5](mockups/admin-web-app.html#g-users): users list with new user; [Mobile §1](mockups/mobile-app.html#g-account): set password (content of the public web page).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] `POST /admin/users` creates a user with status `invited` and sends the invitation email.
 - [ ] Creating a user with an existing email (case-insensitive) returns 409.
 - [ ] Resending creates a new invitation; the previous link stops working.
@@ -248,6 +267,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M1-06 Password reset, password change, email change
 **Branch:** `feature/password-reset` · **PR:** — · **FS:** FR-AUTH-02, FR-AUTH-08, FR-ADM-USER-07 · **TS:** §6.1
 
+**Mockups:** [Mobile §1](mockups/mobile-app.html#g-account): set password (same page used for reset).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] `POST /auth/password/forgot` always answers 202, also for unknown emails.
 - [ ] The reset link is valid for 1 hour and can be used once; completing it revokes all devices of the user.
 - [ ] `POST /auth/password/change` requires the current password, revokes all other devices and returns new tokens for the current one.
@@ -287,6 +309,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M2-02 Courses and sections in the admin
 **Branch:** `feature/admin-courses` · **PR:** — · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §5.3, §10
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): courses list, course detail.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The admin creates and edits courses (title, description, cover image) and sections.
 - [ ] Courses, sections and exercises can be reordered by dragging; the order is saved.
 - [ ] Courses switch between draft and published.
@@ -296,6 +321,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M2-03 Exercise editor
 **Branch:** `feature/admin-exercise-editor` · **PR:** — · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §4.2, §10
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): exercise editor (Content, Attributes, Defaults and safety tabs).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] All exercise fields of FS §4 can be entered and edited.
 - [ ] Validation: 3–5 steps, required fields present, either repetitions or duration.
 - [ ] The prerequisite picker offers only exercises of the same course and never the exercise itself.
@@ -305,6 +333,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M2-04 Generic exercises and warm-up / cool-down blocks
 **Branch:** `feature/generic-exercises-blocks` · **PR:** — · **FS:** FR-ADM-CONT-05, FR-ADM-CONT-06 · **TS:** §4.2, §5.3, §7
 
+**Mockups:** [Admin §4](mockups/admin-web-app.html#g-generic): generic exercises, warm-up and cool-down blocks.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Generic exercises are listed, created, edited, published and deleted in their own admin section, with the same fields as course exercises except course, section and prerequisites.
 - [ ] The warm-up and cool-down editors pick published generic exercises, order them and set sets, reps or duration, and rest.
 - [ ] Unpublishing or deleting a generic exercise used in a block returns `409 IN_USE_BY_BLOCK`, and the admin sees which block uses it.
@@ -312,6 +343,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M2-05 Exercise photos
 **Branch:** `feature/exercise-photos` · **PR:** — · **FS:** FR-ADM-CONT-09 · **TS:** §4.2, §8.7, §12
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): exercise editor (photos).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The editor accepts JPEG, PNG and HEIC up to 15 MB and refuses other files with a message, before upload.
 - [ ] Photos upload with a pre-signed URL into the private bucket.
 - [ ] `photo.process` writes `large` (1600 px) and `thumb` (480 px) WebP, applies EXIF rotation and removes all metadata (test with a photo containing GPS data).
@@ -329,6 +363,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M3-01 Video upload
 **Branch:** `feature/video-upload` · **PR:** — · **FS:** FR-ADM-CONT-02, FR-VID-01 · **TS:** §8.1
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): new exercise: video upload and statuses.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The editor uploads a video (tested with 500 MB) by S3 multipart upload with pre-signed parts; the upload resumes after a network interruption.
 - [ ] Completing the upload sets the status to `processing` and queues `video.transcode`.
 - [ ] The editor shows uploading, processing, ready and failed (with message), updated by polling.
@@ -337,6 +374,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M3-02 Transcoding and encryption
 **Branch:** `feature/video-transcode` · **PR:** — · **FS:** FR-VID-02, FR-VID-03, FR-ADM-CONT-08 · **TS:** §8.2, §12
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): course detail (video status, “Replacing”).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The worker produces 360p, 720p and 1080p renditions with 2-second segments and a keyframe every 2 seconds.
 - [ ] Every segment is AES-128 encrypted with a per-video key; the key is stored envelope-encrypted; a segment cannot be decoded without the key (test).
 - [ ] A poster (1280 px) and thumbnail (480 px) are produced.
@@ -359,6 +399,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M3-04 Admin video preview and phone preview
 **Branch:** `feature/admin-phone-preview` · **PR:** — · **FS:** FR-ADM-CONT-04 · **TS:** §10
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): exercise editor with phone preview; [Mobile §4](mockups/mobile-app.html#g-exercise): exercise.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The admin plays draft and published exercise videos with `hls.js` through the admin playback endpoint.
 - [ ] The phone preview (390 × 844) shows the exercise as on the exercise screen: video, photo row, all fields, empty optional fields hidden.
 - [ ] Preview works in current Chrome, Edge, Safari and Firefox.
@@ -396,6 +439,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M4-03 Admin user pages
 **Branch:** `feature/admin-users` · **PR:** — · **FS:** FR-ADM-USER-01, FR-ADM-USER-06 · **TS:** §10
 
+**Mockups:** [Admin §5](mockups/admin-web-app.html#g-users): users list, user detail.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The users list searches by name or email (partial, case-insensitive) and is paginated.
 - [ ] The user page shows status, course checkboxes with note, access history, devices (model, last use) with sign-out, block/unblock, resend invitation and last trained date.
 - [ ] The user page shows no dogs, sessions, ratings or notes.
@@ -424,6 +470,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-01 App foundation
 **Branches:** `feature/ios-app-foundation`, `feature/android-app-foundation` · **PR:** iOS — · Android — · **FS:** NFR-03, NFR-07 · **TS:** §9.1, §6.3
 
+**Mockups:** [Mobile mockups](mockups/mobile-app.html): navigation, tab bar, design tokens.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Navigation shell and design tokens follow `docs/mockups/mobile-app.html`.
 - [ ] The API client adds the access token, refreshes once on 401 and returns to sign-in when refresh fails.
 - [ ] Tokens are stored in the Keychain / Keystore-backed storage.
@@ -434,6 +483,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-02 Sign-in, device limit and terms
 **Branches:** `feature/ios-sign-in`, `feature/android-sign-in` · **PR:** iOS — · Android — · **FS:** FR-AUTH-02, FR-AUTH-03, FR-AUTH-04, FR-AUTH-06, FR-AUTH-07
 
+**Mockups:** [Mobile §1](mockups/mobile-app.html#g-account): sign in, terms and privacy, declined terms, device limit reached.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The user signs in with email and password; wrong credentials show a message.
 - [ ] "Forgot password" sends the request and shows a confirmation.
 - [ ] On `DEVICE_LIMIT_REACHED` the user sees their devices (model, last use), signs one out and continues signing in.
@@ -443,6 +495,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-03 My courses and course screen
 **Branches:** `feature/ios-courses`, `feature/android-courses` · **PR:** iOS — · Android — · **FS:** FR-COURSE-01, FR-COURSE-02, FR-COURSE-03, FR-COURSE-04
 
+**Mockups:** [Mobile §3](mockups/mobile-app.html#g-courses): my courses, no courses, course; [§2](mockups/mobile-app.html#g-home): home (shell).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Content is loaded with ETag and cached locally; the app opens with cached content without a connection.
 - [ ] My courses lists enabled courses with cover and title.
 - [ ] With no courses, the empty-state message and the school's contact email are shown, with no purchase link.
@@ -452,6 +507,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-04 Exercise screen and photo viewer
 **Branches:** `feature/ios-exercise-screen`, `feature/android-exercise-screen` · **PR:** iOS — · Android — · **FS:** FR-EX-01, FR-EX-03, FR-EX-07
 
+**Mockups:** [Mobile §4](mockups/mobile-app.html#g-exercise): exercise, exercise scrolled, photo viewer.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] All exercise fields are shown; empty optional fields are hidden.
 - [ ] Prerequisites are links to the prerequisite exercises.
 - [ ] Previous / next move within the section and are disabled at its ends.
@@ -462,6 +520,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-05 Video player
 **Branches:** `feature/ios-player`, `feature/android-player` · **PR:** iOS — · Android — · **FS:** FR-EX-02, FR-VID-06, FR-VID-09 · **TS:** §8.3, §8.4
 
+**Mockups:** [Mobile §4](mockups/mobile-app.html#g-exercise): exercise (player), fullscreen player.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The poster appears immediately when the exercise screen opens.
 - [ ] Play/pause, seek, fullscreen in landscape, and 1×, 0.5× and 0.25× speed work.
 - [ ] The key is fetched with the user's access token (resource loader / custom `DataSource`); playback fails on a signed-out device.
@@ -471,6 +532,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-06 Screen capture protection
 **Branches:** `feature/ios-capture-protection`, `feature/android-capture-protection` · **PR:** iOS — · Android — · **FS:** FR-VID-08 · **TS:** §8.6
 
+**Mockups:** [Mobile mockups](mockups/mobile-app.html): every frame marked “Capture protected”.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Android: screenshots and recordings of the exercise screen and fullscreen player are blocked (`FLAG_SECURE`); other screens can be captured.
 - [ ] iOS: when screen recording or mirroring starts, the video pauses, is hidden and a short message appears; it can play again when capture stops.
 - [ ] The protection is a reusable component, so the M7 runner screens use the same one.
@@ -478,6 +542,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M5-07 Exercise browser
 **Branches:** `feature/ios-exercise-browser`, `feature/android-exercise-browser` · **PR:** iOS — · Android — · **FS:** FR-EX-05
 
+**Mockups:** [Mobile §4](mockups/mobile-app.html#g-exercise): exercise browser.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The browser lists all exercises of the enabled courses and no generic exercises.
 - [ ] Search by title is case-insensitive; filters by skill category, level and equipment can be combined.
 - [ ] Search and filters are kept when returning from an exercise.
@@ -519,6 +586,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M6-04 Dogs and suitability warnings
 **Branches:** `feature/ios-dogs`, `feature/android-dogs` · **PR:** iOS — · Android — · **FS:** FR-DOG-01, FR-DOG-02, FR-DOG-03, FR-DOG-04
 
+**Mockups:** [Mobile §5](mockups/mobile-app.html#g-dogs): dogs list, dog form, delete confirmation; [§2](mockups/mobile-app.html#g-home): switch selected dog, home before adding a dog; [§4](mockups/mobile-app.html#g-exercise): exercise with suitability warning.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The user adds and edits dogs with required and optional fields, including a photo.
 - [ ] With more than one dog, the selected dog is picked on the home screen and remembered.
 - [ ] Deleting a dog asks for confirmation that says what will be lost.
@@ -527,6 +597,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M6-05 Workout editor
 **Branches:** `feature/ios-workouts`, `feature/android-workouts` · **PR:** iOS — · Android — · **FS:** FR-WORK-01, FR-WORK-02, FR-WORK-03, FR-WORK-09, FR-EX-06
 
+**Mockups:** [Mobile §6](mockups/mobile-app.html#g-workouts): workouts list, workout editor, add to workout.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The user creates, renames and deletes workouts.
 - [ ] "Add to workout" works from the exercise screen and the browser, also for done exercises, and shows the suitability warning.
 - [ ] Items are reordered by dragging; sets, reps or duration and rest are edited per item, starting from the exercise defaults.
@@ -537,6 +610,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M6-06 Done marks and course progress
 **Branches:** `feature/ios-done-marks`, `feature/android-done-marks` · **PR:** iOS — · Android — · **FS:** FR-EX-04, FR-COURSE-05, FR-WORK-11
 
+**Mockups:** [Mobile §3](mockups/mobile-app.html#g-courses): my courses, course (progress, done marks); [§4](mockups/mobile-app.html#g-exercise): exercise browser.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The course screen and the browser show a done mark and the last-done date for the selected dog.
 - [ ] Switching the selected dog updates marks and progress.
 - [ ] My courses and the course screen show "X of Y exercises done", counting only published course exercises.
@@ -546,6 +622,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M6-07 Admin usage counts
 **Branch:** `feature/content-usage` · **PR:** — · **FS:** FR-ADM-CONT-07 · **TS:** §7
 
+**Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): courses list with unpublish confirmation.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] `GET …/usage` returns the number of distinct users whose workouts contain the course or exercise.
 - [ ] Before unpublishing or deleting a course or exercise, the admin sees this number in the confirmation dialog.
 - [ ] The count is correct for a fixture with several users and duplicate items.
@@ -569,6 +648,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M7-02 Workout runner
 **Branches:** `feature/ios-runner`, `feature/android-runner` · **PR:** iOS — · Android — · **FS:** FR-WORK-04, FR-WORK-09
 
+**Mockups:** [Mobile §7](mockups/mobile-app.html#g-run): equipment checklist, warm-up exercise, exercise in training mode.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] A workout is started with a chosen dog (default: selected dog), showing suitability warnings.
 - [ ] The run is built from the current warm-up block, the workout items and the current cool-down block; unavailable items are marked and skipped.
 - [ ] The equipment checklist lists the equipment of all available exercises.
@@ -579,6 +661,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M7-03 Training mode
 **Branches:** `feature/ios-training-mode`, `feature/android-training-mode` · **PR:** iOS — · Android — · **FS:** FR-WORK-05, FR-WORK-06
 
+**Mockups:** [Mobile §7](mockups/mobile-app.html#g-run): exercise in training mode, rest timer, timed exercise.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] A set/repetition counter is shown; timed exercises have a countdown and the set counts when it ends.
 - [ ] A rest timer with the item's rest time starts after each set.
 - [ ] A sound and a voice cue play at rest end and at the next exercise; cues can be muted per device.
@@ -588,6 +673,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M7-04 Video preloading
 **Branches:** `feature/ios-preload`, `feature/android-preload` · **PR:** iOS — · Android — · **FS:** FR-VID-07, FR-SYNC-02 · **TS:** §8.5
 
+**Mockups:** [Mobile §7](mockups/mobile-app.html#g-run): timed exercise, offline.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] While the equipment checklist is shown, the whole first video (720p) and its key are preloaded; while an exercise runs, the next one is.
 - [ ] In airplane mode, a preloaded video plays.
 - [ ] A video that cannot load shows a short message; steps and counters stay usable.
@@ -596,6 +684,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M7-05 Skip, rating and notes
 **Branches:** `feature/ios-rating-notes`, `feature/android-rating-notes` · **PR:** iOS — · Android — · **FS:** FR-WORK-07, FR-WORK-10, NFR-09
 
+**Mockups:** [Mobile §7](mockups/mobile-app.html#g-run): warm-up exercise (skip), rate and note.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The user skips a single exercise or a whole warm-up or cool-down block.
 - [ ] After each course exercise the user can give 1–5 stars, write a note or record an audio note (stops automatically at 2 minutes, can be played back before saving).
 - [ ] Warm-up and cool-down exercises offer no rating.
@@ -604,6 +695,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M7-06 Session save and upload
 **Branches:** `feature/ios-session-upload`, `feature/android-session-upload` · **PR:** iOS — · Android — · **FS:** FR-WORK-08, FR-SYNC-02, FR-SYNC-03, NFR-06
 
+**Mockups:** [Mobile §7](mockups/mobile-app.html#g-run): workout finished; [§9](mockups/mobile-app.html#g-history): history (not yet uploaded).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Finishing or leaving a workout saves the session locally with local date, start time, duration, item results, sets/reps done, ratings and notes.
 - [ ] The outbox uploads session, audio files and `complete`, also after an app restart.
 - [ ] A session recorded offline uploads automatically when the connection returns.
@@ -626,6 +720,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M8-02 Plans, Today and calendar
 **Branches:** `feature/ios-plans`, `feature/android-plans` · **PR:** iOS — · Android — · **FS:** FR-PLAN-01, FR-PLAN-02, FR-PLAN-03, FR-PLAN-05, FR-PLAN-06
 
+**Mockups:** [Mobile §8](mockups/mobile-app.html#g-plan): calendar (month, week), schedule sheet; [§2](mockups/mobile-app.html#g-home): home with Today.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The schedule sheet plans a workout for a dog once, or weekly on chosen weekdays until a date or for N weeks, with an optional reminder time; plans can be removed.
 - [ ] Today on the home screen shows today's entries for the selected dog with a start button.
 - [ ] The calendar shows planned and completed workouts per dog in week and month views.
@@ -635,6 +732,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M8-03 Reminders
 **Branches:** `feature/ios-reminders`, `feature/android-reminders` · **PR:** iOS — · Android — · **FS:** FR-PLAN-04, NFR-09 · **TS:** §9.5
 
+**Mockups:** [Mobile §8](mockups/mobile-app.html#g-plan): schedule sheet (reminder); [§10](mockups/mobile-app.html#g-settings): settings (reminders switch).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Local notifications are scheduled for the next 14 days at the reminder time in local time.
 - [ ] They are rescheduled after each sync and after a time-zone change; on Android also after a reboot.
 - [ ] Reminders are switched on or off per device in Settings.
@@ -643,6 +743,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M8-04 History, exercise history and statistics
 **Branches:** `feature/ios-history`, `feature/android-history` · **PR:** iOS — · Android — · **FS:** FR-LOG-02, FR-LOG-03, FR-LOG-04, FR-LOG-05
 
+**Mockups:** [Mobile §9](mockups/mobile-app.html#g-history): history, session detail, statistics; [§4](mockups/mobile-app.html#g-exercise): exercise scrolled (exercise history).
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] History lists the selected dog's sessions, newest first.
 - [ ] Session detail shows exercises with results, sets, ratings and notes, and plays audio notes.
 - [ ] Written notes can be edited and notes deleted afterwards.
@@ -653,6 +756,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M8-05 Settings and feedback
 **Branches:** `feature/ios-settings`, `feature/android-settings` · **PR:** iOS — · Android — · **FS:** FR-SET-01, FR-FEED-01, FR-AUTH-05, FR-AUTH-08
 
+**Mockups:** [Mobile §10](mockups/mobile-app.html#g-settings): more, settings, sign out with pending uploads, send feedback.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Settings show the account email, change password (other devices are signed out), reminder and audio-cue switches (per device), and signed-in devices with sign-out.
 - [ ] Sign-out warns if data is not yet uploaded.
 - [ ] Delete account asks for confirmation, deletes the account and returns to sign-in.
@@ -667,11 +773,17 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M9-01 Feedback list
 **Branch:** `feature/admin-feedback` · **PR:** — · **FS:** FR-ADM-FEED-01
 
+**Mockups:** [Admin §6](mockups/admin-web-app.html#g-other): feedback.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Feedback is listed newest first with the user's name and email, paginated.
 
 #### M9-02 Statistics dashboard
 **Branch:** `feature/admin-dashboard` · **PR:** — · **FS:** FR-ADM-STAT-01, FR-ADM-STAT-02 · **TS:** §11
 
+**Mockups:** [Admin §2](mockups/admin-web-app.html#g-dash): dashboard.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] The dashboard shows active users (7 / 30 days), sessions per week, most-trained exercises and drop-off (users with access and no session for 14 days or more, or never).
 - [ ] Filters by course and period work.
 - [ ] Values match hand-computed totals for a test fixture.
@@ -681,6 +793,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M9-03 Admins and terms
 **Branch:** `feature/admin-admins-terms` · **PR:** — · **FS:** FR-ADM-AUTH-02, FR-AUTH-03
 
+**Mockups:** [Admin §6](mockups/admin-web-app.html#g-other): admins and legal; [§1](mockups/admin-web-app.html#g-auth): two-factor setup.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Admins are listed; a new admin is invited by email, sets a password and enrols TOTP on first sign-in.
 - [ ] An admin can be disabled; the last active admin cannot be disabled.
 - [ ] The terms page publishes new terms and privacy versions; app users must accept them on next start.
@@ -688,6 +803,9 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M9-04 Remaining user actions
 **Branch:** `feature/admin-user-actions` · **PR:** — · **FS:** FR-ADM-USER-05, FR-ADM-USER-07
 
+**Mockups:** [Admin §5](mockups/admin-web-app.html#g-users): user detail, change email / block / delete confirmations.
+
+- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
 - [ ] Deleting a user asks for confirmation and deletes the user and all their data like `DELETE /me`.
 - [ ] The admin changes a user's email from the user page.
 - [ ] Block and unblock are shown with clear status on the user page.
@@ -783,7 +901,7 @@ Android      ███                           ███   ███   ██�
 1. Branch cut from current `mvp`, one task (or one platform of an app task) per branch, PR into `mvp` (CLAUDE.md).
 2. PR title starts with the task ID; the PR fills in the task's PR field and ticks the acceptance criteria it meets (section 3.2).
 3. Lint, type-check and build pass in CI; for API changes the regenerated `openapi.json` is committed.
-4. Tests per TS §16.3 cover the acceptance criteria that can be automated; manual checks are described in the PR.
+4. Tests per TS §16.3 cover the acceptance criteria that can be automated; manual checks are described in the PR. UI PRs include screenshots next to the mockup screens they implement.
 5. Texts outside code (NFR-07); no secrets in the repository; no personal data in logs.
 6. Reviewed, squash-merged, branch deleted; staging deploy succeeds.
 

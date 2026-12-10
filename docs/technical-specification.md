@@ -3,10 +3,11 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.3 (draft, for refinement) |
+| **Version** | 0.4 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
-| **Based on** | [Functional specification](functional-specification.md) v0.10 |
+| **Based on** | [Functional specification](functional-specification.md) v0.11 |
+| **Mockups** | [Mobile app](mockups/mobile-app.html) · [Admin web app](mockups/admin-web-app.html) |
 | **Related** | [Implementation plan](implementation-plan.md) (build order) |
 
 ### Change log
@@ -16,6 +17,7 @@
 | 0.1 | 2026-12-06 | First draft: stack (native iOS/Android, Node.js/TypeScript + PostgreSQL, React admin), architecture, data model, API, auth and devices, video pipeline and protection, sync, jobs, security, hosting options (left open), CI/CD and traceability to the functional specification. |
 | 0.2 | 2026-12-06 | Exercise photos (FS v0.9): `exercise_photos` table, admin upload and app photo endpoints, image processing job, exercise screen photo row and viewer, photos in the exercise editor and phone preview. |
 | 0.3 | 2026-12-10 | Minimum OS versions per FS v0.10: iOS 17 (deployment target 17.0) and Android 10 (minSdk 29); risk R-06 closed. |
+| 0.4 | 2026-12-10 | Mockup column added to the screen list (section 9.2) and admin page list (section 10); design tokens taken from the mockups. |
 
 ---
 
@@ -227,13 +229,13 @@ Courses and exercises are **soft-deleted** (`deleted_at`) because sessions and w
 | Photos | `GET /photos/{id}/{size}` (`thumb` or `large`) → `302` to a signed GET URL (5 min) after the access check | FR-EX-07, FR-VID-10 |
 | Playback | `POST /videos/{exerciseId}/playback` → `{ masterUrl, posterUrl, expiresAt }` · `GET /hls/{token}/master.m3u8` · `GET /hls/{token}/{rendition}.m3u8` · `GET /keys/{videoId}` | FR-VID-03, 04, 09 |
 | Sync | `GET /sync?cursor=` → changed dogs, workouts, workout items, plans, plan entries, sessions, items, notes, done marks, tombstones, next cursor | FR-SYNC-01 |
-| Dogs | `PUT /dogs/{id}` · `DELETE /dogs/{id}` · `POST /dogs/{id}/photo-upload` (pre-signed URL) | FR-DOG-01, 04 |
-| Workouts | `PUT /workouts/{id}` (with items) · `DELETE /workouts/{id}` | FR-WORK-01, 02 |
+| Dogs | `PUT /dogs/{id}` · `DELETE /dogs/{id}` · `POST /dogs/{id}/photo-upload` (pre-signed URL) | FR-DOG-01, 04 | [§5 Dogs](mockups/mobile-app.html#g-dogs) |
+| Workouts | `PUT /workouts/{id}` (with items) · `DELETE /workouts/{id}` | FR-WORK-01, 02 | [§6 Workouts](mockups/mobile-app.html#g-workouts) |
 | Plans | `PUT /plans/{id}` · `DELETE /plans/{id}` | FR-PLAN-01 |
 | Sessions | `PUT /sessions/{id}` (with items and text notes) · `POST /sessions/{id}/audio-uploads` (pre-signed PUT URLs) · `POST /sessions/{id}/complete` | FR-WORK-08, FR-LOG-01, FR-SYNC-02 |
 | Notes | `PUT /notes/{id}` · `DELETE /notes/{id}` · `GET /notes/{id}/audio` (signed GET URL, 5 min, owner only) | FR-LOG-02, NFR-10 |
 | Statistics | `GET /dogs/{id}/stats?from=&to=` (sessions and minutes per week, most-done exercises, average rating per exercise per week) | FR-LOG-04 |
-| Feedback | `POST /feedback` | FR-FEED-01 |
+| Feedback | `POST /feedback` | FR-FEED-01 | [§6](mockups/admin-web-app.html#g-other) feedback |
 
 Exercise history (FR-LOG-03) is computed in the app from synced sessions; no extra endpoint.
 
@@ -247,7 +249,7 @@ Exercise history (FR-LOG-03) is computed in the app from synced sessions; no ext
 | Generic exercises, blocks | CRUD for exercises with `course_id = null`; `PUT /blocks/{kind}` (items) | FR-ADM-CONT-05, 06, 07 |
 | Videos | `POST /exercises/{id}/videos` (create upload, S3 multipart pre-signed parts) · `POST /videos/{id}/complete` · `GET /videos/{id}` (status) · `POST /videos/{id}/playback` (admin preview) | FR-ADM-CONT-02, 04, 08 |
 | Exercise photos | `POST /exercises/{id}/photos` (create row + pre-signed PUT URL; `409 PHOTO_LIMIT` at 6) · `POST /photos/{id}/complete` · `PATCH /photos/{id}` (caption) · `PUT /exercises/{id}/photos/order` · `DELETE /photos/{id}` | FR-ADM-CONT-09 |
-| Users | `GET /users?q=` · `POST /users` (+ invitation) · `POST /users/{id}/invitation` (resend) · `PATCH /users/{id}` (name, email) · `POST /users/{id}/block` / `unblock` · `DELETE /users/{id}` · `PUT /users/{id}/access/{courseId}` · `GET /users/{id}/access-audit` · `GET/DELETE /users/{id}/devices/{deviceId}` | FR-ADM-USER-01..07 |
+| Users | `GET /users?q=` · `POST /users` (+ invitation) · `POST /users/{id}/invitation` (resend) · `PATCH /users/{id}` (name, email) · `POST /users/{id}/block` / `unblock` · `DELETE /users/{id}` · `PUT /users/{id}/access/{courseId}` · `GET /users/{id}/access-audit` · `GET/DELETE /users/{id}/devices/{deviceId}` | FR-ADM-USER-01..07 | [§5](mockups/admin-web-app.html#g-users) users list |
 | Feedback | `GET /feedback` | FR-ADM-FEED-01 |
 | Statistics | `GET /stats/dashboard?courseId=&from=&to=` | FR-ADM-STAT-01, 02 |
 | Terms | `GET/POST /terms-versions` | FR-AUTH-03 |
@@ -375,7 +377,7 @@ Other screens stay capturable.
 
 ## 9. Mobile apps
 
-Both apps implement the same screens and rules; the shared reference is FS §5 plus this section.
+Both apps implement the same screens and rules; the shared reference is FS §5 plus this section, and the [mobile mockups](mockups/mobile-app.html) for layout, content and states. The apps' design tokens (colours, type scale, spacing, radii) are taken from the CSS variables at the top of the mockup file, so both apps and the admin phone preview look the same.
 
 ### 9.1 Architecture
 
@@ -386,20 +388,20 @@ Both apps implement the same screens and rules; the shared reference is FS §5 p
 
 ### 9.2 Main screens
 
-| Screen | Notes | FS |
-|---|---|---|
-| Sign in, device limit, terms | Device list on `DEVICE_LIMIT_REACHED`; terms gate on start. Declining allows only sign-out or account deletion. | FR-AUTH-02..07 |
-| Home | Selected-dog picker, **Today** (plan entries for the local date), shortcuts. | FR-DOG-02, FR-PLAN-02 |
-| My courses, course | Progress "X of Y", sections, done marks and last-done date. | FR-COURSE-01..05, FR-EX-04 |
-| Exercise | Player (poster, play/pause, seek, fullscreen landscape, 0.5× and 0.25×), fields with empty optional ones hidden, **photo row** (thumbnails under the goal, hidden without photos), prerequisites as links, previous/next in section, suitability warning, exercise history for the selected dog, "Add to workout". | FR-EX-01..04, 06, 07, FR-DOG-03, FR-LOG-03 |
-| Photo viewer | Fullscreen, opened from a thumbnail: swipe between photos, pinch to zoom, caption and "n of N"; closes back to the exercise. | FR-EX-07 |
-| Exercise browser | Search by title, filters by skill category, level, equipment; computed locally from the content payload. | FR-EX-05 |
+| Screen | Notes | FS | Mockup |
+|---|---|---|---|
+| Sign in, device limit, terms | Device list on `DEVICE_LIMIT_REACHED`; terms gate on start. Declining allows only sign-out or account deletion. | FR-AUTH-02..07 | [§1 Account](mockups/mobile-app.html#g-account) |
+| Home | Selected-dog picker, **Today** (plan entries for the local date), shortcuts. | FR-DOG-02, FR-PLAN-02 | [§2 Home](mockups/mobile-app.html#g-home) |
+| My courses, course | Progress "X of Y", sections, done marks and last-done date. | FR-COURSE-01..05, FR-EX-04 | [§3 Courses](mockups/mobile-app.html#g-courses) |
+| Exercise | Player (poster, play/pause, seek, fullscreen landscape, 0.5× and 0.25×), fields with empty optional ones hidden, **photo row** (thumbnails under the goal, hidden without photos), prerequisites as links, previous/next in section, suitability warning, exercise history for the selected dog, "Add to workout". | FR-EX-01..04, 06, 07, FR-DOG-03, FR-LOG-03 | [§4 Exercise](mockups/mobile-app.html#g-exercise) (exercise, scrolled, suitability warning, fullscreen) |
+| Photo viewer | Fullscreen, opened from a thumbnail: swipe between photos, pinch to zoom, caption and "n of N"; closes back to the exercise. | FR-EX-07 | [§4 Exercise](mockups/mobile-app.html#g-exercise) (photo viewer) |
+| Exercise browser | Search by title, filters by skill category, level, equipment; computed locally from the content payload. | FR-EX-05 | [§4 Exercise](mockups/mobile-app.html#g-exercise) (browser) |
 | Dogs | List and form with required/optional fields; delete with confirmation text. | FR-DOG-01, 04 |
 | Workouts | List, editor (add, reorder by drag, sets/reps or duration, rest), warm-up/cool-down shown as collapsible items. | FR-WORK-01..03 |
-| Runner | See 9.3. | FR-WORK-04..10 |
-| Plan / calendar | Schedule sheet (once / weekly on weekdays until date or for N weeks, reminder time), week and month calendar with planned and completed entries. | FR-PLAN-01..06 |
-| History, session detail, statistics | Sessions newest first, "not yet uploaded" mark, audio playback, edit/delete notes; charts per dog. | FR-LOG-02, 04, FR-SYNC-03 |
-| Settings | Email, change password, reminders and audio cues (stored per device locally), devices, sign out (warns about pending uploads), delete account, terms, privacy, contact, feedback. | FR-SET-01, FR-FEED-01 |
+| Runner | See 9.3. | FR-WORK-04..10 | [§7 Running a workout](mockups/mobile-app.html#g-run) |
+| Plan / calendar | Schedule sheet (once / weekly on weekdays until date or for N weeks, reminder time), week and month calendar with planned and completed entries. | FR-PLAN-01..06 | [§8 Plan](mockups/mobile-app.html#g-plan) |
+| History, session detail, statistics | Sessions newest first, "not yet uploaded" mark, audio playback, edit/delete notes; charts per dog. | FR-LOG-02, 04, FR-SYNC-03 | [§9 History and statistics](mockups/mobile-app.html#g-history) |
+| Settings | Email, change password, reminders and audio cues (stored per device locally), devices, sign out (warns about pending uploads), delete account, terms, privacy, contact, feedback. | FR-SET-01, FR-FEED-01 | [§10 More and settings](mockups/mobile-app.html#g-settings) |
 
 ### 9.3 Running a workout
 
@@ -436,23 +438,25 @@ Both apps implement the same screens and rules; the shared reference is FS §5 p
 
 ## 10. Admin web app
 
-| Page | Notes | FS |
-|---|---|---|
-| Sign in + TOTP | Enrolment on first sign-in. | FR-ADM-AUTH-01 |
-| Courses | List, create/edit, status, reorder (drag), delete with usage count. | FR-ADM-CONT-01, 03, 07 |
-| Course detail | Sections and exercises with drag reorder. | FR-ADM-CONT-01 |
-| Exercise editor | All fields of FS §4; prerequisites picker limited to the same course; video upload with status; replace video; **photos** (up to 6: drop or browse, caption, drag to reorder, delete, processing status); **phone preview** panel. | FR-ADM-CONT-01..04, 08, 09 |
-| Generic exercises | Same editor without course; delete/unpublish blocked while used in a block. | FR-ADM-CONT-05, 07 |
-| Warm-up / cool-down | Pick, order and set defaults for each block. | FR-ADM-CONT-06 |
+| Page | Notes | FS | Mockup |
+|---|---|---|---|
+| Sign in + TOTP | Enrolment on first sign-in. | FR-ADM-AUTH-01 | [§1 Sign in](mockups/admin-web-app.html#g-auth) |
+| Courses | List, create/edit, status, reorder (drag), delete with usage count. | FR-ADM-CONT-01, 03, 07 | [§3](mockups/admin-web-app.html#g-content) courses list |
+| Course detail | Sections and exercises with drag reorder. | FR-ADM-CONT-01 | [§3](mockups/admin-web-app.html#g-content) course detail |
+| Exercise editor | All fields of FS §4; prerequisites picker limited to the same course; video upload with status; replace video; **photos** (up to 6: drop or browse, caption, drag to reorder, delete, processing status); **phone preview** panel. | FR-ADM-CONT-01..04, 08, 09 | [§3](mockups/admin-web-app.html#g-content) exercise editor, video upload |
+| Generic exercises | Same editor without course; delete/unpublish blocked while used in a block. | FR-ADM-CONT-05, 07 | [§4](mockups/admin-web-app.html#g-generic) generic exercises |
+| Warm-up / cool-down | Pick, order and set defaults for each block. | FR-ADM-CONT-06 | [§4](mockups/admin-web-app.html#g-generic) blocks |
 | Users | Search by name or email, create + invite, resend invitation. | FR-ADM-USER-01, 02 |
-| User detail | Course checkboxes with note; access history; devices with sign-out; block/unblock; delete; change email; last trained date. | FR-ADM-USER-03..07, FR-ADM-STAT-02 |
+| User detail | Course checkboxes with note; access history; devices with sign-out; block/unblock; delete; change email; last trained date. | FR-ADM-USER-03..07, FR-ADM-STAT-02 | [§5](mockups/admin-web-app.html#g-users) user detail, dialogs |
 | Feedback | Newest first with user name/email. | FR-ADM-FEED-01 |
-| Dashboard | Statistics with course and period filters. | FR-ADM-STAT-01 |
-| Admins, terms | Add admins; publish new terms/privacy versions. | FR-ADM-AUTH-02, FR-AUTH-03 |
+| Dashboard | Statistics with course and period filters. | FR-ADM-STAT-01 | [§2 Dashboard](mockups/admin-web-app.html#g-dash) |
+| Admins, terms | Add admins; publish new terms/privacy versions. | FR-ADM-AUTH-02, FR-AUTH-03 | [§6](mockups/admin-web-app.html#g-other) admins and legal |
 
 **Phone preview (FR-ADM-CONT-04):** a React component that renders the exercise screen at phone size (390 × 844 pt) following the app design tokens, with the video played via `hls.js` and the admin key endpoint, and the exercise's photo row. It is an approximation of the native screens; the design system keeps spacing, fonts and colours the same on all three.
 
-Public account pages (`account.<domain>`: set password, reset password) are part of the same build but use no admin session.
+Public account pages (`account.<domain>`: set password, reset password) are part of the same build but use no admin session; their content follows the *Set password* screen of the [mobile mockups](mockups/mobile-app.html#g-account), laid out for a phone browser.
+
+Pages follow the [admin mockups](mockups/admin-web-app.html) for layout, content and states.
 
 ---
 
