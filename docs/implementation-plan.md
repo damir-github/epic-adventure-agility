@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Document** | Implementation plan (MVP) |
-| **Version** | 0.3 (draft, for refinement) |
+| **Version** | 0.4 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
-| **Based on** | [Functional specification](functional-specification.md) v0.11 (FS), [Technical specification](technical-specification.md) v0.4 (TS) |
+| **Based on** | [Functional specification](functional-specification.md) v0.11 (FS), [Technical specification](technical-specification.md) v0.5 (TS) |
 | **Mockups** | [Mobile app](mockups/mobile-app.html) · [Admin web app](mockups/admin-web-app.html) |
 
 ### Change log
@@ -16,6 +16,7 @@
 | 0.1 | 2026-12-10 | First draft: build principles, decisions needed, milestones M0–M10 with branches and exit criteria, parallel tracks, definition of done, traceability to the FS, risks. |
 | 0.2 | 2026-12-10 | Milestones split into numbered tasks (`Mx-yy`), each with branch, PR number field and acceptance criteria; PR tracking rules (section 3); admin usage counts moved to M6 because they need workouts. |
 | 0.3 | 2026-12-10 | Mockups as UI reference: principle B7, a **Mockups** line and a matching acceptance criterion in every task that builds screens or pages, rule 3.2.6. |
+| 0.4 | 2026-12-10 | M0-02 and M3-03 use RustFS instead of MinIO (TS v0.5). |
 
 ---
 
@@ -116,8 +117,8 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 #### M0-02 Local stack
 **Branch:** `chore/local-stack` · **PR:** — · **TS:** §3.3, §15.3
 
-- [ ] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, MinIO and Mailpit.
-- [ ] MinIO buckets `private` and `media` are created automatically; `private` has no public read policy.
+- [ ] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, RustFS (S3-compatible; replaces MinIO, which no longer publishes images) and Mailpit.
+- [ ] Buckets `private` and `media` are created automatically; `private` has no public read policy.
 - [ ] Mailpit web UI is reachable on localhost.
 - [ ] `.env.example` documents every environment variable with a safe local default.
 - [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine.
@@ -393,7 +394,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] The master playlist lists 720p first; media playlists point segments to the media origin and the key to the API.
 - [ ] Expired or altered playlist tokens are refused with 403.
 - [ ] `GET /keys/{videoId}` requires a valid access token on an active device and returns 16 bytes with `Cache-Control: no-store`.
-- [ ] A local nginx media origin in front of MinIO serves segments with long cache headers.
+- [ ] A local nginx media origin in front of RustFS serves segments with long cache headers.
 - [ ] Until M4-02, access is checked as: active user, published exercise.
 
 #### M3-04 Admin video preview and phone preview
