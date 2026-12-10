@@ -14,8 +14,9 @@ videos and per-user course access. Separate from (not synced with) the Thinkific
 https://epic-adventure.thinkific.com/.
 Product docs live in `docs/`; the functional specification is `docs/functional-specification.md`,
 the technical specification is `docs/technical-specification.md`, the build order (milestones and
-branches) is `docs/implementation-plan.md`, and mobile screen mockups are in
-`docs/mockups/mobile-app.html` (open in a browser).
+branches) is `docs/implementation-plan.md`, and the UI reference is the mockups
+`docs/mockups/mobile-app.html` and `docs/mockups/admin-web-app.html` (open in a browser). Build screens and
+pages as the mockups show; if one must differ, update the mockup in the same PR.
 
 - Remote: https://github.com/damir-github/epic-adventure-agility
 - Development branch: `mvp` (feature branches start here)

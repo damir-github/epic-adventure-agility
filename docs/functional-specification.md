@@ -3,9 +3,10 @@
 | | |
 |---|---|
 | **Document** | Functional specification (mobile app + admin web app) |
-| **Version** | 0.10 (draft, for refinement) |
+| **Version** | 0.11 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
+| **Mockups** | [Mobile app](mockups/mobile-app.html) · [Admin web app](mockups/admin-web-app.html) (open in a browser) |
 | **Related web school** | https://epic-adventure.thinkific.com/ (separate product, not integrated) |
 
 ### Change log
@@ -22,6 +23,7 @@
 | 0.8 | 2026-12-06 | Course progress defined (X of Y exercises done per dog); countdown timer for exercises measured in time; a plan entry is completed when a session of that workout with that dog is saved that day; device limit fixed at 3 in the MVP; declining changed terms; admin can change a user's email; GDPR access requests by email; admin statistics change when users delete data; password reset by email signs out all devices. |
 | 0.9 | 2026-12-06 | Exercises can have optional photos (e.g. setup, handler position) with captions: shown on the exercise screen and in a fullscreen viewer, uploaded, ordered and captioned in the admin exercise editor. |
 | 0.10 | 2026-12-10 | Minimum OS versions fixed: iOS 17 and Android 10 (NFR-01), instead of the current and previous major version only. |
+| 0.11 | 2026-12-10 | Mobile and admin mockups referenced: new section 1.6 and a mockup line under each requirement group in sections 5 and 6. |
 
 ---
 
@@ -78,6 +80,15 @@ All parts are in scope of this project.
 | **Session** | One run of a workout with a dog: date, duration, exercises done, ratings and notes. |
 | **Done** | An exercise completed with a dog in a running workout. |
 | **Dog profile** | Data about a user's dog. |
+
+### 1.6 Mockups
+
+Mid-fidelity mockups show the screens and pages that implement this specification:
+
+- [Mobile app mockups](mockups/mobile-app.html): phone screens (390 × 844 pt) for iOS and Android, grouped 1 Account to 10 More and settings.
+- [Admin web app mockups](mockups/admin-web-app.html): desktop pages (1280 × 800), grouped 1 Sign in to 6 Feedback and administration.
+
+Each frame lists the requirements it covers, and each requirement group in sections 5 and 6 names its mockups. The mockups are the reference for layout, content and states of the screens; this specification is the reference for behaviour. If the two disagree, this specification wins and the mockup is corrected. Colours, fonts and logo are placeholders until branding is decided (Q5).
 
 ---
 
@@ -141,6 +152,8 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 
 ### 5.1 Account (AUTH)
 
+**Mockups:** [Mobile §1 Account](mockups/mobile-app.html#g-account): sign in, set password, terms and privacy, declined terms, device limit reached; [§10 Settings](mockups/mobile-app.html#g-settings).
+
 | ID | Requirement |
 |---|---|
 | FR-AUTH-01 | Accounts are created by the admin; the user receives an **invitation email** with a link to set a password. The link is valid for 7 days; after that the admin can resend it (FR-ADM-USER-02). |
@@ -154,6 +167,8 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 
 ### 5.2 Courses (COURSE)
 
+**Mockups:** [Mobile §3 Courses](mockups/mobile-app.html#g-courses): my courses, no courses (empty state), course.
+
 | ID | Requirement |
 |---|---|
 | FR-COURSE-01 | **My courses** lists only the courses the admin enabled for the user. |
@@ -163,6 +178,8 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 | FR-COURSE-05 | **Course progress:** My courses and the course screen show "X of Y exercises done" for the selected dog, counting the course's published exercises that have a done mark. |
 
 ### 5.3 Exercises (EX)
+
+**Mockups:** [Mobile §4 Exercise](mockups/mobile-app.html#g-exercise): exercise, exercise scrolled, photo viewer, fullscreen player, exercise browser.
 
 | ID | Requirement |
 |---|---|
@@ -175,6 +192,8 @@ Priority is not repeated per line: everything in sections 5–7 is **must-have f
 | FR-EX-07 | **Photos:** an exercise's photos are shown as a row of thumbnails under the goal on the exercise screen, in the admin's order. Tapping one opens a fullscreen viewer with the caption, swipe to the next photo and pinch to zoom. Without photos the row is hidden. |
 
 ### 5.4 Dog profile (DOG)
+
+**Mockups:** [Mobile §5 Dogs](mockups/mobile-app.html#g-dogs): dogs list, dog form, delete confirmation; [§2 Home](mockups/mobile-app.html#g-home): switch selected dog, home before adding a dog; [§4](mockups/mobile-app.html#g-exercise): exercise with suitability warning.
 
 | ID | Requirement |
 |---|---|
@@ -193,6 +212,8 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 
 ### 5.5 My workouts (WORK)
 
+**Mockups:** [Mobile §6 Workouts](mockups/mobile-app.html#g-workouts): workouts list, workout editor, add to workout; [§7 Running a workout](mockups/mobile-app.html#g-run): equipment checklist, warm-up exercise, training mode, rest timer, timed exercise, rate and note, workout finished.
+
 | ID | Requirement |
 |---|---|
 | FR-WORK-01 | User can create a workout: name it, add exercises from any enabled course, reorder them and change sets, repetitions (or duration) and rest time per exercise. |
@@ -209,6 +230,8 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 
 ### 5.6 Training plan (PLAN)
 
+**Mockups:** [Mobile §8 Plan](mockups/mobile-app.html#g-plan): calendar (month, week), schedule sheet; [§2 Home](mockups/mobile-app.html#g-home): home with Today.
+
 | ID | Requirement |
 |---|---|
 | FR-PLAN-01 | User can schedule a workout for a dog on one or more days (single date, or repeat on chosen weekdays until an end date or for a number of weeks) and remove it again. |
@@ -220,6 +243,8 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 
 ### 5.7 Training log (LOG)
 
+**Mockups:** [Mobile §9 History and statistics](mockups/mobile-app.html#g-history): history, session detail, statistics; [§4](mockups/mobile-app.html#g-exercise): exercise scrolled (exercise history).
+
 | ID | Requirement |
 |---|---|
 | FR-LOG-01 | Each session records: dog, workout, date, start time, duration, exercises done and skipped, sets/repetitions done, ratings and notes (written and audio). |
@@ -230,17 +255,23 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 
 ### 5.8 Feedback (FEED)
 
+**Mockups:** [Mobile §10 More and settings](mockups/mobile-app.html#g-settings): send feedback.
+
 | ID | Requirement |
 |---|---|
 | FR-FEED-01 | User can send general feedback about the app (text). |
 
 ### 5.9 Settings (SET)
 
+**Mockups:** [Mobile §10 More and settings](mockups/mobile-app.html#g-settings): more, settings.
+
 | ID | Requirement |
 |---|---|
 | FR-SET-01 | Settings: account email, change password, reminders and audio cues on/off (per device), signed-in devices (FR-AUTH-07), sign out, delete account, terms, privacy policy, contact. |
 
 ### 5.10 Data and connection (SYNC)
+
+**Mockups:** [Mobile §7](mockups/mobile-app.html#g-run): timed exercise, offline; [§9](mockups/mobile-app.html#g-history): history (not yet uploaded); [§10](mockups/mobile-app.html#g-settings): sign out with pending uploads.
 
 | ID | Requirement |
 |---|---|
@@ -254,12 +285,16 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 
 ### 6.1 Admin access (ADM-AUTH)
 
+**Mockups:** [Admin §1 Sign in](mockups/admin-web-app.html#g-auth): sign in and two-factor code, two-factor setup; [§6](mockups/admin-web-app.html#g-other): admins and legal.
+
 | ID | Requirement |
 |---|---|
 | FR-ADM-AUTH-01 | Admin signs in with email, password and two-factor authentication (authenticator app). |
 | FR-ADM-AUTH-02 | One admin role with full rights; more admin accounts can be added. |
 
 ### 6.2 Content (ADM-CONT)
+
+**Mockups:** [Admin §3 Courses and exercises](mockups/admin-web-app.html#g-content): courses list, course detail, exercise editor with phone preview, video upload and statuses; [§4 Warm-up and cool-down](mockups/admin-web-app.html#g-generic): generic exercises, blocks.
 
 | ID | Requirement |
 |---|---|
@@ -275,6 +310,8 @@ Suitable exercise levels per dog experience level (used by FR-DOG-03):
 
 ### 6.3 Users and access (ADM-USER)
 
+**Mockups:** [Admin §5 Users and access](mockups/admin-web-app.html#g-users): users list with new user, user detail, change email / block / delete confirmations.
+
 Payment happens **outside** the system (e.g. web school, bank transfer). The admin confirms payment and enables the course.
 
 | ID | Requirement |
@@ -289,11 +326,15 @@ Payment happens **outside** the system (e.g. web school, bank transfer). The adm
 
 ### 6.4 Feedback (ADM-FEED)
 
+**Mockups:** [Admin §6 Feedback and administration](mockups/admin-web-app.html#g-other): feedback.
+
 | ID | Requirement |
 |---|---|
 | FR-ADM-FEED-01 | List of app feedback, newest first, showing the user. |
 
 ### 6.5 Statistics (ADM-STAT)
+
+**Mockups:** [Admin §2 Dashboard](mockups/admin-web-app.html#g-dash).
 
 | ID | Requirement |
 |---|---|
