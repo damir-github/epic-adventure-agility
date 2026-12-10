@@ -115,7 +115,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] The Commands section of `CLAUDE.md` lists the root commands.
 
 #### M0-02 Local stack
-**Branch:** `chore/local-stack` · **PR:** — · **TS:** §3.3, §15.3
+**Branch:** `chore/local-stack` · **PR:** #17 · **TS:** §3.3, §15.3
 
 - [ ] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, RustFS (S3-compatible; replaces MinIO, which no longer publishes images) and Mailpit.
 - [ ] Buckets `private` and `media` are created automatically; `private` has no public read policy.
