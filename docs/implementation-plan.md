@@ -136,12 +136,12 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] The Prisma baseline migration applies to an empty database.
 - [x] One unit test and one Supertest integration test run in `pnpm test`.
 
-#### M0-04 API contract
-**Branch:** `chore/api-contract` · **PR:** — · **TS:** TD-03, §16.1
+#### M0-04 API contract 🟡
+**Branch:** `chore/api-contract` · **PR:** [#20](https://github.com/damir-github/epic-adventure-agility/pull/20) · **TS:** TD-03, §16.1
 
-- [ ] One command generates `packages/api-contract/openapi.json` (OpenAPI 3.1) and the TypeScript client.
-- [ ] CI fails when the generated contract differs from the committed one.
-- [ ] The admin app imports the generated client from the workspace package.
+- [x] One command generates `packages/api-contract/openapi.json` (OpenAPI 3.1) and the TypeScript client.
+- [ ] CI fails when the generated contract differs from the committed one. *(`pnpm contract:check` fails on drift; CI runs it from M0-08.)*
+- [ ] The admin app imports the generated client from the workspace package. *(`@eaa/api-contract` exports `createApiClient`; the admin app is added in M0-05.)*
 
 #### M0-05 Admin skeleton
 **Branch:** `chore/admin-skeleton` · **PR:** — · **TS:** §3.1, §10
