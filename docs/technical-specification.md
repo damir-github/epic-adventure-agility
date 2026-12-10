@@ -7,6 +7,7 @@
 | **Date** | 2026-12-06 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.9 |
+| **Related** | [Implementation plan](implementation-plan.md) (build order) |
 
 ### Change log
 
