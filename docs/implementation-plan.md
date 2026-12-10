@@ -104,14 +104,14 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 **Goal:** an empty but complete repository where API, worker and admin run locally on Windows, CI checks every PR, and the two biggest technical unknowns are resolved.
 
 #### M0-01 Monorepo setup
-**Branch:** `chore/monorepo-setup` · **PR:** — · **TS:** §3.3
+**Branch:** `chore/monorepo-setup` · **PR:** #16 · **TS:** §3.3
 
-- [ ] `pnpm install` at the root succeeds on Windows and on the Linux CI runner.
-- [ ] Folders match TS §3.3: `apps/api`, `apps/admin`, `apps/ios`, `apps/android`, `packages/api-contract`, `packages/config`, `infra/`.
-- [ ] Shared tsconfig, ESLint and Prettier settings live in `packages/config` and are used by all TypeScript workspaces.
-- [ ] `pnpm lint`, `pnpm typecheck` and `pnpm test` run across all workspaces from the root.
-- [ ] `.editorconfig` and `.gitattributes` (LF line endings) are present; scripts do not depend on a Unix shell.
-- [ ] The Commands section of `CLAUDE.md` lists the root commands.
+- [ ] `pnpm install` at the root succeeds on Windows and on the Linux CI runner. *(Windows verified; the Linux runner is checked in M0-08.)*
+- [x] Folders match TS §3.3: `apps/api`, `apps/admin`, `apps/ios`, `apps/android`, `packages/api-contract`, `packages/config`, `infra/`.
+- [x] Shared tsconfig, ESLint and Prettier settings live in `packages/config` and are used by all TypeScript workspaces.
+- [x] `pnpm lint`, `pnpm typecheck` and `pnpm test` run across all workspaces from the root.
+- [x] `.editorconfig` and `.gitattributes` (LF line endings) are present; scripts do not depend on a Unix shell.
+- [x] The Commands section of `CLAUDE.md` lists the root commands.
 
 #### M0-02 Local stack
 **Branch:** `chore/local-stack` · **PR:** — · **TS:** §3.3, §15.3

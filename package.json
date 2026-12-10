@@ -1,0 +1,21 @@
+{
+  "name": "epic-adventure-agility",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eaa/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3"
+  }
+}

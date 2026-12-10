@@ -4,10 +4,10 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**Epic Adventure Agility** — new project; no code yet. The planned stack (see `docs/technical-specification.md`):
+**Epic Adventure Agility** — early implementation (milestone M0). The stack (see `docs/technical-specification.md`):
 native iOS (Swift/SwiftUI) and Android (Kotlin/Compose) apps; Node.js/TypeScript API and worker (NestJS, PostgreSQL,
-Redis/BullMQ, ffmpeg); React + Vite admin web app; pnpm monorepo (`apps/`, `packages/`, `infra/`). Hosting is still open.
-Update this file with build commands and the real layout once code exists.
+Redis/BullMQ, ffmpeg); React + Vite admin web app; pnpm monorepo (see **Layout** below). Hosting is still open.
+Keep the Commands and Layout sections current as workspaces are added.
 
 A mobile app with exercise-based dog-agility courses, plus an admin web app that manages content,
 videos and per-user course access. Separate from (not synced with) the Thinkific web school
@@ -24,12 +24,30 @@ pages as the mockups show; if one must differ, update the mockup in the same PR.
 
 ## Commands
 
-<!-- Fill in once the stack is chosen, e.g.:
-- Install: `...`
-- Build:   `...`
-- Test:    `...`
-- Run:     `...`
--->
+Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager`). Run from the repository root:
+
+- Install: `pnpm install`
+- Lint: `pnpm lint` (ESLint in every workspace)
+- Type-check: `pnpm typecheck`
+- Test: `pnpm test`
+- Format: `pnpm format` / `pnpm format:check` (Prettier; `docs/` is excluded)
+- One workspace only: `pnpm --filter @eaa/<name> <script>`
+
+## Layout
+
+| Path                    | Contents                                                      | Added in |
+| ----------------------- | ------------------------------------------------------------- | -------- |
+| `apps/api`              | NestJS API and BullMQ worker                                  | M0-03    |
+| `apps/admin`            | React + Vite admin web app and `/account/*` pages             | M0-05    |
+| `apps/ios`              | SwiftUI app (iOS 17+)                                         | M0-06    |
+| `apps/android`          | Compose app (minSdk 29)                                       | M0-07    |
+| `packages/api-contract` | `@eaa/api-contract`: generated OpenAPI contract and TS client | M0-04    |
+| `packages/config`       | `@eaa/config`: shared tsconfig, ESLint (flat) and Prettier    | M0-01    |
+| `infra/`                | Docker compose for local dev, Dockerfiles, deployment notes   | M0-02    |
+
+Every TypeScript workspace extends `@eaa/config/tsconfig.base.json` (or `tsconfig.react.json`), has an
+`eslint.config.js` that calls `@eaa/config/eslint`, and exposes `lint`, `typecheck` and `test` scripts so the
+root commands pick it up. TypeScript is pinned to 6.0.x because typescript-eslint does not support TypeScript 7 yet.
 
 ## Git strategy
 
@@ -48,12 +66,12 @@ git switch -c feature/<short-name>
 
 Branch names: lowercase kebab-case, with a prefix for the kind of work:
 
-| Prefix      | Use for                          | Example                     |
-|-------------|----------------------------------|-----------------------------|
-| `feature/`  | new functionality                | `feature/player-movement`   |
-| `fix/`      | bug fixes                        | `fix/jump-collision`        |
-| `chore/`    | tooling, config, dependencies    | `chore/setup-ci`            |
-| `docs/`     | documentation only               | `docs/readme-setup`         |
+| Prefix     | Use for                       | Example                   |
+| ---------- | ----------------------------- | ------------------------- |
+| `feature/` | new functionality             | `feature/player-movement` |
+| `fix/`     | bug fixes                     | `fix/jump-collision`      |
+| `chore/`   | tooling, config, dependencies | `chore/setup-ci`          |
+| `docs/`    | documentation only            | `docs/readme-setup`       |
 
 Workflow:
 
