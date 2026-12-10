@@ -92,8 +92,8 @@ Rules for Claude:
 - Never force-push `mvp` or `main`. Force-push (`--force-with-lease`) only on your own feature branch.
 - Don't merge pull requests unless explicitly asked.
 - Work is tracked as tasks `Mx-yy` in `docs/implementation-plan.md`. A PR for a task starts its title with
-  the task ID, and in the same PR fills in the task's **PR** field with the PR number and ticks the
-  acceptance criteria it meets (plan section 3.2). Work without a task gets a task added to the plan first.
+  the task ID, and in the same PR fills in the task's **PR** field with a link to the PR and ticks the
+  acceptance criteria it meets; a task whose criteria are all ticked gets ✅ on its heading, one with open criteria 🟡 (plan section 3.2). Work without a task gets a task added to the plan first.
 
 ## Conventions
 

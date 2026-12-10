@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Implementation plan (MVP) |
-| **Version** | 0.4 (draft, for refinement) |
+| **Version** | 0.5 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 (FS), [Technical specification](technical-specification.md) v0.5 (TS) |
@@ -17,6 +17,7 @@
 | 0.2 | 2026-12-10 | Milestones split into numbered tasks (`Mx-yy`), each with branch, PR number field and acceptance criteria; PR tracking rules (section 3); admin usage counts moved to M6 because they need workouts. |
 | 0.3 | 2026-12-10 | Mockups as UI reference: principle B7, a **Mockups** line and a matching acceptance criterion in every task that builds screens or pages, rule 3.2.6. |
 | 0.4 | 2026-12-10 | M0-02 and M3-03 use RustFS instead of MinIO (TS v0.5). |
+| 0.5 | 2026-12-10 | Task status marks on headings (✅ done, 🟡 merged with open criteria) and PR fields as links (rule 3.2.2, 3.2.3). |
 
 ---
 
@@ -90,8 +91,8 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 ### 3.2 Rules
 
 1. The PR title starts with the task ID, e.g. `M1-04: Add app tokens and device limit` (for app tasks, `M5-02 iOS: …` / `M5-02 Android: …`).
-2. The same PR replaces `—` in the task's PR field with its number (e.g. `#23`, or `iOS #31 · Android #32`) and ticks the acceptance criteria it meets.
-3. A task is **done** when all its criteria are ticked on `mvp`. A milestone is done when all its tasks are done and its exit check passes.
+2. The same PR replaces `—` in the task's PR field with a link to the PR (e.g. `[#23](https://github.com/damir-github/epic-adventure-agility/pull/23)`, or `iOS [#31](…) · Android [#32](…)`) and ticks the acceptance criteria it meets.
+3. A task is **done** when all its criteria are ticked on `mvp`; its heading then ends with ✅. A task with merged work but open criteria ends with 🟡. A milestone is done when all its tasks are done and its exit check passes.
 4. If a criterion turns out wrong or impossible, the PR changes the criterion in this document and says why; it is never ticked without being met.
 5. Work that does not belong to any task gets a new task in this document first (next free number in the milestone).
 6. A UI task builds its screens as in the mockups it lists. If a screen has to differ (for example a platform convention or a spec change), the same PR updates the mockup and says why.
@@ -104,8 +105,8 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 
 **Goal:** an empty but complete repository where API, worker and admin run locally on Windows, CI checks every PR, and the two biggest technical unknowns are resolved.
 
-#### M0-01 Monorepo setup
-**Branch:** `chore/monorepo-setup` · **PR:** #16 · **TS:** §3.3
+#### M0-01 Monorepo setup 🟡
+**Branch:** `chore/monorepo-setup` · **PR:** [#16](https://github.com/damir-github/epic-adventure-agility/pull/16) · **TS:** §3.3
 
 - [ ] `pnpm install` at the root succeeds on Windows and on the Linux CI runner. *(Windows verified; the Linux runner is checked in M0-08.)*
 - [x] Folders match TS §3.3: `apps/api`, `apps/admin`, `apps/ios`, `apps/android`, `packages/api-contract`, `packages/config`, `infra/`.
@@ -114,8 +115,8 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `.editorconfig` and `.gitattributes` (LF line endings) are present; scripts do not depend on a Unix shell.
 - [x] The Commands section of `CLAUDE.md` lists the root commands.
 
-#### M0-02 Local stack
-**Branch:** `chore/local-stack` · **PR:** #17 · **TS:** §3.3, §15.3
+#### M0-02 Local stack 🟡
+**Branch:** `chore/local-stack` · **PR:** [#17](https://github.com/damir-github/epic-adventure-agility/pull/17) · **TS:** §3.3, §15.3
 
 - [x] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, RustFS (S3-compatible; replaces MinIO, which no longer publishes images) and Mailpit.
 - [x] Buckets `private` and `media` are created automatically; `private` has no public read policy.
@@ -123,8 +124,8 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `.env.example` documents every environment variable with a safe local default.
 - [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine. *(Followed on the development machine with a fresh Docker Desktop install; a clean-machine run is still open.)*
 
-#### M0-03 API and worker skeleton
-**Branch:** `chore/api-skeleton` · **PR:** #18 · **TS:** §3.1, §5.1
+#### M0-03 API and worker skeleton ✅
+**Branch:** `chore/api-skeleton` · **PR:** [#18](https://github.com/damir-github/epic-adventure-agility/pull/18) · **TS:** §3.1, §5.1
 
 - [x] `GET /v1/health` returns 200 with database and Redis status.
 - [x] Errors use the format `{ "error": { "code", "message", "details" } }`; an unknown route returns it with a stable code.
