@@ -1,0 +1,58 @@
+import { z } from "zod";
+
+import { parseVersion } from "../common/app-version.js";
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]),
+  PORT: z.coerce.number().int().min(1).max(65535),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+  MIN_APP_VERSION: z
+    .string()
+    .refine((value) => parseVersion(value) !== undefined, "must be a version like 1.2.3"),
+});
+
+/** Validated configuration. Injected by class; there is one instance per process. */
+export abstract class AppConfig {
+  abstract readonly nodeEnv: "development" | "test" | "production";
+  abstract readonly port: number;
+  abstract readonly logLevel: string;
+  abstract readonly databaseUrl: string;
+  abstract readonly redisUrl: string;
+  abstract readonly minAppVersion: string;
+}
+
+export class ConfigError extends Error {
+  constructor(readonly problems: string[]) {
+    super(
+      `Invalid configuration. Fix these environment variables (see .env.example):\n` +
+        problems.map((problem) => `  - ${problem}`).join("\n"),
+    );
+    this.name = "ConfigError";
+  }
+}
+
+/** Reads and validates the environment; throws `ConfigError` listing every problem at once. */
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const result = schema.safeParse(env);
+  if (!result.success) {
+    throw new ConfigError(
+      result.error.issues.map((issue) => {
+        const name = issue.path.join(".");
+        return env[name] === undefined || env[name] === ""
+          ? `${name} is missing`
+          : `${name} ${issue.message}`;
+      }),
+    );
+  }
+  const e = result.data;
+  return {
+    nodeEnv: e.NODE_ENV,
+    port: e.PORT,
+    logLevel: e.LOG_LEVEL,
+    databaseUrl: e.DATABASE_URL,
+    redisUrl: e.REDIS_URL,
+    minAppVersion: e.MIN_APP_VERSION,
+  };
+}

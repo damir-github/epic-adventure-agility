@@ -124,16 +124,16 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine. *(Followed on the development machine with a fresh Docker Desktop install; a clean-machine run is still open.)*
 
 #### M0-03 API and worker skeleton
-**Branch:** `chore/api-skeleton` · **PR:** — · **TS:** §3.1, §5.1
+**Branch:** `chore/api-skeleton` · **PR:** #18 · **TS:** §3.1, §5.1
 
-- [ ] `GET /v1/health` returns 200 with database and Redis status.
-- [ ] Errors use the format `{ "error": { "code", "message", "details" } }`; an unknown route returns it with a stable code.
-- [ ] Startup fails with a clear message when a required environment variable is missing.
-- [ ] Logs are JSON (pino) and carry a request ID; the request ID is returned in a response header.
-- [ ] A request with an `X-App-Version` below the configured minimum gets `426 UPGRADE_REQUIRED`.
-- [ ] The worker starts as a separate process from the same codebase and processes a test BullMQ job.
-- [ ] The Prisma baseline migration applies to an empty database.
-- [ ] One unit test and one Supertest integration test run in `pnpm test`.
+- [x] `GET /v1/health` returns 200 with database and Redis status.
+- [x] Errors use the format `{ "error": { "code", "message", "details" } }`; an unknown route returns it with a stable code.
+- [x] Startup fails with a clear message when a required environment variable is missing.
+- [x] Logs are JSON (pino) and carry a request ID; the request ID is returned in a response header.
+- [x] A request with an `X-App-Version` below the configured minimum gets `426 UPGRADE_REQUIRED`.
+- [x] The worker starts as a separate process from the same codebase and processes a test BullMQ job.
+- [x] The Prisma baseline migration applies to an empty database.
+- [x] One unit test and one Supertest integration test run in `pnpm test`.
 
 #### M0-04 API contract
 **Branch:** `chore/api-contract` · **PR:** — · **TS:** TD-03, §16.1

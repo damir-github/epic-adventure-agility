@@ -1,0 +1,11 @@
+// Database schema (TS §4). Tables are added by the tasks that need them, starting with M1.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
