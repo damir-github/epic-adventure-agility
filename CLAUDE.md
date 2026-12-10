@@ -31,19 +31,20 @@ Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager
 - Type-check: `pnpm typecheck`
 - Test: `pnpm test`
 - Format: `pnpm format` / `pnpm format:check` (Prettier; `docs/` is excluded)
+- Local services (PostgreSQL, Redis, RustFS, Mailpit; needs Docker Desktop): `pnpm stack:up` / `stack:down` / `stack:logs` / `stack:reset` — see `infra/README.md`
 - One workspace only: `pnpm --filter @eaa/<name> <script>`
 
 ## Layout
 
-| Path                    | Contents                                                      | Added in |
-| ----------------------- | ------------------------------------------------------------- | -------- |
-| `apps/api`              | NestJS API and BullMQ worker                                  | M0-03    |
-| `apps/admin`            | React + Vite admin web app and `/account/*` pages             | M0-05    |
-| `apps/ios`              | SwiftUI app (iOS 17+)                                         | M0-06    |
-| `apps/android`          | Compose app (minSdk 29)                                       | M0-07    |
-| `packages/api-contract` | `@eaa/api-contract`: generated OpenAPI contract and TS client | M0-04    |
-| `packages/config`       | `@eaa/config`: shared tsconfig, ESLint (flat) and Prettier    | M0-01    |
-| `infra/`                | Docker compose for local dev, Dockerfiles, deployment notes   | M0-02    |
+| Path                    | Contents                                                                                          | Added in |
+| ----------------------- | ------------------------------------------------------------------------------------------------- | -------- |
+| `apps/api`              | NestJS API and BullMQ worker                                                                      | M0-03    |
+| `apps/admin`            | React + Vite admin web app and `/account/*` pages                                                 | M0-05    |
+| `apps/ios`              | SwiftUI app (iOS 17+)                                                                             | M0-06    |
+| `apps/android`          | Compose app (minSdk 29)                                                                           | M0-07    |
+| `packages/api-contract` | `@eaa/api-contract`: generated OpenAPI contract and TS client                                     | M0-04    |
+| `packages/config`       | `@eaa/config`: shared tsconfig, ESLint (flat) and Prettier                                        | M0-01    |
+| `infra/`                | Docker compose for local dev (`infra/docker-compose.yml`), later Dockerfiles and deployment notes | M0-02    |
 
 Every TypeScript workspace extends `@eaa/config/tsconfig.base.json` (or `tsconfig.react.json`), has an
 `eslint.config.js` that calls `@eaa/config/eslint`, and exposes `lint`, `typecheck` and `test` scripts so the
