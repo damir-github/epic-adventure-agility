@@ -10,7 +10,11 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "stack:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "stack:down": "docker compose -f infra/docker-compose.yml down",
+    "stack:logs": "docker compose -f infra/docker-compose.yml logs -f",
+    "stack:reset": "docker compose -f infra/docker-compose.yml down -v"
   },
   "devDependencies": {
     "@eaa/config": "workspace:*",
