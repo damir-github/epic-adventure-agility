@@ -1,8 +1,28 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+
+export class ErrorDetail {
+  @ApiProperty({
+    description: "Stable UPPER_SNAKE_CASE code the apps map to localized texts.",
+    example: "NOT_FOUND",
+  })
+  code!: string;
+
+  @ApiProperty({ description: "English message for logs and developers; not shown to users." })
+  message!: string;
+
+  @ApiPropertyOptional({
+    type: "object",
+    additionalProperties: true,
+    description: "Extra data for some codes, e.g. `minVersion` for `UPGRADE_REQUIRED`.",
+  })
+  details?: Record<string, unknown>;
+}
 
 /** The body of every error response (TS §5.1). */
-export interface ErrorBody {
-  error: { code: string; message: string; details?: Record<string, unknown> };
+export class ErrorBody {
+  @ApiProperty({ type: ErrorDetail })
+  error!: ErrorDetail;
 }
 
 /**

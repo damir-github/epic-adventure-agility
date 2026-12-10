@@ -3,11 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Generated OpenAPI contract and TypeScript client (generation added in M0-04).",
+  "description": "Generated OpenAPI contract (openapi.json) and typed TypeScript client.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./openapi.json": "./openapi.json"
   },
   "scripts": {
+    "generate": "openapi-typescript openapi.json --output src/generated/schema.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"src/**/*.test.ts\""
@@ -16,7 +18,11 @@
     "@eaa/config": "workspace:*",
     "@types/node": "^24.19.5",
     "eslint": "^10.16.0",
+    "openapi-typescript": "^7.13.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
   }
 }
