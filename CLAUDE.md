@@ -13,7 +13,8 @@ A mobile app with exercise-based dog-agility courses, plus an admin web app that
 videos and per-user course access. Separate from (not synced with) the Thinkific web school
 https://epic-adventure.thinkific.com/.
 Product docs live in `docs/`; the functional specification is `docs/functional-specification.md`,
-the technical specification is `docs/technical-specification.md`, and mobile screen mockups are in
+the technical specification is `docs/technical-specification.md`, the build order (milestones and
+branches) is `docs/implementation-plan.md`, and mobile screen mockups are in
 `docs/mockups/mobile-app.html` (open in a browser).
 
 - Remote: https://github.com/damir-github/epic-adventure-agility
@@ -67,6 +68,9 @@ Rules for Claude:
 - Feature pull requests always target `mvp`, never `main`.
 - Never force-push `mvp` or `main`. Force-push (`--force-with-lease`) only on your own feature branch.
 - Don't merge pull requests unless explicitly asked.
+- Work is tracked as tasks `Mx-yy` in `docs/implementation-plan.md`. A PR for a task starts its title with
+  the task ID, and in the same PR fills in the task's **PR** field with the PR number and ticks the
+  acceptance criteria it meets (plan section 3.2). Work without a task gets a task added to the plan first.
 
 ## Conventions
 
