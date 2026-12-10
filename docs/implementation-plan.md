@@ -6,7 +6,7 @@
 | **Version** | 0.1 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
-| **Based on** | [Functional specification](functional-specification.md) v0.9 (FS), [Technical specification](technical-specification.md) v0.2 (TS) |
+| **Based on** | [Functional specification](functional-specification.md) v0.10 (FS), [Technical specification](technical-specification.md) v0.3 (TS) |
 
 ### Change log
 
@@ -57,7 +57,7 @@ Open questions from FS §11 and TS §18.1 that block a milestone. Each must be d
 
 | Decision | Source | Needed by | Default if not decided |
 |---|---|---|---|
-| Minimum OS versions (NFR-01 literally means iOS 26 / Android 16) | TS R-06 | M0 | iOS 17+, Android 10+ (minSdk 29) as TS R-06 recommends |
+| Minimum OS versions | TS R-06 | M0 | **Decided (FS v0.10):** iOS 17+, Android 10+ (minSdk 29) |
 | Warm-up / cool-down: one block each, or one per level | FS Q7, TS T3 | M2 | One block per kind (TS §4.2) |
 | Skill categories list | FS Q6 | M2 | Admin-maintained list, seeded with placeholders |
 | Hosting option A, B or C (staging) | FS Q1, TS T1 | M3 | Option B for staging |
@@ -87,8 +87,8 @@ Every milestone lists its branches (each one a pull request into `mvp`, per CLAU
 | `chore/api-skeleton` | NestJS app with config validation, pino logging with request IDs, health endpoint, error format and codes (TS §5.1), `X-App-Version` / `426 UPGRADE_REQUIRED` handling, Prisma with a baseline migration, BullMQ wiring and a separate worker entry point, Jest + Supertest setup. |
 | `chore/api-contract` | OpenAPI 3.1 generation from `@nestjs/swagger` into `packages/api-contract/openapi.json`, generated TypeScript client, CI check that the committed contract is unchanged. |
 | `chore/admin-skeleton` | React 19 + Vite + React Router + TanStack Query shell using the generated client; layout from `docs/mockups/admin-web-app.html`; separate route group for public account pages; Playwright setup. |
-| `chore/ios-skeleton` | Xcode project (SwiftUI, Swift 6), `swift-openapi-generator`, GRDB, String Catalog, module folders of TS §9.1, design tokens from `docs/mockups/mobile-app.html`. |
-| `chore/android-skeleton` | Gradle project (Compose, Material 3, Hilt, Room), OpenAPI Generator client, `strings.xml`, same modules and tokens. |
+| `chore/ios-skeleton` | Xcode project (SwiftUI, Swift 6, deployment target iOS 17.0), `swift-openapi-generator`, GRDB, String Catalog, module folders of TS §9.1, design tokens from `docs/mockups/mobile-app.html`. |
+| `chore/android-skeleton` | Gradle project (`minSdk 29`, Compose, Material 3, Hilt, Room), OpenAPI Generator client, `strings.xml`, same modules and tokens. |
 | `chore/setup-ci` | GitHub Actions per TS §16.1: TypeScript (lint, type-check, tests with service containers, admin build, contract check), Android (lint, unit tests, debug build), iOS (build + tests on macOS, only when `apps/ios` changes). |
 | `docs/spike-ios-offline-hls` | **Spike R-04:** download an AES-128 HLS asset with `AVAssetDownloadURLSession`, serve the key through `AVAssetResourceLoaderDelegate` (`eaakey://`), play offline. Result and chosen approach (or the localhost-proxy fallback) written to `docs/spikes/`. |
 | `docs/spike-heic-processing` | **Spike R-09:** worker image with libvips + libheif decoding HEIC in `sharp`; otherwise decide on browser-side HEIC→JPEG. Result in `docs/spikes/`. |

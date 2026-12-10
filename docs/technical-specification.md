@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.2 (draft, for refinement) |
-| **Date** | 2026-12-06 |
+| **Version** | 0.3 (draft, for refinement) |
+| **Date** | 2026-12-10 |
 | **Status** | Draft |
-| **Based on** | [Functional specification](functional-specification.md) v0.9 |
+| **Based on** | [Functional specification](functional-specification.md) v0.10 |
 | **Related** | [Implementation plan](implementation-plan.md) (build order) |
 
 ### Change log
@@ -15,6 +15,7 @@
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft: stack (native iOS/Android, Node.js/TypeScript + PostgreSQL, React admin), architecture, data model, API, auth and devices, video pipeline and protection, sync, jobs, security, hosting options (left open), CI/CD and traceability to the functional specification. |
 | 0.2 | 2026-12-06 | Exercise photos (FS v0.9): `exercise_photos` table, admin upload and app photo endpoints, image processing job, exercise screen photo row and viewer, photos in the exercise editor and phone preview. |
+| 0.3 | 2026-12-10 | Minimum OS versions per FS v0.10: iOS 17 (deployment target 17.0) and Android 10 (minSdk 29); risk R-06 closed. |
 
 ---
 
@@ -426,7 +427,7 @@ Both apps implement the same screens and rules; the shared reference is FS §5 p
 
 ### 9.6 Platform requirements
 
-- NFR-01 asks for the current and previous major OS versions. At launch this means a minimum of iOS 26 and Android 16; see risk R-06 in section 18.
+- Minimum OS versions (NFR-01): **iOS 17** (Xcode deployment target 17.0) and **Android 10** (`minSdk 29`; `targetSdk` follows the current Google Play requirement). APIs newer than these are used only behind availability checks.
 - Phone, portrait; landscape only for the fullscreen player.
 - All texts in String Catalogs / `strings.xml` (NFR-07); English only.
 - No purchase buttons or links to outside purchases anywhere in the app (NFR-08).
@@ -695,7 +696,7 @@ The code is the same for all options (TD-08); the choice changes only deployment
 | R-03 | Install ID may be lost (Keychain reset, Android factory reset), taking a device place. | User or admin can sign out old devices; 60-day release. |
 | R-04 | Offline HLS download with AES-128 and a resource loader on iOS needs validation. | Technical spike at the start of the iOS player work; fallback: local cache served through a localhost proxy. |
 | R-05 | Development happens on Windows; iOS needs macOS for builds and signing. | macOS CI runner / Xcode Cloud plus access to a Mac for debugging. |
-| R-06 | NFR-01 (current + previous OS major) excludes many Android phones (Android 16+). | Recommend refining NFR-01 to e.g. Android 10+ (minSdk 29) and iOS 17+; cost is small with Compose and SwiftUI. |
+| R-06 | ~~NFR-01 (current + previous OS major) excludes many Android phones (Android 16+).~~ | Closed in v0.3: NFR-01 now sets iOS 17+ and Android 10+ (minSdk 29). |
 | R-07 | Two native apps double the client work and can drift apart. | One screen spec (FS + designs), shared API contract, parallel feature checklist per release. |
 | R-08 | Transcoding is CPU-heavy on a small server. | Separate worker container with concurrency 1; uploads are rare (admin only). |
 | R-09 | The prebuilt `sharp` package cannot decode HEIC. | Build the worker image with libvips + libheif; if that is not practical, convert HEIC to JPEG in the browser before upload. |

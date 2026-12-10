@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document** | Functional specification (mobile app + admin web app) |
-| **Version** | 0.9 (draft, for refinement) |
-| **Date** | 2026-12-06 |
+| **Version** | 0.10 (draft, for refinement) |
+| **Date** | 2026-12-10 |
 | **Status** | Draft |
 | **Related web school** | https://epic-adventure.thinkific.com/ (separate product, not integrated) |
 
@@ -21,6 +21,7 @@
 | 0.7 | 2026-12-06 | Deleting a dog or a scheduled workout is defined; replacing a published exercise's video keeps the old one playing until the new one is ready; changing or resetting the password signs out other devices; changed terms must be accepted again; the first exercise is preloaded during the equipment checklist; last saved change wins across devices; backups kept 30 days, deleted data leaves backups within that time. Wording fixes in 7.2 and FR-WORK-09. |
 | 0.8 | 2026-12-06 | Course progress defined (X of Y exercises done per dog); countdown timer for exercises measured in time; a plan entry is completed when a session of that workout with that dog is saved that day; device limit fixed at 3 in the MVP; declining changed terms; admin can change a user's email; GDPR access requests by email; admin statistics change when users delete data; password reset by email signs out all devices. |
 | 0.9 | 2026-12-06 | Exercises can have optional photos (e.g. setup, handler position) with captions: shown on the exercise screen and in a fullscreen viewer, uploaded, ordered and captioned in the admin exercise editor. |
+| 0.10 | 2026-12-10 | Minimum OS versions fixed: iOS 17 and Android 10 (NFR-01), instead of the current and previous major version only. |
 
 ---
 
@@ -370,7 +371,7 @@ Admin unticks the course → the course disappears from the app at next load; vi
 
 | ID | Requirement |
 |---|---|
-| NFR-01 | Mobile app for **iOS and Android** (current and previous major OS version), phone, portrait (landscape for fullscreen video). |
+| NFR-01 | Mobile app for **iOS 17 and later** and **Android 10 and later**, phone, portrait (landscape for fullscreen video). |
 | NFR-02 | Admin web app works in current desktop Chrome, Edge, Safari and Firefox. |
 | NFR-03 | All traffic over HTTPS; passwords stored hashed; tokens in the phone's secure storage. |
 | NFR-04 | GDPR: consent to terms/privacy, account deletion (including dogs, sessions and audio notes), data hosted in the EU. Requests for a copy of personal data are made to the school's contact email and handled by the school within the legal deadline (an in-app export is not part of the MVP). |
