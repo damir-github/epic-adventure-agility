@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.4 (draft, for refinement) |
+| **Version** | 0.5 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
@@ -18,6 +18,7 @@
 | 0.2 | 2026-12-06 | Exercise photos (FS v0.9): `exercise_photos` table, admin upload and app photo endpoints, image processing job, exercise screen photo row and viewer, photos in the exercise editor and phone preview. |
 | 0.3 | 2026-12-10 | Minimum OS versions per FS v0.10: iOS 17 (deployment target 17.0) and Android 10 (minSdk 29); risk R-06 closed. |
 | 0.4 | 2026-12-10 | Mockup column added to the screen list (section 9.2) and admin page list (section 10); design tokens taken from the mockups. |
+| 0.5 | 2026-12-10 | Local S3-compatible store is RustFS instead of MinIO, which no longer publishes container images (sections 3.3, 15.3, 16). |
 
 ---
 
@@ -134,7 +135,7 @@ The MVP only: FS sections 4–9. Proposals from FS section 10 are not designed h
 └── docs/               functional and technical specifications
 ```
 
-Local development runs PostgreSQL, Redis, an S3-compatible store (MinIO) and a mail catcher (Mailpit) in `docker compose`, so the whole backend runs on a Windows development machine.
+Local development runs PostgreSQL, Redis, an S3-compatible store (RustFS) and a mail catcher (Mailpit) in `docker compose`, so the whole backend runs on a Windows development machine.
 
 ---
 
@@ -545,7 +546,7 @@ The code is the same for all options (TD-08); the choice changes only deployment
 
 | Environment | Purpose |
 |---|---|
-| Local | Docker Compose: PostgreSQL, Redis, MinIO, Mailpit; API/worker/admin run locally. |
+| Local | Docker Compose: PostgreSQL, Redis, RustFS (S3-compatible), Mailpit; API/worker/admin run locally. |
 | Staging | Same setup as production, test data; apps' internal builds point here. |
 | Production | Live system. |
 
@@ -573,7 +574,7 @@ The code is the same for all options (TD-08); the choice changes only deployment
 | Level | Scope |
 |---|---|
 | Unit | Access rules, suitability, plan expansion, sync/LWW, token rotation, statistics queries (API); view models and runner logic (apps). |
-| Integration | API endpoints with a real PostgreSQL and MinIO; transcoding job with a short sample video. |
+| Integration | API endpoints with a real PostgreSQL and RustFS; transcoding job with a short sample video. |
 | E2E | Admin flows with Playwright (create exercise, upload, publish, enable course). App UI tests (XCUITest, Compose UI tests) for sign-in, running a workout, offline session upload. |
 | Manual / field | Playback start time on 4G, loss of signal during a workout, screen-capture protection, device limit and reinstall on real devices. |
 
