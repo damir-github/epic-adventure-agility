@@ -29,3 +29,6 @@ coverage/
 *.log
 __pycache__/
 .venv/
+
+# Generated code
+apps/api/src/generated/
