@@ -154,17 +154,17 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Routes under `/account/*` render without the admin layout (for set-password and reset pages).
 - [x] A Playwright smoke test runs in CI. *(In the CI TypeScript job since M0-08, [#22](https://github.com/damir-github/epic-adventure-agility/pull/22).)*
 
-#### M0-06 iOS skeleton
-**Branch:** `chore/ios-skeleton` · **PR:** — · **TS:** §3.1, §9.1, §9.6
+#### M0-06 iOS skeleton ✅
+**Branch:** `chore/ios-skeleton` · **PR:** [#25](https://github.com/damir-github/epic-adventure-agility/pull/25) · **TS:** §3.1, §9.1, §9.6
 
 **Mockups:** [Mobile mockups](mockups/mobile-app.html): design tokens (CSS variables) and tab bar.
 
-- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] Xcode project (SwiftUI, Swift 6) with deployment target iOS 17.0 builds and runs its unit tests in CI on macOS.
-- [ ] The API client is generated from `openapi.json` by `swift-openapi-generator`.
-- [ ] The app shows the health status of a configurable API base URL (local or staging).
-- [ ] GRDB and a String Catalog are set up; module folders follow TS §9.1.
-- [ ] Design tokens (colours, type scale, spacing) from `docs/mockups/mobile-app.html` are defined in one place.
+- [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
+- [x] Xcode project (SwiftUI, Swift 6) with deployment target iOS 17.0 builds and runs its unit tests in CI on macOS. *(The project is generated from `apps/ios/project.yml` by XcodeGen; CI also launches the app and keeps a screenshot.)*
+- [x] The API client is generated from `openapi.json` by `swift-openapi-generator`.
+- [x] The app shows the health status of a configurable API base URL (local or staging).
+- [x] GRDB and a String Catalog are set up; module folders follow TS §9.1.
+- [x] Design tokens (colours, type scale, spacing) from `docs/mockups/mobile-app.html` are defined in one place.
 
 #### M0-07 Android skeleton ✅
 **Branch:** `chore/android-skeleton` · **PR:** [#24](https://github.com/damir-github/epic-adventure-agility/pull/24) · **TS:** §3.1, §9.1, §9.6
@@ -178,13 +178,13 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Hilt and Room are set up; texts are in `strings.xml`; modules follow TS §9.1.
 - [x] Design tokens from `docs/mockups/mobile-app.html` are defined in one place.
 
-#### M0-08 Continuous integration 🟡
+#### M0-08 Continuous integration ✅
 **Branch:** `chore/setup-ci` · **PR:** [#22](https://github.com/damir-github/epic-adventure-agility/pull/22) · **TS:** §16.1
 
 - [x] GitHub Actions run on every PR into `mvp`: TypeScript (lint, type-check, unit and integration tests with PostgreSQL/Redis service containers, admin build, contract check) and Android (lint, unit tests, debug build). *(The Android job builds once M0-07 adds the Gradle project; until then it passes with a notice.)*
-- [x] The iOS job runs on a macOS runner only when `apps/ios` changes. *(Its build command is added with the Xcode project in M0-06.)*
+- [x] The iOS job runs on a macOS runner only when `apps/ios` changes. *(Builds and tests since M0-06, [#25](https://github.com/damir-github/epic-adventure-agility/pull/25).)*
 - [x] Dependency caches keep a typical TypeScript run under 10 minutes. *(About 1.5 minutes on the first, uncached run.)*
-- [ ] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`. *(Owner action after merge: Settings → Rules or Branches → `mvp` → require the "TypeScript" and "Android" checks.)*
+- [x] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`. *(Ruleset "mvp required checks", Settings → Rules, since 2026-12-11.)*
 
 #### M0-09 Spike: offline AES-128 HLS on iOS 🟡
 **Branch:** `docs/spike-ios-offline-hls` · **PR:** [#26](https://github.com/damir-github/epic-adventure-agility/pull/26) · **TS:** §8.5, R-04
