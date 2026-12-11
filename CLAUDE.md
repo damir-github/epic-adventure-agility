@@ -34,8 +34,11 @@ Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager
 - API contract: `pnpm contract:generate` (regenerate `packages/api-contract/openapi.json` and the TS client after
   any API change; commit the result) / `pnpm contract:check` (fails if the committed contract is stale)
 - Local services (PostgreSQL, Redis, RustFS, Mailpit; needs Docker Desktop): `pnpm stack:up` / `stack:down` / `stack:logs` / `stack:reset` — see `infra/README.md`
+- Android (`apps/android`, Gradle wrapper, JDK 21 from Android Studio's `jbr`; see `apps/android/README.md`):
+  `.\gradlew lint test assembleDebug` (what CI runs), `.\gradlew installDebug`. The API client is generated from
+  `packages/api-contract/openapi.json` on every build.
 - CI: `.github/workflows/ci.yml` runs on every PR into `mvp`/`main` — TypeScript (all of the above plus migrations,
-  integration tests against service containers, contract check, admin build, Playwright), Android (M0-07 on) and iOS
+  integration tests against service containers, contract check, admin build, Playwright), Android and iOS
   (macOS, only when `apps/ios` changes; M0-06 on). Keep it green; reproduce a failure locally with the same commands.
 - One workspace only: `pnpm --filter @eaa/<name> <script>`
 - API (`@eaa/api`, see `apps/api/README.md`): `db:migrate`, `dev` (API on :3000), `dev:worker`, `build`,
