@@ -8,3 +8,6 @@ xcuserdata/
 .build/
 .swiftpm/
 *.xcresult
+build/
+xcodebuild.log
+home.png
