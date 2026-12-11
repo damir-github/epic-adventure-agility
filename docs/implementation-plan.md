@@ -141,18 +141,18 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 
 - [x] One command generates `packages/api-contract/openapi.json` (OpenAPI 3.1) and the TypeScript client.
 - [ ] CI fails when the generated contract differs from the committed one. *(`pnpm contract:check` fails on drift; CI runs it from M0-08.)*
-- [ ] The admin app imports the generated client from the workspace package. *(`@eaa/api-contract` exports `createApiClient`; the admin app is added in M0-05.)*
+- [x] The admin app imports the generated client from the workspace package. *(Since M0-05, [#21](https://github.com/damir-github/epic-adventure-agility/pull/21).)*
 
-#### M0-05 Admin skeleton
-**Branch:** `chore/admin-skeleton` · **PR:** — · **TS:** §3.1, §10
+#### M0-05 Admin skeleton 🟡
+**Branch:** `chore/admin-skeleton` · **PR:** [#21](https://github.com/damir-github/epic-adventure-agility/pull/21) · **TS:** §3.1, §10
 
 **Mockups:** [Admin mockups](mockups/admin-web-app.html): page frame and navigation (all pages).
 
-- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] `pnpm dev` serves the admin app; layout (navigation, header) follows `docs/mockups/admin-web-app.html`.
-- [ ] The app calls the health endpoint through the generated client and shows the result.
-- [ ] Routes under `/account/*` render without the admin layout (for set-password and reset pages).
-- [ ] A Playwright smoke test runs in CI.
+- [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
+- [x] `pnpm dev` serves the admin app; layout (navigation, header) follows `docs/mockups/admin-web-app.html`.
+- [x] The app calls the health endpoint through the generated client and shows the result.
+- [x] Routes under `/account/*` render without the admin layout (for set-password and reset pages).
+- [ ] A Playwright smoke test runs in CI. *(`pnpm --filter @eaa/admin test:e2e` passes locally; CI runs it from M0-08.)*
 
 #### M0-06 iOS skeleton
 **Branch:** `chore/ios-skeleton` · **PR:** — · **TS:** §3.1, §9.1, §9.6
