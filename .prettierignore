@@ -6,3 +6,4 @@ docs/
 **/generated/
 apps/ios/
 apps/android/
+packages/api-contract/openapi.json

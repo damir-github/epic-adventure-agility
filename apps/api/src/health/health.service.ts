@@ -2,13 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../database/prisma.service.js";
 import { RedisService } from "../redis/redis.service.js";
-
-export type CheckStatus = "up" | "down";
-
-export interface HealthReport {
-  status: "ok" | "error";
-  checks: { database: CheckStatus; redis: CheckStatus };
-}
+import type { CheckStatus, HealthReport } from "./health.dto.js";
 
 const TIMEOUT_MS = 2000;
 
