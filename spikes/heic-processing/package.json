@@ -1,0 +1,9 @@
+{
+  "name": "heic-processing-spike",
+  "private": true,
+  "type": "module",
+  "description": "M0-10 spike: HEIC to WebP with sharp in a worker image. Not a pnpm workspace; runs in Docker.",
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}
