@@ -1,0 +1,321 @@
+/*
+ * Styles taken from docs/mockups/admin-web-app.html (page frame and shared components).
+ * Placeholder design tokens: branding is open (FS Q5); the same tokens as the mobile mockups.
+ */
+:root {
+  --accent: #1f7a5a;
+  --accent-2: #e4f2ec;
+  --ink: #17201c;
+  --muted: #68736e;
+  --line: #e6e9e7;
+  --bg: #f4f6f5;
+  --card: #fff;
+  --warn: #8a5300;
+  --warn-bg: #fff3dc;
+  --danger: #c62828;
+  --danger-bg: #fdecec;
+  --basic: #1d5fa8;
+  --basic-bg: #e5effb;
+  --adv: #7a3da6;
+  --adv-bg: #f2e7fa;
+  --side: #16241e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ---------- Page frame ---------- */
+.app {
+  display: flex;
+  min-height: 100%;
+}
+.side {
+  width: 224px;
+  flex: none;
+  background: var(--side);
+  color: #cfdcd6;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  padding: 4px 8px 18px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.brand .lg {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  margin-bottom: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+.nav:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.nav.on {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 600;
+}
+.nav .n {
+  margin-left: auto;
+  font-size: 11px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.navh {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7f948b;
+  padding: 14px 10px 6px;
+}
+.me {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+.mhead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px 14px;
+}
+.mhead h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.crumb {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.crumb a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.mbody {
+  flex: 1;
+  padding: 0 28px 24px;
+  min-height: 0;
+}
+
+/* ---------- Components ---------- */
+.ic {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+}
+.ic.sm {
+  width: 14px;
+  height: 14px;
+}
+.ic.lg {
+  width: 24px;
+  height: 24px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  margin-bottom: 16px;
+}
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+.cardh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cardh h3 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.s {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eceeed;
+  color: #555;
+  white-space: nowrap;
+}
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pill.pub {
+  background: var(--accent-2);
+  color: var(--accent);
+}
+.pill.draft {
+  background: #eceeed;
+  color: #666;
+}
+.pill.fail {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+}
+.infobox,
+.warnbox,
+.errbox {
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.infobox {
+  background: var(--accent-2);
+  color: #174f3b;
+}
+.warnbox {
+  background: var(--warn-bg);
+  color: #5c3a00;
+}
+.warnbox .ic {
+  color: var(--warn);
+}
+.errbox {
+  background: var(--danger-bg);
+  color: #7a1b1b;
+}
+a.lnk {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---------- Public account pages (phone browser, see the mobile mockups) ---------- */
+.account {
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 48px 24px;
+}
+.account-card {
+  width: 100%;
+  max-width: 420px;
+  font-size: 15px;
+}
+.account-card h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+.account-card p {
+  line-height: 1.45;
+}
+.account .logo {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+}
