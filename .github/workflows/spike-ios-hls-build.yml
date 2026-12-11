@@ -1,0 +1,17 @@
+# TEMPORARY (M0-09): compiles the spike app once on macOS; removed before the PR is merged.
+name: Spike iOS HLS build
+on:
+  push:
+    branches: [docs/spike-ios-offline-hls]
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - working-directory: spikes/ios-offline-hls/App
+        run: |
+          xcodegen generate
+          xcodebuild build -project HLSSpike.xcodeproj -scheme HLSSpike \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
