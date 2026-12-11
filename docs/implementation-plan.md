@@ -105,10 +105,10 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 
 **Goal:** an empty but complete repository where API, worker and admin run locally on Windows, CI checks every PR, and the two biggest technical unknowns are resolved.
 
-#### M0-01 Monorepo setup 🟡
+#### M0-01 Monorepo setup ✅
 **Branch:** `chore/monorepo-setup` · **PR:** [#16](https://github.com/damir-github/epic-adventure-agility/pull/16) · **TS:** §3.3
 
-- [ ] `pnpm install` at the root succeeds on Windows and on the Linux CI runner. *(Windows verified; the Linux runner is checked in M0-08.)*
+- [x] `pnpm install` at the root succeeds on Windows and on the Linux CI runner. *(Linux runner verified in M0-08, [#22](https://github.com/damir-github/epic-adventure-agility/pull/22).)*
 - [x] Folders match TS §3.3: `apps/api`, `apps/admin`, `apps/ios`, `apps/android`, `packages/api-contract`, `packages/config`, `infra/`.
 - [x] Shared tsconfig, ESLint and Prettier settings live in `packages/config` and are used by all TypeScript workspaces.
 - [x] `pnpm lint`, `pnpm typecheck` and `pnpm test` run across all workspaces from the root.
@@ -136,14 +136,14 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] The Prisma baseline migration applies to an empty database.
 - [x] One unit test and one Supertest integration test run in `pnpm test`.
 
-#### M0-04 API contract 🟡
+#### M0-04 API contract ✅
 **Branch:** `chore/api-contract` · **PR:** [#20](https://github.com/damir-github/epic-adventure-agility/pull/20) · **TS:** TD-03, §16.1
 
 - [x] One command generates `packages/api-contract/openapi.json` (OpenAPI 3.1) and the TypeScript client.
-- [ ] CI fails when the generated contract differs from the committed one. *(`pnpm contract:check` fails on drift; CI runs it from M0-08.)*
+- [x] CI fails when the generated contract differs from the committed one. *(`pnpm contract:check` in the CI TypeScript job since M0-08, [#22](https://github.com/damir-github/epic-adventure-agility/pull/22).)*
 - [x] The admin app imports the generated client from the workspace package. *(Since M0-05, [#21](https://github.com/damir-github/epic-adventure-agility/pull/21).)*
 
-#### M0-05 Admin skeleton 🟡
+#### M0-05 Admin skeleton ✅
 **Branch:** `chore/admin-skeleton` · **PR:** [#21](https://github.com/damir-github/epic-adventure-agility/pull/21) · **TS:** §3.1, §10
 
 **Mockups:** [Admin mockups](mockups/admin-web-app.html): page frame and navigation (all pages).
@@ -152,7 +152,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `pnpm dev` serves the admin app; layout (navigation, header) follows `docs/mockups/admin-web-app.html`.
 - [x] The app calls the health endpoint through the generated client and shows the result.
 - [x] Routes under `/account/*` render without the admin layout (for set-password and reset pages).
-- [ ] A Playwright smoke test runs in CI. *(`pnpm --filter @eaa/admin test:e2e` passes locally; CI runs it from M0-08.)*
+- [x] A Playwright smoke test runs in CI. *(In the CI TypeScript job since M0-08, [#22](https://github.com/damir-github/epic-adventure-agility/pull/22).)*
 
 #### M0-06 iOS skeleton
 **Branch:** `chore/ios-skeleton` · **PR:** — · **TS:** §3.1, §9.1, §9.6
@@ -178,13 +178,13 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] Hilt and Room are set up; texts are in `strings.xml`; modules follow TS §9.1.
 - [ ] Design tokens from `docs/mockups/mobile-app.html` are defined in one place.
 
-#### M0-08 Continuous integration
-**Branch:** `chore/setup-ci` · **PR:** — · **TS:** §16.1
+#### M0-08 Continuous integration 🟡
+**Branch:** `chore/setup-ci` · **PR:** [#22](https://github.com/damir-github/epic-adventure-agility/pull/22) · **TS:** §16.1
 
-- [ ] GitHub Actions run on every PR into `mvp`: TypeScript (lint, type-check, unit and integration tests with PostgreSQL/Redis service containers, admin build, contract check) and Android (lint, unit tests, debug build).
-- [ ] The iOS job runs on a macOS runner only when `apps/ios` changes.
-- [ ] Dependency caches keep a typical TypeScript run under 10 minutes.
-- [ ] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`.
+- [x] GitHub Actions run on every PR into `mvp`: TypeScript (lint, type-check, unit and integration tests with PostgreSQL/Redis service containers, admin build, contract check) and Android (lint, unit tests, debug build). *(The Android job builds once M0-07 adds the Gradle project; until then it passes with a notice.)*
+- [x] The iOS job runs on a macOS runner only when `apps/ios` changes. *(Its build command is added with the Xcode project in M0-06.)*
+- [x] Dependency caches keep a typical TypeScript run under 10 minutes. *(About 1.5 minutes on the first, uncached run.)*
+- [ ] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`. *(Owner action after merge: Settings → Rules or Branches → `mvp` → require the "TypeScript" and "Android" checks.)*
 
 #### M0-09 Spike: offline AES-128 HLS on iOS
 **Branch:** `docs/spike-ios-offline-hls` · **PR:** — · **TS:** §8.5, R-04
