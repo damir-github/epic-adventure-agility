@@ -1,6 +1,7 @@
-import { type DynamicModule, Module } from "@nestjs/common";
+import { type DynamicModule, Module, type Type } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 
+import { AdminAuthModule } from "./admin-auth/admin-auth.module.js";
 import { AllExceptionsFilter } from "./common/all-exceptions.filter.js";
 import { AppVersionGuard } from "./common/app-version.guard.js";
 import { type AppConfig } from "./config/config.js";
@@ -13,7 +14,8 @@ import { RedisModule } from "./redis/redis.module.js";
 /** The HTTP API. */
 @Module({})
 export class AppModule {
-  static forRoot(config: AppConfig): DynamicModule {
+  /** `extra`: additional modules, e.g. probe controllers in integration tests. */
+  static forRoot(config: AppConfig, extra: Type[] = []): DynamicModule {
     return {
       module: AppModule,
       imports: [
@@ -22,6 +24,8 @@ export class AppModule {
         DatabaseModule,
         RedisModule,
         HealthModule,
+        AdminAuthModule,
+        ...extra,
       ],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

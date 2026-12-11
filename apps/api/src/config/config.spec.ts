@@ -9,6 +9,7 @@ const valid = {
   DATABASE_URL: "postgresql://eaa:eaa@localhost:5432/eaa",
   REDIS_URL: "redis://localhost:6379",
   MIN_APP_VERSION: "1.0.0",
+  ADMIN_TOTP_ENC_KEY: Buffer.alloc(32, 7).toString("base64"),
 };
 
 describe("loadConfig", () => {
@@ -16,6 +17,13 @@ describe("loadConfig", () => {
     const config = loadConfig(valid);
     expect(config.port).toBe(3000);
     expect(config.minAppVersion).toBe("1.0.0");
+    expect(config.adminTotpEncKey).toHaveLength(32);
+  });
+
+  it("rejects a TOTP encryption key that is not 32 bytes", () => {
+    expect(() => loadConfig({ ...valid, ADMIN_TOTP_ENC_KEY: "c2hvcnQ=" })).toThrow(
+      "ADMIN_TOTP_ENC_KEY must be 32 bytes",
+    );
   });
 
   it("names every missing or invalid variable in one error", () => {

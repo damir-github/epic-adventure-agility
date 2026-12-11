@@ -14,10 +14,26 @@ pnpm --filter @eaa/api dev             # API on http://localhost:3000 (watch mod
 pnpm --filter @eaa/api dev:worker      # worker (second terminal)
 pnpm --filter @eaa/api build
 pnpm --filter @eaa/api queue:ping      # after build: send a test job and wait for the worker
+pnpm --filter @eaa/api admin:create --email nina@example.com --name "Nina Admin"  # builds, then asks for the password
 pnpm --filter @eaa/api openapi         # build and write packages/api-contract/openapi.json
 ```
 
 `GET http://localhost:3000/v1/health` reports database and Redis status.
+
+## Admin sign-in (M1-01)
+
+`admin:create` creates an admin account (the first one, and more until the admins page of M9-03
+exists). The admin then signs in to the admin web app and sets up two-factor authentication on
+the first sign-in. `ADMIN_TOTP_ENC_KEY` (32 random bytes, base64) encrypts the TOTP secrets; an
+`.env` copied before M1-01 needs it added from `.env.example`. A new key makes stored secrets
+unreadable: clear `totp_secret_enc` and `totp_enabled_at` of the admins so they enrol again.
+
+- `src/admin-auth/`: password step (`POST /v1/admin/auth/login`), TOTP step and enrolment, sign-out.
+- Admin controllers use `@AdminController(path, tag)`: every route then needs a verified admin
+  session (cookie) and the `X-CSRF-Token` header; `@AdminAccess("pending")` also admits a session
+  that has passed only the password step. Inject the session with `@CurrentAdminSession()`.
+- Cookies are `Secure`; browsers accept them on `http://localhost`. The admin app must reach
+  `/v1` on its own origin (the Vite proxy locally, a reverse proxy when deployed).
 
 ## Conventions
 

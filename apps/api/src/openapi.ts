@@ -1,6 +1,8 @@
 import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 
+import { ADMIN_CSRF_SCHEME, ADMIN_SESSION_SCHEME } from "./admin-auth/admin-session.guard.js";
+import { CSRF_COOKIE, SESSION_COOKIE } from "./admin-auth/cookies.js";
 import { createApp } from "./app.js";
 import { ErrorBody } from "./common/errors.js";
 import type { AppConfig } from "./config/config.js";
@@ -13,6 +15,7 @@ const CONTRACT_CONFIG: AppConfig = {
   databaseUrl: "postgresql://contract:contract@localhost:5432/contract",
   redisUrl: "redis://localhost:6379",
   minAppVersion: "0.0.0",
+  adminTotpEncKey: Buffer.alloc(32),
 };
 
 /**
@@ -42,6 +45,25 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     )
     .setVersion("v1")
     .addTag("system", "Health and service information")
+    .addTag("admin-auth", "Admin sign-in with two-factor authentication (cookie session)")
+    .addCookieAuth(
+      SESSION_COOKIE,
+      {
+        type: "apiKey",
+        in: "cookie",
+        description: "HttpOnly admin session cookie, set by `adminLogin`.",
+      },
+      ADMIN_SESSION_SCHEME,
+    )
+    .addApiKey(
+      {
+        type: "apiKey",
+        in: "header",
+        name: "X-CSRF-Token",
+        description: `Value of the \`${CSRF_COOKIE}\` cookie (double-submit CSRF protection).`,
+      },
+      ADMIN_CSRF_SCHEME,
+    )
     // Enforced for every route by AppVersionGuard (TS §5.1).
     .addGlobalParameters({
       name: "X-App-Version",

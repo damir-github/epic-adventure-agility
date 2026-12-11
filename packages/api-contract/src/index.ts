@@ -10,6 +10,9 @@ export const API_VERSION = "v1";
 /** Body of every error response (TS §5.1). */
 export type ErrorBody = components["schemas"]["ErrorBody"];
 export type HealthReport = components["schemas"]["HealthReport"];
+export type AdminSessionInfo = components["schemas"]["AdminSessionInfo"];
+export type AdminSignInStep = components["schemas"]["AdminSignInStep"];
+export type AdminTotpEnrolment = components["schemas"]["AdminTotpEnrolment"];
 
 export type ApiClient = Client<paths>;
 
