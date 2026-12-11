@@ -172,18 +172,48 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The Xcode project arrives with M0-06; until then this job only reports that.
-      - name: Check for the iOS project
-        id: project
-        run: |
-          if ls apps/ios/*.xcodeproj >/dev/null 2>&1 || ls apps/ios/*.xcworkspace >/dev/null 2>&1; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::apps/ios has no Xcode project yet (task M0-06); nothing to build."
-          fi
+      # The Xcode project is generated from apps/ios/project.yml (XcodeGen); see apps/ios/README.md.
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
-      # M0-06 replaces this with the real scheme and simulator destination.
+      - name: Generate Xcode project
+        working-directory: apps/ios
+        run: xcodegen generate
+
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('apps/ios/project.yml', 'apps/ios/Packages/*/Package.swift') }}
+
       - name: Build and unit tests
-        if: steps.project.outputs.present == 'true'
-        run: echo "::error::Add the xcodebuild test command for the iOS scheme (M0-06)." && exit 1
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          # First available iPhone simulator of the newest installed iOS runtime.
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          devices = json.load(sys.stdin)["devices"]
+          def version(runtime):
+              return [int(n) for n in re.findall(r"\d+", runtime.split("iOS")[-1])]
+          runtimes = sorted((r for r in devices if ".iOS-" in r), key=version, reverse=True)
+          print(next(d["udid"] for r in runtimes for d in devices[r] if d["name"].startswith("iPhone")))
+          ')
+          echo "Simulator: $UDID"
+          xcodebuild test \
+            -project EpicAdventureAgility.xcodeproj \
+            -scheme EpicAdventureAgility \
+            -destination "id=$UDID" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet 2>&1 | tee xcodebuild.log
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-xcodebuild-log
+          path: apps/ios/xcodebuild.log
+          retention-days: 7

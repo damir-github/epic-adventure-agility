@@ -1,0 +1,21 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "All systems up": {},
+    "Check again": {},
+    "Checking…": {},
+    "Courses": {},
+    "Degraded": {},
+    "Down: %@": {},
+    "Home": {},
+    "More": {},
+    "Not reachable": {},
+    "Plan": {},
+    "Redis": {},
+    "Server": {},
+    "This screen is built in task %@.": {},
+    "Workouts": {},
+    "database": {}
+  },
+  "version": "1.0"
+}
