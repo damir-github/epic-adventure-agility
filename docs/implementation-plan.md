@@ -115,14 +115,14 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `.editorconfig` and `.gitattributes` (LF line endings) are present; scripts do not depend on a Unix shell.
 - [x] The Commands section of `CLAUDE.md` lists the root commands.
 
-#### M0-02 Local stack 🟡
+#### M0-02 Local stack ✅
 **Branch:** `chore/local-stack` · **PR:** [#17](https://github.com/damir-github/epic-adventure-agility/pull/17) · **TS:** §3.3, §15.3
 
 - [x] `docker compose -f infra/docker-compose.yml up` starts PostgreSQL 17, Redis 7, RustFS (S3-compatible; replaces MinIO, which no longer publishes images) and Mailpit.
 - [x] Buckets `private` and `media` are created automatically; `private` has no public read policy.
 - [x] Mailpit web UI is reachable on localhost.
 - [x] `.env.example` documents every environment variable with a safe local default.
-- [ ] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine. *(Followed on the development machine with a fresh Docker Desktop install; a clean-machine run is still open.)*
+- [x] `infra/README.md` describes setup on Windows, and the steps were followed on a clean Windows machine. *(Followed on a clean Windows machine by the repository owner on 2026-12-11.)*
 
 #### M0-03 API and worker skeleton ✅
 **Branch:** `chore/api-skeleton` · **PR:** [#18](https://github.com/damir-github/epic-adventure-agility/pull/18) · **TS:** §3.1, §5.1
