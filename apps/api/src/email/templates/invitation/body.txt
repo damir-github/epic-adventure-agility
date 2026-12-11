@@ -1,0 +1,9 @@
+Hello {{name}},
+
+You have been invited to the Epic Adventure Agility app. Set your password here:
+
+{{link}}
+
+The link works for 7 days and can be used once. After setting your password, install the app from the App Store or Google Play and sign in with this email address.
+
+If you did not expect this invitation, you can ignore this email.

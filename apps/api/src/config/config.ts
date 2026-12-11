@@ -17,6 +17,12 @@ const schema = z.object({
       (value) => Buffer.from(value, "base64").length === 32,
       "must be 32 bytes, base64-encoded (see .env.example)",
     ),
+  SMTP_HOST: z.string().min(1),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  SMTP_SECURE: z.enum(["true", "false"]),
+  MAIL_FROM: z.string().min(3),
 });
 
 /** Validated configuration. Injected by class; there is one instance per process. */
@@ -29,6 +35,18 @@ export abstract class AppConfig {
   abstract readonly minAppVersion: string;
   /** 32-byte key that encrypts admin TOTP secrets at rest (TS §6.4). */
   abstract readonly adminTotpEncKey: Buffer;
+  /** Outgoing mail (TS §13): Mailpit locally, the email provider's SMTP when deployed. */
+  abstract readonly smtp: {
+    readonly host: string;
+    readonly port: number;
+    /** No authentication when empty (Mailpit). */
+    readonly user?: string;
+    readonly password?: string;
+    /** TLS from the start (port 465); otherwise STARTTLS when the server offers it. */
+    readonly secure: boolean;
+  };
+  /** Sender, e.g. `Epic Adventure Agility <no-reply@example.com>`. */
+  abstract readonly mailFrom: string;
 }
 
 export class ConfigError extends Error {
@@ -63,5 +81,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     redisUrl: e.REDIS_URL,
     minAppVersion: e.MIN_APP_VERSION,
     adminTotpEncKey: Buffer.from(e.ADMIN_TOTP_ENC_KEY, "base64"),
+    smtp: {
+      host: e.SMTP_HOST,
+      port: e.SMTP_PORT,
+      ...(e.SMTP_USER && { user: e.SMTP_USER, password: e.SMTP_PASSWORD ?? "" }),
+      secure: e.SMTP_SECURE === "true",
+    },
+    mailFrom: e.MAIL_FROM,
   };
 }

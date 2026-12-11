@@ -5,6 +5,7 @@
   "entryFile": "main",
   "compilerOptions": {
     "tsConfigPath": "tsconfig.build.json",
+    "assets": [{ "include": "email/templates/**/*", "watchAssets": true }],
     "deleteOutDir": true
   }
 }

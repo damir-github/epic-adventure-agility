@@ -16,6 +16,8 @@ const CONTRACT_CONFIG: AppConfig = {
   redisUrl: "redis://localhost:6379",
   minAppVersion: "0.0.0",
   adminTotpEncKey: Buffer.alloc(32),
+  smtp: { host: "localhost", port: 1025, secure: false },
+  mailFrom: "contract@localhost",
 };
 
 /**
