@@ -166,13 +166,13 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] GRDB and a String Catalog are set up; module folders follow TS §9.1.
 - [ ] Design tokens (colours, type scale, spacing) from `docs/mockups/mobile-app.html` are defined in one place.
 
-#### M0-07 Android skeleton 🟡
+#### M0-07 Android skeleton ✅
 **Branch:** `chore/android-skeleton` · **PR:** [#24](https://github.com/damir-github/epic-adventure-agility/pull/24) · **TS:** §3.1, §9.1, §9.6
 
 **Mockups:** [Mobile mockups](mockups/mobile-app.html): design tokens (CSS variables) and tab bar.
 
 - [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] Gradle project (Kotlin, Compose, Material 3) with `minSdk 29` builds a debug APK and runs lint and unit tests in CI.
+- [x] Gradle project (Kotlin, Compose, Material 3) with `minSdk 29` builds a debug APK and runs lint and unit tests in CI.
 - [x] The API client is generated from `openapi.json` by OpenAPI Generator.
 - [x] The app shows the health status of a configurable API base URL.
 - [x] Hilt and Room are set up; texts are in `strings.xml`; modules follow TS §9.1.
