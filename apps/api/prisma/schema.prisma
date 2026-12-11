@@ -1,4 +1,5 @@
 // Database schema (TS §4). Tables are added by the tasks that need them, starting with M1.
+// Tables and columns are snake_case in PostgreSQL and camelCase in the Prisma client.
 
 generator client {
   provider     = "prisma-client"
@@ -8,4 +9,55 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------- Admins (TS §4.1, §6.4) [M1-01] ----------
+
+enum AdminStatus {
+  active
+  disabled
+
+  @@map("admin_status")
+}
+
+/// Admin accounts, separate from app users (FR-ADM-AUTH-01/02).
+model Admin {
+  id               String      @id @default(uuid()) @db.Uuid
+  email            String      @unique @db.Citext
+  name             String
+  passwordHash     String      @map("password_hash")
+  /// TOTP secret, AES-256-GCM encrypted with ADMIN_TOTP_ENC_KEY. Set at enrolment.
+  totpSecretEnc    String?     @map("totp_secret_enc")
+  /// Set when enrolment is confirmed with a valid code; until then every sign-in enrols.
+  totpEnabledAt    DateTime?   @map("totp_enabled_at") @db.Timestamptz(3)
+  /// Last accepted TOTP time step; a code is never accepted twice (replay protection).
+  totpLastUsedStep BigInt?     @map("totp_last_used_step")
+  status           AdminStatus @default(active)
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions AdminSession[]
+
+  @@map("admins")
+}
+
+/// Cookie sessions of the admin web app. A session is `pending` after the password step and
+/// becomes `verified` after the TOTP step (or enrolment).
+model AdminSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  adminId      String    @map("admin_id") @db.Uuid
+  /// SHA-256 of the session token in the cookie; the token itself is never stored.
+  tokenHash    String    @unique @map("token_hash")
+  verifiedAt   DateTime? @map("verified_at") @db.Timestamptz(3)
+  /// Wrong TOTP codes entered in this session; too many end the session.
+  totpFailures Int       @default(0) @map("totp_failures")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  lastSeenAt   DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
 }

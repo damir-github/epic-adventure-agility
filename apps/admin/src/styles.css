@@ -290,6 +290,190 @@ a.lnk {
   text-decoration: none;
 }
 
+/* ---------- Buttons and form fields (admin mockup) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  background: var(--accent);
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn.line {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #d3d9d6;
+}
+.btn.wide {
+  width: 100%;
+  height: 42px;
+}
+.iconbtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.iconbtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.field {
+  margin-bottom: 12px;
+}
+.field label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 4px 1px;
+  font-weight: 600;
+}
+.input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #d3d9d6;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.input:focus,
+.code6 input:focus-visible + .focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-2);
+}
+.code6 {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+.code6 span {
+  width: 44px;
+  height: 52px;
+  border: 1px solid #d3d9d6;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  background: #fff;
+}
+.code6 span.focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-2);
+}
+/* The real input covers the boxes but is invisible; the boxes show what was typed. */
+.code6 input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+/* ---------- Sign-in and two-factor setup (admin mockup §1) ---------- */
+.auth {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background: var(--bg);
+}
+.auth-card {
+  width: 400px;
+  max-width: 100%;
+  padding: 32px;
+  margin: 0;
+}
+.auth-card.wide {
+  width: 640px;
+}
+.auth-card h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.auth-card h2.big {
+  font-size: 22px;
+}
+.auth-card .lead {
+  margin: 0 0 18px;
+  line-height: 1.45;
+}
+.auth-card.wide .lead {
+  margin-bottom: 22px;
+}
+.auth-brand {
+  color: var(--ink);
+  padding: 0 0 22px;
+}
+.auth-brand h1 {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.auth-brand .lg {
+  color: #fff;
+}
+.icobox {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-2);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+.qr {
+  width: 150px;
+  height: 150px;
+  flex: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+code.key {
+  background: #f1f3f2;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+.auth-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+
 /* ---------- Public account pages (phone browser, see the mobile mockups) ---------- */
 .account {
   min-height: 100%;

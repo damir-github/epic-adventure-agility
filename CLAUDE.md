@@ -46,7 +46,8 @@ Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager
   (macOS, only when `apps/ios` changes; M0-06 on). Keep it green; reproduce a failure locally with the same commands.
 - One workspace only: `pnpm --filter @eaa/<name> <script>`
 - API (`@eaa/api`, see `apps/api/README.md`): `db:migrate`, `dev` (API on :3000), `dev:worker`, `build`,
-  `queue:ping` (after build), `openapi` (writes the contract only), `test:unit` (no services needed). Local config comes from the root `.env`
+  `queue:ping` (after build), `admin:create --email <e> --name <n>` (create an admin; asks for the password),
+  `openapi` (writes the contract only), `test:unit` (no services needed). Local config comes from the root `.env`
   (copy `.env.example`).
 - Admin (`@eaa/admin`, see `apps/admin/README.md`): `dev` (on :5173, proxies `/v1` to the API on :3000), `build`,
   `test` (Vitest unit tests), `test:e2e` (Playwright smoke tests; run `e2e:install` once to get Chromium).

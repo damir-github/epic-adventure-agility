@@ -1,5 +1,8 @@
 import { createBrowserRouter, Navigate } from "react-router";
 
+import { RequireAdmin } from "./auth/RequireAdmin";
+import { SignInPage } from "./auth/SignInPage";
+import { TwoFactorSetupPage } from "./auth/TwoFactorSetupPage";
 import { AccountLayout } from "./layout/AccountLayout";
 import { AdminLayout } from "./layout/AdminLayout";
 import { NAV } from "./layout/nav";
@@ -16,8 +19,14 @@ const placeholders = NAV.flatMap((group) => group.items)
   }));
 
 export const router = createBrowserRouter([
+  { path: "/sign-in", element: <SignInPage /> },
+  { path: "/setup-2fa", element: <TwoFactorSetupPage /> },
   {
-    element: <AdminLayout />,
+    element: (
+      <RequireAdmin>
+        <AdminLayout />
+      </RequireAdmin>
+    ),
     children: [
       { index: true, element: <Navigate to="/dashboard" replace /> },
       { path: "/dashboard", element: <DashboardPage /> },

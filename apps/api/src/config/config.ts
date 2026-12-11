@@ -11,6 +11,12 @@ const schema = z.object({
   MIN_APP_VERSION: z
     .string()
     .refine((value) => parseVersion(value) !== undefined, "must be a version like 1.2.3"),
+  ADMIN_TOTP_ENC_KEY: z
+    .string()
+    .refine(
+      (value) => Buffer.from(value, "base64").length === 32,
+      "must be 32 bytes, base64-encoded (see .env.example)",
+    ),
 });
 
 /** Validated configuration. Injected by class; there is one instance per process. */
@@ -21,6 +27,8 @@ export abstract class AppConfig {
   abstract readonly databaseUrl: string;
   abstract readonly redisUrl: string;
   abstract readonly minAppVersion: string;
+  /** 32-byte key that encrypts admin TOTP secrets at rest (TS §6.4). */
+  abstract readonly adminTotpEncKey: Buffer;
 }
 
 export class ConfigError extends Error {
@@ -54,5 +62,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     databaseUrl: e.DATABASE_URL,
     redisUrl: e.REDIS_URL,
     minAppVersion: e.MIN_APP_VERSION,
+    adminTotpEncKey: Buffer.from(e.ADMIN_TOTP_ENC_KEY, "base64"),
   };
 }

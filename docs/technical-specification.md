@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.5 (draft, for refinement) |
-| **Date** | 2026-12-10 |
+| **Version** | 0.6 (draft, for refinement) |
+| **Date** | 2026-12-11 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
 | **Mockups** | [Mobile app](mockups/mobile-app.html) · [Admin web app](mockups/admin-web-app.html) |
@@ -19,6 +19,7 @@
 | 0.3 | 2026-12-10 | Minimum OS versions per FS v0.10: iOS 17 (deployment target 17.0) and Android 10 (minSdk 29); risk R-06 closed. |
 | 0.4 | 2026-12-10 | Mockup column added to the screen list (section 9.2) and admin page list (section 10); design tokens taken from the mockups. |
 | 0.5 | 2026-12-10 | Local S3-compatible store is RustFS instead of MinIO, which no longer publishes container images (sections 3.3, 15.3, 16). |
+| 0.6 | 2026-12-11 | Admin authentication as built in M1-01 (sections 4.1, 6.4): TOTP replay protection (`totp_last_used_step`), pending sessions between the password and TOTP steps (`verified_at`, 10 minutes, at most 5 wrong codes), session token renewed after the TOTP step, CSRF token derived from the session token. |
 
 ---
 
@@ -154,8 +155,8 @@ PostgreSQL schema, managed by Prisma migrations. All primary keys are UUIDs. All
 | `refresh_tokens` | id, device_id, token_hash, family_id, expires_at, used_at, revoked_at | Rotation with reuse detection (section 6.2). |
 | `terms_versions` | id, kind (`terms`/`privacy`), version, url, published_at | Newest published per kind is current. |
 | `terms_acceptances` | user_id, terms_version_id, accepted_at | FR-AUTH-03. |
-| `admins` | id, email, name, password_hash, totp_secret_enc, totp_enabled_at, status | Separate from `users` (FR-ADM-AUTH-01/02). |
-| `admin_sessions` | id, admin_id, token_hash, expires_at, last_seen_at | Cookie sessions. |
+| `admins` | id, email (`citext`), name, password_hash, totp_secret_enc, totp_enabled_at, totp_last_used_step, status (`active`/`disabled`) | Separate from `users` (FR-ADM-AUTH-01/02). `totp_last_used_step` makes every code single-use. |
+| `admin_sessions` | id, admin_id, token_hash, verified_at, totp_failures, expires_at, last_seen_at | Cookie sessions; `verified_at` is null until the TOTP step is done. |
 
 ### 4.2 Content
 
@@ -288,8 +289,9 @@ There are deliberately **no admin endpoints** returning a user's dogs, sessions,
 
 ### 6.4 Admin authentication
 
-- Email + password (argon2id) followed by a TOTP code (RFC 6238, 30 s, ±1 step); TOTP secret encrypted at rest. First sign-in forces TOTP enrolment (QR code) (FR-ADM-AUTH-01).
-- Session cookie: `HttpOnly; Secure; SameSite=Strict`, 12-hour idle timeout; CSRF double-submit token; admin is served from its own subdomain.
+- Email + password (argon2id) followed by a TOTP code (RFC 6238, 30 s, ±1 step, each code accepted once); TOTP secret encrypted at rest (AES-256-GCM, `ADMIN_TOTP_ENC_KEY`). First sign-in forces TOTP enrolment (QR code) (FR-ADM-AUTH-01). Wrong email or password gives one generic error.
+- The password step creates a *pending* session (10 minutes) that can only reach the TOTP and enrolment endpoints; 5 wrong codes end it. A valid code marks the session verified and renews its token.
+- Session cookie: `HttpOnly; Secure; SameSite=Strict`, 12-hour idle timeout; CSRF double-submit token (an HMAC of the session token, in a readable cookie and the `X-CSRF-Token` header); admin is served from its own subdomain, with `/v1` on the same origin as the admin app.
 - One role with full rights; any admin can add admins (FR-ADM-AUTH-02).
 
 ### 6.5 Access rules

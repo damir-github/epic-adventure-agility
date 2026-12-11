@@ -22,11 +22,22 @@ pnpm --filter @eaa/admin test:e2e     # Playwright smoke tests (builds, serves o
 | `VITE_API_BASE_URL` | page origin             | API origin for a build that is not served next to the API        |
 | `API_PROXY_TARGET`  | `http://localhost:3000` | Where the dev server forwards `/v1` (shell environment variable) |
 
+## Signing in
+
+Admin pages need a signed-in admin: create one with `pnpm --filter @eaa/api admin:create` (see
+`apps/api/README.md`), then sign in at http://localhost:5173/sign-in. The first sign-in sets up
+two-factor authentication: scan the QR code with an authenticator app.
+
 ## Structure
 
 - `src/router.tsx`: routes. Admin pages use `layout/AdminLayout.tsx` (sidebar from
-  `layout/nav.ts`); `/account/*` uses `layout/AccountLayout.tsx` without the admin frame.
-- `src/api.ts`: the typed API client from `@eaa/api-contract`; call it from TanStack Query hooks.
+  `layout/nav.ts`) inside `auth/RequireAdmin.tsx`; `/sign-in` and `/setup-2fa` are in `auth/`;
+  `/account/*` uses `layout/AccountLayout.tsx` without the admin frame or a session.
+- `src/auth/session.ts`: the admin session (`useAdminSession`); a 401 from any admin endpoint
+  signs the app out.
+- `src/api.ts`: the typed API client from `@eaa/api-contract` (sends the CSRF header); call it
+  from TanStack Query hooks through `call()`, which throws `ApiError` with the error code.
 - `src/styles.css`: design tokens and component classes taken from the admin mockup.
 - `src/pages/PlaceholderPage.tsx`: pages that later tasks fill in (each names its task).
-- `e2e/`: Playwright smoke tests; they mock API responses with `page.route`.
+- `e2e/`: Playwright smoke tests; they mock API responses with `page.route` (`e2e/mocks.ts` mocks
+  the admin session).

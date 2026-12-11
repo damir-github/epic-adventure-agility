@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+import { signedIn } from "./mocks";
+
+// Admin pages need a signed-in admin; the session endpoint is mocked as signed in.
+test.beforeEach(async ({ page }) => {
+  await signedIn(page);
+});
+
 test("dashboard shows the navigation and the API health from the generated client", async ({
   page,
 }) => {
