@@ -186,13 +186,15 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Dependency caches keep a typical TypeScript run under 10 minutes. *(About 1.5 minutes on the first, uncached run.)*
 - [ ] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`. *(Owner action after merge: Settings → Rules or Branches → `mvp` → require the "TypeScript" and "Android" checks.)*
 
-#### M0-09 Spike: offline AES-128 HLS on iOS
-**Branch:** `docs/spike-ios-offline-hls` · **PR:** — · **TS:** §8.5, R-04
+#### M0-09 Spike: offline AES-128 HLS on iOS 🟡
+**Branch:** `docs/spike-ios-offline-hls` · **PR:** [#26](https://github.com/damir-github/epic-adventure-agility/pull/26) · **TS:** §8.5, R-04
 
 - [ ] A sample AES-128 HLS asset is downloaded with `AVAssetDownloadURLSession` and plays in airplane mode.
 - [ ] The key is served through `AVAssetResourceLoaderDelegate` with a custom scheme and is never written to disk.
 - [ ] The downloaded asset can be deleted on demand.
 - [ ] `docs/spikes/ios-offline-hls.md` records the result and the approach to use in M7 (or the localhost-proxy fallback, demonstrated).
+
+*(Spike prepared in [#26](https://github.com/damir-github/epic-adventure-agility/pull/26); all criteria wait for the run on an iPhone, `docs/spikes/ios-offline-hls.md` §3.)*
 
 #### M0-10 Spike: HEIC processing 🟡
 **Branch:** `docs/spike-heic-processing` · **PR:** [#23](https://github.com/damir-github/epic-adventure-agility/pull/23) · **TS:** §8.7, R-09
