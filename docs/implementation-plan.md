@@ -194,12 +194,12 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] The downloaded asset can be deleted on demand.
 - [ ] `docs/spikes/ios-offline-hls.md` records the result and the approach to use in M7 (or the localhost-proxy fallback, demonstrated).
 
-#### M0-10 Spike: HEIC processing
+#### M0-10 Spike: HEIC processing 🟡
 **Branch:** `docs/spike-heic-processing` · **PR:** — · **TS:** §8.7, R-09
 
-- [ ] A worker Docker image converts an iPhone HEIC photo to WebP `large` (1600 px) and `thumb` (480 px) with `sharp`.
-- [ ] EXIF rotation is applied and all metadata (including GPS) is removed.
-- [ ] `docs/spikes/heic-processing.md` records the result, image size impact and, if it fails, the browser-side conversion fallback for M2-05.
+- [ ] A worker Docker image converts an iPhone HEIC photo to WebP `large` (1600 px) and `thumb` (480 px) with `sharp`. *(Works for an iPhone-like HEIC: HEVC, `irot`, EXIF orientation 6, GPS, Display P3. A photo taken on an iPhone is still to be run: `node spikes/heic-processing/run.mjs <photo>`.)*
+- [x] EXIF rotation is applied and all metadata (including GPS) is removed.
+- [x] `docs/spikes/heic-processing.md` records the result, image size impact and, if it fails, the browser-side conversion fallback for M2-05. *(Server-side works; the fallback is not needed.)*
 
 **Exit check:** a new developer can follow `infra/README.md` on Windows and run API, worker and admin; CI is green on `mvp`.
 

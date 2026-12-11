@@ -1,0 +1,20 @@
+# Option A: prebuilt sharp (its own libvips, no HEVC) + libheif's `heif-dec` for HEIC input.
+FROM node:24-trixie-slim AS base
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libheif-examples libheif-plugin-libde265 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /spike
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund
+COPY *.mjs ./
+
+# Test photos need an HEVC encoder (x265), which the worker never needs.
+FROM base AS fixtures
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libheif-plugin-x265 fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+ENTRYPOINT ["node", "make-fixtures.mjs"]
+
+FROM base AS worker
+ENV HEIC_DECODER=cli
+ENTRYPOINT ["node", "process.mjs"]

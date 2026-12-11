@@ -55,6 +55,7 @@ Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager
 | `packages/api-contract` | `@eaa/api-contract`: generated OpenAPI contract and TS client                                     | M0-04    |
 | `packages/config`       | `@eaa/config`: shared tsconfig, ESLint (flat) and Prettier                                        | M0-01    |
 | `infra/`                | Docker compose for local dev (`infra/docker-compose.yml`), later Dockerfiles and deployment notes | M0-02    |
+| `spikes/`               | Throw-away spike code, run in Docker, not pnpm workspaces; results in `docs/spikes/`              | M0-10    |
 
 Every TypeScript workspace extends `@eaa/config/tsconfig.base.json` (or `tsconfig.react.json`), has an
 `eslint.config.js` that calls `@eaa/config/eslint`, and exposes `lint`, `typecheck` and `test` scripts so the
