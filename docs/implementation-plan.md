@@ -167,7 +167,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] Design tokens (colours, type scale, spacing) from `docs/mockups/mobile-app.html` are defined in one place.
 
 #### M0-07 Android skeleton 🟡
-**Branch:** `chore/android-skeleton` · **PR:** — · **TS:** §3.1, §9.1, §9.6
+**Branch:** `chore/android-skeleton` · **PR:** [#24](https://github.com/damir-github/epic-adventure-agility/pull/24) · **TS:** §3.1, §9.1, §9.6
 
 **Mockups:** [Mobile mockups](mockups/mobile-app.html): design tokens (CSS variables) and tab bar.
 
