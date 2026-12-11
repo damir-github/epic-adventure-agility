@@ -178,13 +178,13 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Hilt and Room are set up; texts are in `strings.xml`; modules follow TS §9.1.
 - [x] Design tokens from `docs/mockups/mobile-app.html` are defined in one place.
 
-#### M0-08 Continuous integration 🟡
+#### M0-08 Continuous integration ✅
 **Branch:** `chore/setup-ci` · **PR:** [#22](https://github.com/damir-github/epic-adventure-agility/pull/22) · **TS:** §16.1
 
 - [x] GitHub Actions run on every PR into `mvp`: TypeScript (lint, type-check, unit and integration tests with PostgreSQL/Redis service containers, admin build, contract check) and Android (lint, unit tests, debug build). *(The Android job builds once M0-07 adds the Gradle project; until then it passes with a notice.)*
 - [x] The iOS job runs on a macOS runner only when `apps/ios` changes. *(Builds and tests since M0-06, [#25](https://github.com/damir-github/epic-adventure-agility/pull/25).)*
 - [x] Dependency caches keep a typical TypeScript run under 10 minutes. *(About 1.5 minutes on the first, uncached run.)*
-- [ ] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`. *(Owner action after merge: Settings → Rules or Branches → `mvp` → require the "TypeScript" and "Android" checks.)*
+- [x] The repository owner has marked the TypeScript and Android jobs as required checks for `mvp`. *(Ruleset "mvp required checks", Settings → Rules, since 2026-12-11.)*
 
 #### M0-09 Spike: offline AES-128 HLS on iOS
 **Branch:** `docs/spike-ios-offline-hls` · **PR:** — · **TS:** §8.5, R-04
