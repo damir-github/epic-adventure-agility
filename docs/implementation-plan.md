@@ -209,19 +209,19 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 
 **Goal:** admins sign in with TOTP and create users; users set a password on the web page and sign in through the API with device registration, token rotation and terms acceptance.
 
-#### M1-01 Admin authentication
-**Branch:** `feature/admin-auth` · **PR:** — · **FS:** FR-ADM-AUTH-01 · **TS:** §4.1, §6.4
+#### M1-01 Admin authentication ✅
+**Branch:** `feature/admin-auth` · **PR:** [#28](https://github.com/damir-github/epic-adventure-agility/pull/28) · **FS:** FR-ADM-AUTH-01 · **TS:** §4.1, §6.4
 
 **Mockups:** [Admin §1 Sign in](mockups/admin-web-app.html#g-auth): sign in and two-factor code, two-factor setup.
 
-- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] A CLI/seed command creates the first admin.
-- [ ] Sign-in with wrong email or password shows one generic error.
-- [ ] The first sign-in forces TOTP enrolment with a QR code; later sign-ins require a valid code (±1 step); wrong codes are refused.
-- [ ] The TOTP secret is stored encrypted.
-- [ ] The session cookie is `HttpOnly; Secure; SameSite=Strict` and expires after 12 hours idle.
-- [ ] Admin requests without a valid CSRF header are refused with 403.
-- [ ] Sign-out invalidates the session on the server.
+- [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
+- [x] A CLI/seed command creates the first admin. *(`pnpm --filter @eaa/api admin:create`.)*
+- [x] Sign-in with wrong email or password shows one generic error.
+- [x] The first sign-in forces TOTP enrolment with a QR code; later sign-ins require a valid code (±1 step); wrong codes are refused.
+- [x] The TOTP secret is stored encrypted. *(AES-256-GCM with `ADMIN_TOTP_ENC_KEY`; each code is accepted once.)*
+- [x] The session cookie is `HttpOnly; Secure; SameSite=Strict` and expires after 12 hours idle.
+- [x] Admin requests without a valid CSRF header are refused with 403.
+- [x] Sign-out invalidates the session on the server.
 
 #### M1-02 Email service
 **Branch:** `feature/email-service` · **PR:** — · **TS:** §12, §13
