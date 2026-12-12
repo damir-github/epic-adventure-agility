@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.7 (draft, for refinement) |
+| **Version** | 0.8 (draft, for refinement) |
 | **Date** | 2026-12-12 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
@@ -21,6 +21,7 @@
 | 0.5 | 2026-12-10 | Local S3-compatible store is RustFS instead of MinIO, which no longer publishes container images (sections 3.3, 15.3, 16). |
 | 0.6 | 2026-12-11 | Admin authentication as built in M1-01 (sections 4.1, 6.4): TOTP replay protection (`totp_last_used_step`), pending sessions between the password and TOTP steps (`verified_at`, 10 minutes, at most 5 wrong codes), session token renewed after the TOTP step, CSRF token derived from the session token. |
 | 0.7 | 2026-12-12 | Invitations as built in M1-03 (sections 5.3, 6.1, 14): `GET /users/{id}`; only the newest invitation of a user works (older links answer `INVITATION_REPLACED`); link problems answer 404 `INVITATION_INVALID` or 410 `INVITATION_EXPIRED` / `INVITATION_USED` / `INVITATION_REPLACED`; tokens are redacted from request logs. |
+| 0.8 | 2026-12-12 | App tokens and devices as built in M1-04 (sections 6.2, 6.3): refresh tokens expire 60 days after issue (each rotation issues a new one); the install-ID hash is salted with the user ID; a signed-out install that signs in again gets a new device row; the login ticket is an EdDSA JWT valid 10 minutes, also accepted by `GET /devices`; a blocked user's correct sign-in answers `403 ACCOUNT_BLOCKED`. |
 
 ---
 
@@ -274,7 +275,7 @@ There are deliberately **no admin endpoints** returning a user's dogs, sessions,
 ### 6.2 Tokens
 
 - **Access token:** JWT (EdDSA), 15 minutes, claims `sub` (user), `did` (device), `pwd` (password_changed_at epoch).
-- **Refresh token:** opaque 32 bytes, stored hashed, bound to one device, rotated on every use, family-based reuse detection (reuse of an old token revokes the device). No absolute expiry while used; a device unused for 60 days is released (FR-AUTH-04, FR-AUTH-06).
+- **Refresh token:** opaque 32 bytes, stored hashed, bound to one device, rotated on every use, family-based reuse detection (reuse of an old token revokes the device). No absolute expiry while used: each token expires 60 days after issue, and every refresh issues a new one; a device unused for 60 days is released (FR-AUTH-04, FR-AUTH-06). Signing in again on the same install starts a new token family and ends the old one.
 - Tokens are stored in the iOS Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) and Android Keystore-backed encrypted storage (NFR-03).
 - **Immediate revocation:** each authenticated request checks a Redis cache `user:{id}` (status, password_changed_at) and `device:{id}` (revoked) with a 60-second TTL that is **invalidated on every change**. Blocking a user, signing out a device or changing the password therefore takes effect on the next request, including key and playlist requests (FR-ADM-USER-05, FR-VID-03).
 
@@ -283,8 +284,9 @@ There are deliberately **no admin endpoints** returning a user's dogs, sessions,
 - The app creates an **install ID** on first launch and keeps it where it survives reinstalling:
   - iOS: a random UUID stored in the Keychain (Keychain items survive app deletion on current iOS versions; if it is lost, `identifierForVendor` is used as a fallback).
   - Android: `Settings.Secure.ANDROID_ID` (stable per app signing key and device user, survives reinstall since Android 8).
-- The API stores only a hash of the install ID (`install_id_hash`). Signing in with an install ID that already has a non-revoked device row for the user reuses that row, so reinstalling keeps the phone's place (FR-AUTH-06).
-- Login on a 4th device returns `409 DEVICE_LIMIT_REACHED` with the list of active devices (model, last use). The app shows the list and calls `DELETE /devices/{id}` (authenticated with a short-lived *login ticket* from the 409 response), then retries the login (FR-AUTH-07).
+- The API stores only a hash of the install ID (`install_id_hash`, SHA-256 of user ID and install ID, so hashes cannot be linked across users). Signing in with an install ID that already has a non-revoked device row for the user reuses that row, so reinstalling keeps the phone's place (FR-AUTH-06). A signed-out install that signs in again gets a new row (and device ID), so access tokens of the old one stay invalid.
+- Login on a 4th device returns `409 DEVICE_LIMIT_REACHED` with the list of active devices (model, last use). The app shows the list and calls `DELETE /devices/{id}` (authenticated with a short-lived *login ticket* from the 409 response: an EdDSA JWT of its own type, valid 10 minutes, also accepted by `GET /devices`), then retries the login (FR-AUTH-07).
+- A blocked user who enters the right password gets `403 ACCOUNT_BLOCKED`; wrong credentials and invited users get the generic `401 INVALID_CREDENTIALS`.
 - `last_seen_at` is updated at most every 10 minutes per device. A daily job revokes devices with `last_seen_at` older than 60 days.
 - Admins see and revoke devices on the user page (FR-ADM-USER-06).
 

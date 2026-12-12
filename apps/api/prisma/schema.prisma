@@ -87,6 +87,7 @@ model User {
   updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   invitations Invitation[]
+  devices     Device[]
 
   @@index([createdAt])
   @@map("users")
@@ -107,4 +108,61 @@ model Invitation {
 
   @@index([userId, createdAt])
   @@map("invitations")
+}
+
+// ---------- Devices and app tokens (TS §4.1, §6.2, §6.3) [M1-04] ----------
+
+enum Platform {
+  ios
+  android
+
+  @@map("platform")
+}
+
+/// A phone or tablet the user signed in on. At most 3 rows with `revoked_at IS NULL` per user,
+/// enforced in a transaction that locks the user row (FR-AUTH-06).
+model Device {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  /// SHA-256 of user ID and install ID; the install ID itself is never stored (TS §6.3).
+  installIdHash String    @map("install_id_hash")
+  platform      Platform
+  model         String
+  osVersion     String    @map("os_version")
+  appVersion    String    @map("app_version")
+  /// Written at most every 10 minutes per device (TS §6.3).
+  lastSeenAt    DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  /// Set when the device is signed out; it then no longer counts towards the limit.
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@unique([userId, installIdHash])
+  @@index([lastSeenAt])
+  @@map("devices")
+}
+
+/// Refresh tokens, rotated on every use. All tokens of one sign-in share a `family_id`; using a
+/// token twice (reuse) revokes the device (TS §6.2).
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  deviceId  String    @map("device_id") @db.Uuid
+  /// SHA-256 of the token; the token itself is never stored.
+  tokenHash String    @unique @map("token_hash")
+  familyId  String    @map("family_id") @db.Uuid
+  /// 60 days after issue; every rotation issues a new token, so an active device never expires.
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Set when the token is exchanged for a new one.
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }

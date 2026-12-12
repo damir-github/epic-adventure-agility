@@ -648,6 +648,436 @@
         ]
       }
     },
+    "/v1/auth/login": {
+      "post": {
+        "description": "Registers the device (or reuses its place when the same install ID signs in again) and returns an access token (15 minutes) and a refresh token.",
+        "operationId": "login",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokens"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_CREDENTIALS`: wrong email or password, or the account is not set up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_BLOCKED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`DEVICE_LIMIT_REACHED`: signed in on 3 devices already. `details` lists them and holds a login ticket for `signOutDevice`; then sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceLimitErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in on this device",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "description": "Each refresh token works once. Using one a second time signs the device out (it may have been copied).",
+        "operationId": "refreshAuth",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokens"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`REFRESH_TOKEN_INVALID`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "summary": "New tokens for a refresh token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "description": "Frees the device's place; its refresh token stops working.",
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out."
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "appBearer": []
+          }
+        ],
+        "summary": "Sign out this device",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "description": "Also accepts the login ticket of `DEVICE_LIMIT_REACHED`.",
+        "operationId": "listDevices",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "appBearer": []
+          }
+        ],
+        "summary": "Signed-in devices",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/v1/devices/{id}": {
+      "delete": {
+        "description": "Frees the device's place. Also accepts the login ticket of `DEVICE_LIMIT_REACHED`, so the sign-in can be retried.",
+        "operationId": "signOutDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out (also when it already was)."
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`DEVICE_NOT_FOUND`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "appBearer": []
+          }
+        ],
+        "summary": "Sign out a device",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
     "/v1/admin/users": {
       "get": {
         "operationId": "listUsers",
@@ -1317,6 +1747,14 @@
     {
       "name": "account",
       "description": "Public account pages: set password from an invitation"
+    },
+    {
+      "name": "auth",
+      "description": "App sign-in, token refresh and sign-out"
+    },
+    {
+      "name": "devices",
+      "description": "Signed-in devices of the app user (at most 3)"
     }
   ],
   "servers": [],
@@ -1327,6 +1765,12 @@
         "in": "cookie",
         "name": "eaa_admin_session",
         "description": "HttpOnly admin session cookie, set by `adminLogin`."
+      },
+      "appBearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "description": "Access token from `login` or `refreshAuth` (EdDSA JWT, 15 minutes)."
       },
       "adminCsrf": {
         "type": "apiKey",
@@ -1522,6 +1966,246 @@
           "secret",
           "otpauthUri",
           "qrCode"
+        ]
+      },
+      "Platform": {
+        "type": "string",
+        "enum": [
+          "ios",
+          "android"
+        ]
+      },
+      "DeviceRegistration": {
+        "type": "object",
+        "properties": {
+          "installId": {
+            "type": "string",
+            "description": "Stable ID of the app install on this phone (iOS: UUID in the Keychain; Android: `ANDROID_ID`). Signing in again with the same ID keeps the device's place. Only a hash is stored.",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "platform": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Platform"
+              }
+            ]
+          },
+          "model": {
+            "type": "string",
+            "description": "Device model shown in the device list.",
+            "example": "iPhone 15",
+            "maxLength": 100
+          },
+          "osVersion": {
+            "type": "string",
+            "example": "18.1",
+            "maxLength": 50
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "1.0.0",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          }
+        },
+        "required": [
+          "installId",
+          "platform",
+          "model",
+          "osVersion",
+          "appVersion"
+        ]
+      },
+      "AppLoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ana.handler@example.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 1024
+          },
+          "device": {
+            "$ref": "#/components/schemas/DeviceRegistration"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "device"
+        ]
+      },
+      "AuthTokens": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "EdDSA JWT for `Authorization: Bearer`; valid 15 minutes."
+          },
+          "accessTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque token for `refreshAuth`. Every refresh returns a new one; the old one stops working, and using it again signs the device out."
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "This device."
+          }
+        },
+        "required": [
+          "accessToken",
+          "accessTokenExpiresAt",
+          "refreshToken",
+          "deviceId"
+        ]
+      },
+      "DeviceInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Platform"
+              }
+            ]
+          },
+          "model": {
+            "type": "string",
+            "example": "iPhone 15"
+          },
+          "osVersion": {
+            "type": "string",
+            "example": "18.1"
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last use; updated at most every 10 minutes."
+          },
+          "signedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "The device making this request."
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "model",
+          "osVersion",
+          "appVersion",
+          "lastSeenAt",
+          "signedInAt",
+          "current"
+        ]
+      },
+      "DeviceLimitDetails": {
+        "type": "object",
+        "properties": {
+          "devices": {
+            "description": "The signed-in devices (`current` is false).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceInfo"
+            }
+          },
+          "loginTicket": {
+            "type": "string",
+            "description": "Short-lived token for `Authorization: Bearer` on `listDevices` and `signOutDevice` only. Sign one device out with it, then sign in again."
+          },
+          "loginTicketExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "devices",
+          "loginTicket",
+          "loginTicketExpiresAt"
+        ]
+      },
+      "DeviceLimitErrorDetail": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "DEVICE_LIMIT_REACHED"
+          },
+          "message": {
+            "type": "string",
+            "description": "English message for logs and developers; not shown to users."
+          },
+          "details": {
+            "$ref": "#/components/schemas/DeviceLimitDetails"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ]
+      },
+      "DeviceLimitErrorBody": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/DeviceLimitErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "The refresh token of the last sign-in or refresh."
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "DeviceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Signed-in devices, most recently used first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceInfo"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 3,
+            "description": "How many devices may be signed in at a time."
+          }
+        },
+        "required": [
+          "items",
+          "limit"
         ]
       },
       "UserStatusFilter": {
