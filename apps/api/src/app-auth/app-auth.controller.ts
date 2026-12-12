@@ -135,7 +135,7 @@ export class AppAuthController {
 
   @Post("logout")
   @HttpCode(204)
-  @AppAuth()
+  @AppAuth({ termsGate: false })
   @ApiOperation({
     operationId: "logout",
     summary: "Sign out this device",
@@ -150,7 +150,7 @@ export class AppAuthController {
 /** The user's signed-in devices (TS §5.2, FR-AUTH-07). */
 @ApiTags("devices")
 @Controller("devices")
-@AppAuth("accessOrTicket")
+@AppAuth({ loginTicket: true, termsGate: false })
 export class DevicesController {
   constructor(private readonly devices: DevicesService) {}
 

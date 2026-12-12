@@ -439,6 +439,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/terms-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All published versions, newest first, with how many active users accepted each */
+        get: operations["listTermsVersions"];
+        put?: never;
+        /**
+         * Publish a new version of the terms of use or the privacy policy
+         * @description The new version is current at once: every user must accept it before using the app again. A published version cannot be changed or withdrawn; publish a newer one.
+         */
+        post: operations["publishTermsVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profile, devices and terms of the signed-in user
+         * @description Call on every app start; if `pendingTerms` is not empty, show the terms first.
+         */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/terms/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept terms and privacy versions
+         * @description Send the IDs of `pendingTerms` the user accepted.
+         */
+        post: operations["acceptTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -698,6 +759,114 @@ export interface components {
              * @description At least 10 characters and not a common password.
              */
             password: string;
+        };
+        /**
+         * @description `terms`: terms of use; `privacy`: privacy policy.
+         * @enum {string}
+         */
+        TermsKind: "terms" | "privacy";
+        AdminTermsVersion: {
+            /** Format: uuid */
+            id: string;
+            /** @description `terms`: terms of use; `privacy`: privacy policy. */
+            kind: components["schemas"]["TermsKind"];
+            /**
+             * @description Shown to users.
+             * @example 2
+             */
+            version: string;
+            /**
+             * @description The text.
+             * @example https://epic-adventure.example/terms/2
+             */
+            url: string;
+            /** Format: date-time */
+            publishedAt: string;
+            /** @description The newest version of its kind; users must accept it. */
+            current: boolean;
+            /**
+             * @description Active users who have accepted this version.
+             * @example 141
+             */
+            acceptedCount: number;
+        };
+        AdminTermsVersionList: {
+            /** @description Newest first. */
+            items: components["schemas"]["AdminTermsVersion"][];
+            /**
+             * @description All active users, for `acceptedCount`.
+             * @example 162
+             */
+            activeUserCount: number;
+        };
+        PublishTermsVersionRequest: {
+            kind: components["schemas"]["TermsKind"];
+            /**
+             * @description Unique per kind; shown to users.
+             * @example 2
+             */
+            version: string;
+            /**
+             * @description HTTPS page with the text.
+             * @example https://epic-adventure.example/terms/2
+             */
+            url: string;
+        };
+        TermsVersionInfo: {
+            /** Format: uuid */
+            id: string;
+            /** @description `terms`: terms of use; `privacy`: privacy policy. */
+            kind: components["schemas"]["TermsKind"];
+            /**
+             * @description Shown to users.
+             * @example 2
+             */
+            version: string;
+            /**
+             * @description The text.
+             * @example https://epic-adventure.example/terms/2
+             */
+            url: string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        UserTermsVersion: {
+            /** Format: uuid */
+            id: string;
+            /** @description `terms`: terms of use; `privacy`: privacy policy. */
+            kind: components["schemas"]["TermsKind"];
+            /**
+             * @description Shown to users.
+             * @example 2
+             */
+            version: string;
+            /**
+             * @description The text.
+             * @example https://epic-adventure.example/terms/2
+             */
+            url: string;
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: date-time */
+            acceptedAt: string | null;
+        };
+        Me: {
+            /** Format: uuid */
+            id: string;
+            /** @example Eva Novak */
+            name: string;
+            /** @example eva.novak@example.com */
+            email: string;
+            status: components["schemas"]["UserStatus"];
+            devices: components["schemas"]["DeviceList"];
+            /** @description Current terms of use and privacy policy (for Settings), with the acceptance. */
+            terms: components["schemas"]["UserTermsVersion"][];
+            /** @description Current versions the user has not accepted yet. While this is not empty, most app routes answer `403 TERMS_NOT_ACCEPTED`: show them and call `acceptTerms`. */
+            pendingTerms: components["schemas"]["TermsVersionInfo"][];
+        };
+        AcceptTermsRequest: {
+            /** @description IDs of the versions the user has read and accepted (from `pendingTerms` of `getMe`). Accepting a version twice changes nothing. */
+            versionIds: string[];
         };
     };
     responses: never;
@@ -1427,6 +1596,15 @@ export interface operations {
             };
             /** @description `ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. `DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign in again. `ACCOUNT_BLOCKED`: the user is blocked. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `TERMS_NOT_ACCEPTED`: a new version of the terms or privacy policy is waiting; show `pendingTerms` of `getMe` and accept them with `acceptTerms`. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2459,6 +2637,281 @@ export interface operations {
             };
             /** @description `INVITATION_EXPIRED` (older than 7 days), `INVITATION_USED` or `INVITATION_REPLACED` (a newer invitation was sent). */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listTermsVersions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTermsVersionList"];
+                };
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ADMIN_SESSION_REQUIRED`: no session, or it expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    publishTermsVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishTermsVersionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsVersionInfo"];
+                };
+            };
+            /** @description `BAD_REQUEST`, e.g. the URL is not HTTPS. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ADMIN_SESSION_REQUIRED`: no session, or it expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `TERMS_VERSION_EXISTS`: this kind already has a version with this name. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. `DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign in again. `ACCOUNT_BLOCKED`: the user is blocked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    acceptTerms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptTermsRequest"];
+            };
+        };
+        responses: {
+            /** @description Recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. `DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign in again. `ACCOUNT_BLOCKED`: the user is blocked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `TERMS_VERSION_NOT_CURRENT`: a newer version was published in the meantime (`details.versionIds` lists the old ones); call `getMe` and show the new one. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

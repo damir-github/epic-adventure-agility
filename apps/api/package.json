@@ -19,7 +19,9 @@
     "db:migrate:dev": "prisma migrate dev",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test": "pnpm run test:parallel && pnpm run test:serial",
+    "test:parallel": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects unit integration",
+    "test:serial": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects serial --runInBand",
     "test:unit": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects unit"
   },
   "dependencies": {

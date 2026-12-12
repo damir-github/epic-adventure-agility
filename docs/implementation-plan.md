@@ -280,13 +280,13 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] A password-changed notice email is sent after a reset or change.
 - [x] Admin email change rejects an email that is already used, sends notices to the old and the new address and keeps existing devices signed in. *(`PATCH /admin/users/{id}`; the change-email dialog comes with the user page actions in M9.)*
 
-#### M1-07 Terms and privacy acceptance
-**Branch:** `feature/terms` · **PR:** — · **FS:** FR-AUTH-03 · **TS:** §4.1, §5.1
+#### M1-07 Terms and privacy acceptance ✅
+**Branch:** `feature/terms` · **PR:** [#34](https://github.com/damir-github/epic-adventure-agility/pull/34) · **FS:** FR-AUTH-03 · **TS:** §4.1, §5.1
 
-- [ ] An admin endpoint publishes a new terms or privacy version (version, URL).
-- [ ] `GET /me` returns profile, status, devices and the versions the user still has to accept.
-- [ ] While a version is pending, all app endpoints except `me`, terms, logout, devices and `DELETE /me` return `403 TERMS_NOT_ACCEPTED`.
-- [ ] `POST /me/terms/accept` records the acceptance; publishing a newer version makes it pending again.
+- [x] An admin endpoint publishes a new terms or privacy version (version, URL).
+- [x] `GET /me` returns profile, status, devices and the versions the user still has to accept.
+- [x] While a version is pending, all app endpoints except `me`, terms, logout, devices and `DELETE /me` return `403 TERMS_NOT_ACCEPTED`.
+- [x] `POST /me/terms/accept` records the acceptance; publishing a newer version makes it pending again.
 
 #### M1-08 Account maintenance jobs
 **Branch:** `feature/auth-jobs` · **PR:** — · **FS:** FR-AUTH-06 · **TS:** §12

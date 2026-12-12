@@ -960,6 +960,16 @@
               }
             }
           },
+          "403": {
+            "description": "`TERMS_NOT_ACCEPTED`: a new version of the terms or privacy policy is waiting; show `pendingTerms` of `getMe` and accept them with `acceptTerms`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "426": {
             "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
             "content": {
@@ -2400,6 +2410,374 @@
           "account"
         ]
       }
+    },
+    "/v1/admin/terms-versions": {
+      "get": {
+        "operationId": "listTermsVersions",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTermsVersionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ADMIN_SESSION_REQUIRED`: no session, or it expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": [],
+            "adminCsrf": []
+          }
+        ],
+        "summary": "All published versions, newest first, with how many active users accepted each",
+        "tags": [
+          "admin-terms"
+        ]
+      },
+      "post": {
+        "description": "The new version is current at once: every user must accept it before using the app again. A published version cannot be changed or withdrawn; publish a newer one.",
+        "operationId": "publishTermsVersion",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishTermsVersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsVersionInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST`, e.g. the URL is not HTTPS.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ADMIN_SESSION_REQUIRED`: no session, or it expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`TERMS_VERSION_EXISTS`: this kind already has a version with this name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": [],
+            "adminCsrf": []
+          }
+        ],
+        "summary": "Publish a new version of the terms of use or the privacy policy",
+        "tags": [
+          "admin-terms"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "description": "Call on every app start; if `pendingTerms` is not empty, show the terms first.",
+        "operationId": "getMe",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. `DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign in again. `ACCOUNT_BLOCKED`: the user is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "appBearer": []
+          }
+        ],
+        "summary": "Profile, devices and terms of the signed-in user",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/terms/accept": {
+      "post": {
+        "description": "Send the IDs of `pendingTerms` the user accepted.",
+        "operationId": "acceptTerms",
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Recorded."
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. `DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign in again. `ACCOUNT_BLOCKED`: the user is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`TERMS_VERSION_NOT_CURRENT`: a newer version was published in the meantime (`details.versionIds` lists the old ones); call `getMe` and show the new one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "appBearer": []
+          }
+        ],
+        "summary": "Accept terms and privacy versions",
+        "tags": [
+          "me"
+        ]
+      }
     }
   },
   "info": {
@@ -3154,6 +3532,264 @@
         },
         "required": [
           "password"
+        ]
+      },
+      "TermsKind": {
+        "type": "string",
+        "enum": [
+          "terms",
+          "privacy"
+        ],
+        "description": "`terms`: terms of use; `privacy`: privacy policy."
+      },
+      "AdminTermsVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "description": "`terms`: terms of use; `privacy`: privacy policy.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsKind"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "example": "2",
+            "description": "Shown to users."
+          },
+          "url": {
+            "type": "string",
+            "example": "https://epic-adventure.example/terms/2",
+            "description": "The text."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "The newest version of its kind; users must accept it."
+          },
+          "acceptedCount": {
+            "type": "number",
+            "example": 141,
+            "description": "Active users who have accepted this version."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "version",
+          "url",
+          "publishedAt",
+          "current",
+          "acceptedCount"
+        ]
+      },
+      "AdminTermsVersionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTermsVersion"
+            }
+          },
+          "activeUserCount": {
+            "type": "number",
+            "example": 162,
+            "description": "All active users, for `acceptedCount`."
+          }
+        },
+        "required": [
+          "items",
+          "activeUserCount"
+        ]
+      },
+      "PublishTermsVersionRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsKind"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "example": "2",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Unique per kind; shown to users."
+          },
+          "url": {
+            "type": "string",
+            "example": "https://epic-adventure.example/terms/2",
+            "maxLength": 2000,
+            "description": "HTTPS page with the text."
+          }
+        },
+        "required": [
+          "kind",
+          "version",
+          "url"
+        ]
+      },
+      "TermsVersionInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "description": "`terms`: terms of use; `privacy`: privacy policy.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsKind"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "example": "2",
+            "description": "Shown to users."
+          },
+          "url": {
+            "type": "string",
+            "example": "https://epic-adventure.example/terms/2",
+            "description": "The text."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "version",
+          "url",
+          "publishedAt"
+        ]
+      },
+      "UserTermsVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "description": "`terms`: terms of use; `privacy`: privacy policy.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsKind"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "example": "2",
+            "description": "Shown to users."
+          },
+          "url": {
+            "type": "string",
+            "example": "https://epic-adventure.example/terms/2",
+            "description": "The text."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acceptedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "version",
+          "url",
+          "publishedAt",
+          "acceptedAt"
+        ]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Eva Novak"
+          },
+          "email": {
+            "type": "string",
+            "example": "eva.novak@example.com"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          },
+          "devices": {
+            "$ref": "#/components/schemas/DeviceList"
+          },
+          "terms": {
+            "description": "Current terms of use and privacy policy (for Settings), with the acceptance.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserTermsVersion"
+            }
+          },
+          "pendingTerms": {
+            "description": "Current versions the user has not accepted yet. While this is not empty, most app routes answer `403 TERMS_NOT_ACCEPTED`: show them and call `acceptTerms`.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TermsVersionInfo"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "status",
+          "devices",
+          "terms",
+          "pendingTerms"
+        ]
+      },
+      "AcceptTermsRequest": {
+        "type": "object",
+        "properties": {
+          "versionIds": {
+            "description": "IDs of the versions the user has read and accepted (from `pendingTerms` of `getMe`). Accepting a version twice changes nothing.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "versionIds"
         ]
       }
     }

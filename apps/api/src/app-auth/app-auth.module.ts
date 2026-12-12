@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 
 import { EmailModule } from "../email/email.module.js";
+import { TermsModule } from "../terms/terms.module.js";
 import {
   AppAuthController,
   DevicesController,
@@ -14,9 +15,11 @@ import { AuthStatusCache } from "./auth-status.cache.js";
 import { DevicesService } from "./devices.service.js";
 import { PasswordService } from "./password.service.js";
 
-/** App sign-in, tokens and devices, and the guard of every `@AppAuth` route (TS §6.2, §6.3). */
+/**
+ * App sign-in, tokens and devices, and the guard of every `@AppAuth` route (TS §5.1, §6.2, §6.3).
+ */
 @Module({
-  imports: [EmailModule],
+  imports: [EmailModule, TermsModule],
   controllers: [AppAuthController, DevicesController, PasswordResetController],
   providers: [
     AppTokens,

@@ -10,7 +10,9 @@ import { ConfigModule } from "./config/config.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { LoggingModule } from "./logging/logging.module.js";
+import { MeModule } from "./me/me.module.js";
 import { RedisModule } from "./redis/redis.module.js";
+import { TermsModule } from "./terms/terms.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 /** The HTTP API. */
@@ -29,6 +31,8 @@ export class AppModule {
         AdminAuthModule,
         AppAuthModule,
         UsersModule,
+        TermsModule,
+        MeModule,
         ...extra,
       ],
       providers: [
