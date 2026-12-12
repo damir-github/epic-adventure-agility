@@ -289,7 +289,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `POST /me/terms/accept` records the acceptance; publishing a newer version makes it pending again.
 
 #### M1-08 Account maintenance jobs ✅
-**Branch:** `feature/auth-jobs` · **PR:** PRLINK · **FS:** FR-AUTH-06 · **TS:** §12
+**Branch:** `feature/auth-jobs` · **PR:** [#35](https://github.com/damir-github/epic-adventure-agility/pull/35) · **FS:** FR-AUTH-06 · **TS:** §12
 
 - [x] `devices.release` runs daily and revokes devices with `last_seen_at` older than 60 days.
 - [x] `tokens.cleanup` runs daily and deletes expired invitations, reset tokens and refresh tokens.
