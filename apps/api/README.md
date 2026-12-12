@@ -126,6 +126,19 @@ users accepted each. `GET /v1/me` returns the profile, devices, the current vers
   on its own after the parallel suites (`pnpm test` = `test:parallel`, then `test:serial`). Other
   suites that call gated routes accept the current terms with `acceptCurrentTerms()` (`test/terms.ts`).
 
+## Account maintenance jobs (M1-08)
+
+The worker registers two daily BullMQ job schedulers on the `maintenance` queue (UTC;
+`upsertJobScheduler`, so every worker start keeps one schedule per job):
+
+- `devices.release` (03:15): signs out devices whose `last_seen_at` is older than 60 days, with
+  their refresh tokens, and updates the status cache.
+- `tokens.cleanup` (03:30): deletes refresh tokens past expiry, and invitation and reset links
+  expired for more than 7 days (so a recently expired link still answers 410, not 404). Each user's
+  newest invitation is kept: the admin shows it and its link keeps answering accordingly.
+
+Both live in `src/maintenance/`, take `now` (tests control the clock) and are idempotent.
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.

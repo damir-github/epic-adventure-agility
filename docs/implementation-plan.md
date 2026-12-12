@@ -288,12 +288,12 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] While a version is pending, all app endpoints except `me`, terms, logout, devices and `DELETE /me` return `403 TERMS_NOT_ACCEPTED`.
 - [x] `POST /me/terms/accept` records the acceptance; publishing a newer version makes it pending again.
 
-#### M1-08 Account maintenance jobs
-**Branch:** `feature/auth-jobs` · **PR:** — · **FS:** FR-AUTH-06 · **TS:** §12
+#### M1-08 Account maintenance jobs ✅
+**Branch:** `feature/auth-jobs` · **PR:** PRLINK · **FS:** FR-AUTH-06 · **TS:** §12
 
-- [ ] `devices.release` runs daily and revokes devices with `last_seen_at` older than 60 days.
-- [ ] `tokens.cleanup` runs daily and deletes expired invitations, reset tokens and refresh tokens.
-- [ ] Both jobs are idempotent and tested with a controlled clock.
+- [x] `devices.release` runs daily and revokes devices with `last_seen_at` older than 60 days.
+- [x] `tokens.cleanup` runs daily and deletes expired invitations, reset tokens and refresh tokens.
+- [x] Both jobs are idempotent and tested with a controlled clock.
 
 **Exit check:** integration test of the full path: create user → invitation → set password → sign in on 3 devices → 4th refused → sign one out → 4th signs in → block → all requests fail.
 

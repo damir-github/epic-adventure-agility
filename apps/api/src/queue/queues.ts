@@ -17,3 +17,13 @@ export const EMAIL_QUEUE = "email";
 export const EmailJob = {
   Send: "email.send",
 } as const;
+
+/** Scheduled account maintenance (TS §12 `devices.release`, `tokens.cleanup`). */
+export const MAINTENANCE_QUEUE = "maintenance";
+
+export const MaintenanceJob = {
+  /** Daily: revoke devices unused for 60 days (FR-AUTH-06). */
+  ReleaseDevices: "devices.release",
+  /** Daily: delete expired invitations, reset links and refresh tokens. */
+  CleanupTokens: "tokens.cleanup",
+} as const;
