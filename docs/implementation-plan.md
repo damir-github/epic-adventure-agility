@@ -308,7 +308,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 **Goal:** the admin creates the complete course structure, generic exercises, warm-up/cool-down blocks and exercise photos.
 
 #### M2-01 Content data model ✅
-**Branch:** `feature/content-model` · **PR:** — · **TS:** §4.2
+**Branch:** `feature/content-model` · **PR:** [#40](https://github.com/damir-github/epic-adventure-agility/pull/40) · **TS:** §4.2
 
 - [x] Migrations create `courses`, `sections`, `exercises`, `exercise_prerequisites`, `skill_categories`, `equipment`, `blocks`, `block_items`.
 - [x] The database enforces `(course_id IS NULL) = (section_id IS NULL)`, reps-or-duration, and prerequisites within the same course.
