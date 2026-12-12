@@ -295,6 +295,12 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `tokens.cleanup` runs daily and deletes expired invitations, reset tokens and refresh tokens.
 - [x] Both jobs are idempotent and tested with a controlled clock.
 
+#### M1-09 Exit check: full account path ✅
+**Branch:** `chore/m1-exit-check` · **PR:** — · **FS:** FR-AUTH-01, 02, 06, 07, FR-ADM-USER-02, 05
+
+- [x] One integration test runs the exit check below through the HTTP API only (admin and app routes, invitation link from the email).
+- [x] It runs in CI with the other integration tests.
+
 **Exit check:** integration test of the full path: create user → invitation → set password → sign in on 3 devices → 4th refused → sign one out → 4th signs in → block → all requests fail.
 
 ### M2 — Content authoring
