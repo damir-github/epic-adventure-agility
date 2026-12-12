@@ -45,7 +45,7 @@ Requires Node.js 24 LTS (`.node-version`) and pnpm 10 (pinned in `packageManager
   integration tests against service containers, contract check, admin build, Playwright), Android and iOS
   (macOS, only when `apps/ios` changes; M0-06 on). Keep it green; reproduce a failure locally with the same commands.
 - One workspace only: `pnpm --filter @eaa/<name> <script>`
-- API (`@eaa/api`, see `apps/api/README.md`): `db:migrate`, `dev` (API on :3000), `dev:worker`, `build`,
+- API (`@eaa/api`, see `apps/api/README.md`): `db:migrate`, `db:seed` (sample content for local development), `dev` (API on :3000), `dev:worker`, `build`,
   `queue:ping` (after build), `admin:create --email <e> --name <n>` (create an admin; asks for the password),
   `openapi` (writes the contract only), `test:unit` (no services needed); `test` runs `test:parallel`
   (unit and integration) then `test:serial` (suites in `test/serial/`, e.g. terms, that change state

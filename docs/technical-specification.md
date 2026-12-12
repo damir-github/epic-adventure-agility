@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.10 (draft, for refinement) |
+| **Version** | 0.11 (draft, for refinement) |
 | **Date** | 2026-12-12 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
@@ -24,6 +24,7 @@
 | 0.8 | 2026-12-12 | App tokens and devices as built in M1-04 (sections 6.2, 6.3): refresh tokens expire 60 days after issue (each rotation issues a new one); the install-ID hash is salted with the user ID; a signed-out install that signs in again gets a new device row; the login ticket is an EdDSA JWT valid 10 minutes, also accepted by `GET /devices`; a blocked user's correct sign-in answers `403 ACCOUNT_BLOCKED`. |
 | 0.9 | 2026-12-12 | Immediate revocation as built in M1-05 (sections 6.2, 5.3): the status cache is written through after every change and filled with `SET NX`, so a request that read the old status cannot restore it; app requests of a blocked user answer `401 ACCOUNT_BLOCKED`, of a signed-out device or after a password change `401 DEVICE_SIGNED_OUT`; blocking signs out every device, unblocking returns the user to `active` (or `invited` without a password) and devices stay signed out. |
 | 0.10 | 2026-12-12 | Passwords and email change as built in M1-06 (sections 5.2, 6.1): `GET /auth/password/reset/{token}` lets the page show the email; reset links answer 404 `RESET_LINK_INVALID` or 410 `RESET_LINK_EXPIRED` / `RESET_LINK_USED`, and completing one also ends the user's other open links; only active users get a link; a wrong current password answers 400 `CURRENT_PASSWORD_INCORRECT`; a new `password_changed_at` is at least one second after the previous one, so older access tokens never match the `pwd` claim. |
+| 0.11 | 2026-12-12 | Content data model as built in M2-01 (section 4.2): sections are soft-deleted like courses; exercise equipment is the join table `exercise_equipment`; the section foreign key includes the course, an exercise's course never changes, and blocks take generic exercises only (triggers); exactly one of reps or duration also in `block_items`; `current_video_id` is added with `videos` in M3-01. |
 
 ---
 
@@ -167,14 +168,15 @@ PostgreSQL schema, managed by Prisma migrations. All primary keys are UUIDs. All
 | Table | Key columns | Notes |
 |---|---|---|
 | `courses` | id, title, description, cover_image_key, status (`draft`/`published`), sort_order, deleted_at | |
-| `sections` | id, course_id, title, sort_order | |
-| `exercises` | id, course_id (**NULL = generic exercise**), section_id (NULL for generic), title, steps (text[] 3–5), goal, common_mistakes (text[]), skill_category_id, equipment (text[] or join table), level (`basic`/`advanced`), suitable_for, min_age_months, contraindications, default_sets, default_reps, default_duration_s, default_rest_s, safety_note, status, current_video_id, sort_order, deleted_at | Check: `(course_id IS NULL) = (section_id IS NULL)`. Either reps or duration is set, not both. |
-| `exercise_prerequisites` | exercise_id, prerequisite_id | Trigger/check that both exercises have the same non-null `course_id` (FR-ADM-CONT-01). |
-| `skill_categories`, `equipment` | id, name, sort_order | Admin-maintained lists (FS Q6). |
+| `sections` | id, course_id, title, sort_order, deleted_at | Soft-deleted like courses, because soft-deleted exercises keep pointing to them. Unique (id, course_id): target of the exercises' section foreign key. |
+| `exercises` | id, course_id (**NULL = generic exercise**), section_id (NULL for generic), title, steps (text[] 3–5), goal, common_mistakes (text[]), skill_category_id, level (`basic`/`advanced`), suitable_for, min_age_months, contraindications, default_sets, default_reps, default_duration_s, default_rest_s, safety_note, status, current_video_id, sort_order, deleted_at | Check: `(course_id IS NULL) = (section_id IS NULL)`; foreign key (section_id, course_id) → sections, so the section is in the same course. Exactly one of reps and duration is set. `course_id` never changes (trigger). `current_video_id` is added with `videos` (M3-01). Steps (3–5) are checked by the API so drafts can be saved incomplete. |
+| `exercise_prerequisites` | exercise_id, prerequisite_id | Trigger: both exercises have the same non-null `course_id`; check: never the exercise itself (FR-ADM-CONT-01). |
+| `skill_categories`, `equipment` | id, name (unique, `citext`), sort_order | Admin-maintained lists (FS Q6). An item in use cannot be deleted. |
+| `exercise_equipment` | exercise_id, equipment_id | The equipment an exercise needs. |
 | `videos` | id, exercise_id, status (`uploading`/`processing`/`ready`/`failed`), original_key, hls_prefix, poster_key, duration_s, key_enc (AES key, encrypted at rest), error, created_at, ready_at | One row per uploaded version; `exercises.current_video_id` switches only when a new row becomes `ready` (FR-ADM-CONT-08). |
 | `exercise_photos` | id, exercise_id, status (`uploading`/`processing`/`ready`/`failed`), original_key, large_key, thumb_key, width, height, caption (≤ 120 chars), sort_order, created_at | 0–6 rows per exercise, enforced by the API (FR-ADM-CONT-09). Only `ready` photos reach the app. Deleted rows are hard-deleted and their objects removed by `storage.delete`. |
-| `blocks` | id, kind (`warmup`/`cooldown`), updated_at | Exactly one row per kind in the MVP (FS Q7 may add one per level). |
-| `block_items` | block_id, exercise_id (generic only), sort_order, sets, reps, duration_s, rest_s | FR-ADM-CONT-06. |
+| `blocks` | id, kind (`warmup`/`cooldown`, unique), updated_at | Exactly one row per kind in the MVP, created by the migration and never deleted (trigger; FS Q7 may add one per level). |
+| `block_items` | id, block_id, exercise_id (generic only, trigger), sort_order, sets, reps, duration_s, rest_s | FR-ADM-CONT-06. Exactly one of reps and duration is set. |
 
 Courses and exercises are **soft-deleted** (`deleted_at`) because sessions and workouts reference them; they are treated like unpublished content in the app (FR-WORK-09) and their videos are removed by a cleanup job.
 

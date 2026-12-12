@@ -17,6 +17,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
+    "db:seed": "nest build && node dist/scripts/seed-content.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "pnpm run test:parallel && pnpm run test:serial",
