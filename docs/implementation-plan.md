@@ -259,14 +259,14 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] `last_seen_at` is written at most every 10 minutes per device.
 - [x] Invited and blocked users cannot sign in.
 
-#### M1-05 Immediate revocation and blocking
+#### M1-05 Immediate revocation and blocking ✅
 **Branch:** `feature/revocation-cache` · **PR:** — · **FS:** FR-ADM-USER-05 (blocking) · **TS:** §6.2
 
-- [ ] Every app request checks the Redis user and device status cache.
-- [ ] Blocking a user makes the next request from each of their devices fail with 401, with no waiting for the cache TTL.
-- [ ] A revoked device fails on its next request.
-- [ ] A blocked user cannot sign in; after unblocking they can sign in again (old devices stay signed out).
-- [ ] Block and unblock are available as admin endpoints.
+- [x] Every app request checks the Redis user and device status cache.
+- [x] Blocking a user makes the next request from each of their devices fail with 401, with no waiting for the cache TTL.
+- [x] A revoked device fails on its next request.
+- [x] A blocked user cannot sign in; after unblocking they can sign in again (old devices stay signed out).
+- [x] Block and unblock are available as admin endpoints.
 
 #### M1-06 Password reset, password change, email change
 **Branch:** `feature/password-reset` · **PR:** — · **FS:** FR-AUTH-02, FR-AUTH-08, FR-ADM-USER-07 · **TS:** §6.1

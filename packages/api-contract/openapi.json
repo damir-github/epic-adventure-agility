@@ -867,7 +867,7 @@
             }
           },
           "401": {
-            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it.",
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. `DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign in again. `ACCOUNT_BLOCKED`: the user is blocked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -946,7 +946,7 @@
             }
           },
           "401": {
-            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket.",
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. `DEVICE_SIGNED_OUT`: this device was signed out; sign in again. `ACCOUNT_BLOCKED`: the user is blocked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1027,7 +1027,7 @@
             }
           },
           "401": {
-            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket.",
+            "description": "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. `DEVICE_SIGNED_OUT`: this device was signed out; sign in again. `ACCOUNT_BLOCKED`: the user is blocked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1532,6 +1532,222 @@
           }
         ],
         "summary": "Send a new invitation; earlier links stop working",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/block": {
+      "post": {
+        "description": "The user cannot sign in, and every device is signed out: their next request fails. Blocking a blocked user changes nothing.",
+        "operationId": "blockUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ADMIN_SESSION_REQUIRED`: no session, or it expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`USER_NOT_FOUND`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": [],
+            "adminCsrf": []
+          }
+        ],
+        "summary": "Block a user",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/unblock": {
+      "post": {
+        "description": "Back to `active` (or `invited` if no password was set yet). Devices stay signed out; the user signs in again.",
+        "operationId": "unblockUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, e.g. `INVALID_APP_VERSION`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`ADMIN_SESSION_REQUIRED`: no session, or it expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`USER_NOT_FOUND`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "`UPGRADE_REQUIRED`: the app is older than the minimum version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": [],
+            "adminCsrf": []
+          }
+        ],
+        "summary": "Unblock a user",
         "tags": [
           "admin-users"
         ]

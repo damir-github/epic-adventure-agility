@@ -5,6 +5,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import type { Device } from "../generated/prisma/client.js";
 import { RedisService } from "../redis/redis.service.js";
 import type { DeviceInfo, DeviceList } from "./app-auth.dto.js";
+import { AuthStatusCache } from "./auth-status.cache.js";
 
 /** Devices a user can be signed in on at a time (FR-AUTH-06; fixed in the MVP). */
 export const DEVICE_LIMIT = 3;
@@ -19,6 +20,7 @@ export class DevicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly status: AuthStatusCache,
   ) {}
 
   async list(userId: string, currentDeviceId?: string): Promise<DeviceList> {
@@ -41,7 +43,10 @@ export class DevicesService {
     await this.revoke(deviceId, reason);
   }
 
-  /** Revokes a device and all its refresh tokens. */
+  /**
+   * Revokes a device and all its refresh tokens. Its next request fails: the status cache is
+   * updated before this returns (TS §6.2).
+   */
   async revoke(deviceId: string, reason: string): Promise<void> {
     const now = new Date();
     const revoked = await this.prisma.$transaction(async (tx) => {
@@ -55,7 +60,33 @@ export class DevicesService {
       });
       return count > 0;
     });
+    await this.status.devicesChanged([deviceId]);
     if (revoked) this.logger.log({ deviceId, reason }, "Device signed out");
+  }
+
+  /** Revokes every device of a user (blocking, later password reset). Returns how many. */
+  async revokeAll(userId: string, reason: string): Promise<number> {
+    const now = new Date();
+    const ids = await this.prisma.$transaction(async (tx) => {
+      const active = await tx.device.findMany({
+        where: { userId, revokedAt: null },
+        select: { id: true },
+      });
+      const deviceIds = active.map((d) => d.id);
+      await tx.device.updateMany({
+        where: { id: { in: deviceIds }, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      await tx.refreshToken.updateMany({
+        where: { deviceId: { in: deviceIds }, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      return deviceIds;
+    });
+    await this.status.devicesChanged(ids);
+    if (ids.length > 0)
+      this.logger.log({ userId, count: ids.length, reason }, "Devices signed out");
+    return ids.length;
   }
 
   /**

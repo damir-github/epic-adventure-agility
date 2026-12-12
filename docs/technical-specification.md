@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.8 (draft, for refinement) |
+| **Version** | 0.9 (draft, for refinement) |
 | **Date** | 2026-12-12 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
@@ -22,6 +22,7 @@
 | 0.6 | 2026-12-11 | Admin authentication as built in M1-01 (sections 4.1, 6.4): TOTP replay protection (`totp_last_used_step`), pending sessions between the password and TOTP steps (`verified_at`, 10 minutes, at most 5 wrong codes), session token renewed after the TOTP step, CSRF token derived from the session token. |
 | 0.7 | 2026-12-12 | Invitations as built in M1-03 (sections 5.3, 6.1, 14): `GET /users/{id}`; only the newest invitation of a user works (older links answer `INVITATION_REPLACED`); link problems answer 404 `INVITATION_INVALID` or 410 `INVITATION_EXPIRED` / `INVITATION_USED` / `INVITATION_REPLACED`; tokens are redacted from request logs. |
 | 0.8 | 2026-12-12 | App tokens and devices as built in M1-04 (sections 6.2, 6.3): refresh tokens expire 60 days after issue (each rotation issues a new one); the install-ID hash is salted with the user ID; a signed-out install that signs in again gets a new device row; the login ticket is an EdDSA JWT valid 10 minutes, also accepted by `GET /devices`; a blocked user's correct sign-in answers `403 ACCOUNT_BLOCKED`. |
+| 0.9 | 2026-12-12 | Immediate revocation as built in M1-05 (sections 6.2, 5.3): the status cache is written through after every change and filled with `SET NX`, so a request that read the old status cannot restore it; app requests of a blocked user answer `401 ACCOUNT_BLOCKED`, of a signed-out device or after a password change `401 DEVICE_SIGNED_OUT`; blocking signs out every device, unblocking returns the user to `active` (or `invited` without a password) and devices stay signed out. |
 
 ---
 
@@ -277,7 +278,7 @@ There are deliberately **no admin endpoints** returning a user's dogs, sessions,
 - **Access token:** JWT (EdDSA), 15 minutes, claims `sub` (user), `did` (device), `pwd` (password_changed_at epoch).
 - **Refresh token:** opaque 32 bytes, stored hashed, bound to one device, rotated on every use, family-based reuse detection (reuse of an old token revokes the device). No absolute expiry while used: each token expires 60 days after issue, and every refresh issues a new one; a device unused for 60 days is released (FR-AUTH-04, FR-AUTH-06). Signing in again on the same install starts a new token family and ends the old one.
 - Tokens are stored in the iOS Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) and Android Keystore-backed encrypted storage (NFR-03).
-- **Immediate revocation:** each authenticated request checks a Redis cache `user:{id}` (status, password_changed_at) and `device:{id}` (revoked) with a 60-second TTL that is **invalidated on every change**. Blocking a user, signing out a device or changing the password therefore takes effect on the next request, including key and playlist requests (FR-ADM-USER-05, FR-VID-03).
+- **Immediate revocation:** each authenticated request checks a Redis cache `user:{id}` (status, password_changed_at) and `device:{id}` (revoked) with a 60-second TTL that is **updated on every change**: after the commit the new value is written, while a request that misses the cache fills it only if it is still empty (`SET NX`), so a request that read the old status cannot put it back. Without Redis every check reads the database. A blocked user's requests answer `401 ACCOUNT_BLOCKED`; a signed-out device, or an access token whose `pwd` no longer matches, answers `401 DEVICE_SIGNED_OUT`. Blocking signs out every device of the user; after unblocking the user signs in again. Blocking a user, signing out a device or changing the password therefore takes effect on the next request, including key and playlist requests (FR-ADM-USER-05, FR-VID-03).
 
 ### 6.3 Device registration and limit
 

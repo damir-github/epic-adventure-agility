@@ -1,5 +1,7 @@
 import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 
+import { AuthStatusCache } from "../app-auth/auth-status.cache.js";
+import { DevicesService } from "../app-auth/devices.service.js";
 import { AppException } from "../common/errors.js";
 import { newToken, hashToken } from "../common/tokens.js";
 import { AppConfig } from "../config/config.js";
@@ -27,6 +29,8 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
     private readonly config: AppConfig,
+    private readonly devices: DevicesService,
+    private readonly status: AuthStatusCache,
   ) {}
 
   async list(query: ListUsersQuery): Promise<UserList> {
@@ -103,6 +107,41 @@ export class UsersService {
       link: this.link(token),
     });
     return toSummary({ ...user, invitations: [invitation] });
+  }
+
+  /**
+   * Blocks a user: they cannot sign in, and every device is signed out with immediate effect
+   * (FR-ADM-USER-05, TS §6.2). Blocking a blocked user changes nothing.
+   */
+  async block(id: string): Promise<UserSummary> {
+    const updated = await this.prisma.user.updateMany({
+      where: { id, status: { not: "blocked" } },
+      data: { status: "blocked" },
+    });
+    await this.status.userChanged(id);
+    // Also when already blocked: a device registered by a sign-in racing the block is caught.
+    const devices = await this.devices.revokeAll(id, "user-blocked");
+    const user = await this.get(id);
+    if (updated.count > 0) this.logger.log({ userId: id, devices }, "User blocked");
+    return user;
+  }
+
+  /**
+   * Unblocks a user: back to `active`, or `invited` if no password was set yet. Devices stay
+   * signed out; the user signs in again.
+   */
+  async unblock(id: string): Promise<UserSummary> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw userNotFound();
+    if (user.status === "blocked") {
+      await this.prisma.user.updateMany({
+        where: { id, status: "blocked" },
+        data: { status: user.passwordHash ? "active" : "invited" },
+      });
+      await this.status.userChanged(id);
+      this.logger.log({ userId: id }, "User unblocked");
+    }
+    return this.get(id);
   }
 
   private link(token: string): string {
