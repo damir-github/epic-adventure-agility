@@ -1,0 +1,9 @@
+Hello {{name}},
+
+Someone asked to reset the password of your Epic Adventure Agility account. Choose a new password here:
+
+{{link}}
+
+The link works for 1 hour and can be used once. After the reset, you are signed out on all your devices.
+
+If you did not ask for this, you can ignore this email; your password stays the same.

@@ -10,3 +10,10 @@ export interface PingResult {
   pong: true;
   processedAt: string;
 }
+
+/** Outgoing email (TS §12 `email.send`, TS §13). */
+export const EMAIL_QUEUE = "email";
+
+export const EmailJob = {
+  Send: "email.send",
+} as const;

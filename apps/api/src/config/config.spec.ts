@@ -10,6 +10,12 @@ const valid = {
   REDIS_URL: "redis://localhost:6379",
   MIN_APP_VERSION: "1.0.0",
   ADMIN_TOTP_ENC_KEY: Buffer.alloc(32, 7).toString("base64"),
+  SMTP_HOST: "localhost",
+  SMTP_PORT: "1025",
+  SMTP_USER: "",
+  SMTP_PASSWORD: "",
+  SMTP_SECURE: "false",
+  MAIL_FROM: "Epic Adventure Agility <no-reply@localhost>",
 };
 
 describe("loadConfig", () => {
@@ -18,6 +24,23 @@ describe("loadConfig", () => {
     expect(config.port).toBe(3000);
     expect(config.minAppVersion).toBe("1.0.0");
     expect(config.adminTotpEncKey).toHaveLength(32);
+  });
+
+  it("reads SMTP settings; empty credentials mean no authentication", () => {
+    expect(loadConfig(valid).smtp).toEqual({ host: "localhost", port: 1025, secure: false });
+    const withAuth = loadConfig({
+      ...valid,
+      SMTP_USER: "u",
+      SMTP_PASSWORD: "p",
+      SMTP_SECURE: "true",
+    });
+    expect(withAuth.smtp).toEqual({
+      host: "localhost",
+      port: 1025,
+      user: "u",
+      password: "p",
+      secure: true,
+    });
   });
 
   it("rejects a TOTP encryption key that is not 32 bytes", () => {

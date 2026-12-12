@@ -2,7 +2,7 @@ import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 
 import { AppConfig } from "../config/config.js";
-import { SYSTEM_QUEUE } from "./queues.js";
+import { EMAIL_QUEUE, SYSTEM_QUEUE } from "./queues.js";
 
 /** BullMQ connection and queue registrations, shared by the API and the worker. */
 @Module({
@@ -11,7 +11,7 @@ import { SYSTEM_QUEUE } from "./queues.js";
       inject: [AppConfig],
       useFactory: (config: AppConfig) => ({ connection: { url: config.redisUrl } }),
     }),
-    BullModule.registerQueue({ name: SYSTEM_QUEUE }),
+    BullModule.registerQueue({ name: SYSTEM_QUEUE }, { name: EMAIL_QUEUE }),
   ],
   exports: [BullModule],
 })

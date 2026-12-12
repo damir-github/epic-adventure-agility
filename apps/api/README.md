@@ -35,6 +35,19 @@ unreadable: clear `totp_secret_enc` and `totp_enabled_at` of the admins so they 
 - Cookies are `Secure`; browsers accept them on `http://localhost`. The admin app must reach
   `/v1` on its own origin (the Vite proxy locally, a reverse proxy when deployed).
 
+## Email (M1-02)
+
+Inject `EmailService` (import `EmailModule`) and call `send(template, to, variables)`: it queues an
+`email.send` job; the worker renders the template and sends it over SMTP (`SMTP_*`, `MAIL_FROM`),
+retrying 8 times with exponential backoff from 30 s. Locally every email lands in Mailpit
+(http://localhost:8025).
+
+- Templates: `src/email/templates/<name>/` with `subject.txt`, `body.txt` and `body.html`, inside
+  `templates/layout.html`; `{{variable}}` placeholders, HTML-escaped in the HTML part. Their names
+  and variables are typed in `src/email/templates.ts`. A new template needs both.
+- Logs never contain full addresses: use `maskEmail()` (`n***@example.com`).
+- `Mailer` is the sending interface; `SmtpMailer` implements it (replace for another provider).
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.

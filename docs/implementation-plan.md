@@ -223,13 +223,13 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Admin requests without a valid CSRF header are refused with 403.
 - [x] Sign-out invalidates the session on the server.
 
-#### M1-02 Email service
-**Branch:** `feature/email-service` · **PR:** — · **TS:** §12, §13
+#### M1-02 Email service ✅
+**Branch:** `feature/email-service` · **PR:** [#29](https://github.com/damir-github/epic-adventure-agility/pull/29) · **TS:** §12, §13
 
-- [ ] A `Mailer` interface with an SMTP implementation sends via Mailpit locally.
-- [ ] The `email.send` job retries with exponential backoff on failure.
-- [ ] Templates of TS §13 (invitation, invitation resent, password reset, password changed, email changed) exist as text and HTML, with texts outside code.
-- [ ] Email addresses are masked in logs.
+- [x] A `Mailer` interface with an SMTP implementation sends via Mailpit locally.
+- [x] The `email.send` job retries with exponential backoff on failure.
+- [x] Templates of TS §13 (invitation, invitation resent, password reset, password changed, email changed) exist as text and HTML, with texts outside code.
+- [x] Email addresses are masked in logs.
 
 #### M1-03 User invitations and set-password page
 **Branch:** `feature/user-invitations` · **PR:** — · **FS:** FR-AUTH-01, FR-ADM-USER-02 · **TS:** §6.1

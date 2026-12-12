@@ -38,6 +38,12 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.34
+        ports: ["1025:1025", "8025:8025"]
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     # Same values as .env.example, pointed at the service containers.
     env:
       NODE_ENV: test
@@ -46,6 +52,10 @@ jobs:
       MIN_APP_VERSION: 0.0.0
       DATABASE_URL: postgresql://eaa:eaa@localhost:5432/eaa
       REDIS_URL: redis://localhost:6379
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      MAIL_FROM: Epic Adventure Agility <no-reply@localhost>
     steps:
       - uses: actions/checkout@v7
 
