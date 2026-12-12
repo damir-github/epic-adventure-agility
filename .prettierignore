@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+docs/
+**/dist/
+**/build/
+**/coverage/
+**/test-results/
+**/playwright-report/
+**/generated/
+apps/ios/
+apps/android/
+packages/api-contract/openapi.json

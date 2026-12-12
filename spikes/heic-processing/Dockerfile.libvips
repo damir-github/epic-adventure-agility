@@ -1,0 +1,19 @@
+# Option B: sharp built from source against Alpine's libvips, which reads HEIC through libheif
+# (vips-heif + libde265). sharp 0.35 needs libvips >= 8.18.8; Alpine 3.23 has 8.17.3, so this
+# uses sharp 0.34.5 (needs >= 8.17.3).
+FROM node:24-alpine3.23 AS build
+RUN apk add --no-cache vips-dev vips-heif build-base python3 pkgconf
+WORKDIR /spike
+COPY package.json ./
+RUN npm pkg set dependencies.sharp=0.34.5 \
+ && npm install --omit=dev --no-audit --no-fund node-addon-api node-gyp \
+ && npm install --omit=dev --omit=optional --no-audit --no-fund --foreground-scripts --build-from-source \
+ && node -e "const s=require('sharp');console.log('libvips',s.versions.vips,'heif',s.versions.heif,s.format.heif.input.fileSuffix)"
+
+FROM node:24-alpine3.23 AS worker
+RUN apk add --no-cache vips vips-cpp vips-heif libde265
+WORKDIR /spike
+COPY --from=build /spike/node_modules ./node_modules
+COPY package.json *.mjs ./
+ENV HEIC_DECODER=libvips
+ENTRYPOINT ["node", "process.mjs"]

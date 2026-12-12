@@ -1,0 +1,258 @@
+# CI for every pull request into mvp or main, and for pushes to mvp (TS §16.1, task M0-08).
+# Required checks for mvp: "TypeScript" and "Android" (set by the repository owner).
+name: CI
+
+on:
+  pull_request:
+    branches: [mvp, main]
+  push:
+    branches: [mvp]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: eaa
+          POSTGRES_PASSWORD: eaa
+          POSTGRES_DB: eaa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eaa -d eaa"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.34
+        ports: ["1025:1025", "8025:8025"]
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    # Same values as .env.example, pointed at the service containers.
+    env:
+      NODE_ENV: test
+      PORT: "3000"
+      LOG_LEVEL: warn
+      MIN_APP_VERSION: 0.0.0
+      DATABASE_URL: postgresql://eaa:eaa@localhost:5432/eaa
+      REDIS_URL: redis://localhost:6379
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      MAIL_FROM: Epic Adventure Agility <no-reply@localhost>
+      ACCOUNT_URL: http://localhost:5173/account
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6 # version from "packageManager" in package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Apply migrations
+        run: pnpm --filter @eaa/api db:migrate
+
+      - name: Unit and integration tests
+        run: pnpm test
+
+      - name: API contract is up to date
+        run: pnpm contract:check
+
+      - name: Build admin
+        run: pnpm --filter @eaa/admin build
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm --filter @eaa/admin exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @eaa/admin exec playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @eaa/admin exec playwright install-deps chromium
+
+      - name: Admin smoke tests (Playwright)
+        run: pnpm --filter @eaa/admin test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/admin/playwright-report/
+          retention-days: 7
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Guard kept so the job still passes on branches cut before M0-07.
+      - name: Check for the Android project
+        id: project
+        run: |
+          if [ -f apps/android/gradlew ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::apps/android has no Gradle project yet (task M0-07); nothing to build."
+          fi
+
+      - uses: actions/setup-java@v6
+        if: steps.project.outputs.present == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.project.outputs.present == 'true'
+
+      # `test` also runs the JVM module :core:network (generated API client).
+      - name: Lint, unit tests and debug build
+        if: steps.project.outputs.present == 'true'
+        working-directory: apps/android
+        run: ./gradlew lint test assembleDebug
+
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            ios:
+              - "apps/ios/**"
+              - "packages/api-contract/openapi.json"
+              - ".github/workflows/ci.yml"
+
+  ios:
+    name: iOS
+    needs: changes
+    # macOS minutes are expensive: only when the app, its contract or this workflow changes.
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # The Xcode project is generated from apps/ios/project.yml (XcodeGen); see apps/ios/README.md.
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: apps/ios
+        run: xcodegen generate
+
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('apps/ios/project.yml', 'apps/ios/Packages/*/Package.swift') }}
+
+      - name: Build and unit tests
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          # First available iPhone simulator of the newest installed iOS runtime.
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          devices = json.load(sys.stdin)["devices"]
+          def version(runtime):
+              return [int(n) for n in re.findall(r"\d+", runtime.split("iOS")[-1])]
+          runtimes = sorted((r for r in devices if ".iOS-" in r), key=version, reverse=True)
+          print(next(d["udid"] for r in runtimes for d in devices[r] if d["name"].startswith("iPhone")))
+          ')
+          echo "Simulator: $UDID"
+          echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
+          xcodebuild test \
+            -project EpicAdventureAgility.xcodeproj \
+            -scheme EpicAdventureAgility \
+            -destination "id=$UDID" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet 2>&1 | tee xcodebuild.log
+
+      - name: Test summary
+        if: always()
+        working-directory: apps/ios
+        run: |
+          [ -d TestResults.xcresult ] || exit 0
+          xcrun xcresulttool get test-results summary --path TestResults.xcresult --compact \
+            | python3 -c 'import json, sys; s = json.load(sys.stdin); print(f"{s["result"]}: {s["passedTests"]} passed, {s["failedTests"]} failed, {s["skippedTests"]} skipped of {s["totalTestCount"]}")'
+
+      # Launches the tested build and keeps a screenshot of the first screen for review.
+      - name: Launch app and take a screenshot
+        working-directory: apps/ios
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          xcrun simctl install "$SIMULATOR_UDID" build/DerivedData/Build/Products/Debug-iphonesimulator/EpicAdventureAgility.app
+          xcrun simctl launch "$SIMULATOR_UDID" com.epicadventure.agility
+          sleep 8
+          xcrun simctl io "$SIMULATOR_UDID" screenshot home.png
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-screenshot
+          path: apps/ios/home.png
+          retention-days: 14
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-xcodebuild-log
+          path: apps/ios/xcodebuild.log
+          retention-days: 7

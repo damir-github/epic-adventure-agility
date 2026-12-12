@@ -26,6 +26,11 @@ out/
 bin/
 obj/
 coverage/
+test-results/
+playwright-report/
 *.log
 __pycache__/
 .venv/
+
+# Generated code
+apps/api/src/generated/

@@ -1,0 +1,9 @@
+Hello {{name}},
+
+Here is a new link to set your password for the Epic Adventure Agility app:
+
+{{link}}
+
+The link works for 7 days and can be used once. Links from earlier invitation emails no longer work.
+
+If you did not expect this invitation, you can ignore this email.

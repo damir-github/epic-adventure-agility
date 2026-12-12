@@ -1,0 +1,10 @@
+Hello {{name}},
+
+The email address of your Epic Adventure Agility account was changed
+
+from: {{oldEmail}}
+to:   {{newEmail}}
+
+From now on, sign in with {{newEmail}}. You stay signed in on your devices.
+
+If you did not ask for this change, contact the school.

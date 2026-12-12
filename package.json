@@ -1,0 +1,27 @@
+{
+  "name": "epic-adventure-agility",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "contract:generate": "pnpm --filter @eaa/api openapi && pnpm --filter @eaa/api-contract generate",
+    "contract:check": "node scripts/contract-check.mjs",
+    "stack:up": "docker compose -f infra/docker-compose.yml up -d --wait && docker compose -f infra/docker-compose.yml wait storage-init",
+    "stack:down": "docker compose -f infra/docker-compose.yml down",
+    "stack:logs": "docker compose -f infra/docker-compose.yml logs -f",
+    "stack:reset": "docker compose -f infra/docker-compose.yml down -v"
+  },
+  "devDependencies": {
+    "@eaa/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3"
+  }
+}

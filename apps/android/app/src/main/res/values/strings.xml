@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Epic Adventure Agility</string>
+
+    <!-- Tab bar (mockups: Home, Courses, Workouts, Plan, More) -->
+    <string name="tab_home">Home</string>
+    <string name="tab_courses">Courses</string>
+    <string name="tab_workouts">Workouts</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_more">More</string>
+
+    <!-- Placeholder screens; %1$s is a task ID from docs/implementation-plan.md -->
+    <string name="placeholder_built_in">This screen is built in task %1$s.</string>
+
+    <!-- Server status card -->
+    <string name="health_title">Server</string>
+    <string name="health_checking">Checking…</string>
+    <string name="health_ok">All systems up</string>
+    <string name="health_degraded">Degraded</string>
+    <string name="health_unreachable">Not reachable</string>
+    <string name="health_down">Down: %1$s</string>
+    <string name="health_check_database">database</string>
+    <string name="health_check_redis">Redis</string>
+    <string name="health_retry">Check again</string>
+</resources>

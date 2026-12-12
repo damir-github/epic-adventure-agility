@@ -1,0 +1,7 @@
+Hello {{name}},
+
+The password of your Epic Adventure Agility account was just changed.
+
+If you made this change, there is nothing else to do.
+
+If you did not, reset your password from the sign-in screen of the app ("Forgot password?") and contact the school.
