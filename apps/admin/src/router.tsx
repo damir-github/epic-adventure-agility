@@ -1,13 +1,14 @@
 import { createBrowserRouter, Navigate } from "react-router";
 
 import { InvitationPage } from "./account/InvitationPage";
+import { ResetPasswordPage } from "./account/ResetPasswordPage";
 import { RequireAdmin } from "./auth/RequireAdmin";
 import { SignInPage } from "./auth/SignInPage";
 import { TwoFactorSetupPage } from "./auth/TwoFactorSetupPage";
 import { AccountLayout } from "./layout/AccountLayout";
 import { AdminLayout } from "./layout/AdminLayout";
 import { NAV } from "./layout/nav";
-import { ResetPasswordPage } from "./pages/AccountPages";
+
 import { DashboardPage } from "./pages/DashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";

@@ -64,12 +64,15 @@ export class DevicesService {
     if (revoked) this.logger.log({ deviceId, reason }, "Device signed out");
   }
 
-  /** Revokes every device of a user (blocking, later password reset). Returns how many. */
-  async revokeAll(userId: string, reason: string): Promise<number> {
+  /**
+   * Revokes every device of a user (blocking, password reset), or every device but `exceptId`
+   * (password change). Returns how many.
+   */
+  async revokeAll(userId: string, reason: string, exceptId?: string): Promise<number> {
     const now = new Date();
     const ids = await this.prisma.$transaction(async (tx) => {
       const active = await tx.device.findMany({
-        where: { userId, revokedAt: null },
+        where: { userId, revokedAt: null, ...(exceptId && { id: { not: exceptId } }) },
         select: { id: true },
       });
       const deviceIds = active.map((d) => d.id);

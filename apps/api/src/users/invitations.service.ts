@@ -2,7 +2,7 @@ import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 
 import { AuthStatusCache } from "../app-auth/auth-status.cache.js";
 import { AppException } from "../common/errors.js";
-import { hashPassword, MIN_PASSWORD_LENGTH, passwordProblem } from "../common/passwords.js";
+import { assertPasswordAllowed, hashPassword } from "../common/passwords.js";
 import { hashToken } from "../common/tokens.js";
 import { PrismaService } from "../database/prisma.service.js";
 import type { Invitation, User } from "../generated/prisma/client.js";
@@ -32,18 +32,7 @@ export class InvitationsService {
   /** Sets the password, activates the user and uses up the invitation. */
   async accept(token: string, password: string): Promise<void> {
     const invitation = await this.validInvitation(token);
-    const problem = passwordProblem(password);
-    if (problem === "PASSWORD_TOO_SHORT") {
-      throw new AppException(
-        problem,
-        `The password must have at least ${MIN_PASSWORD_LENGTH} characters.`,
-        HttpStatus.BAD_REQUEST,
-        { minLength: MIN_PASSWORD_LENGTH },
-      );
-    }
-    if (problem === "PASSWORD_TOO_COMMON") {
-      throw new AppException(problem, "This password is too common.", HttpStatus.BAD_REQUEST);
-    }
+    assertPasswordAllowed(password);
     const passwordHash = await hashPassword(password);
     const now = new Date();
 

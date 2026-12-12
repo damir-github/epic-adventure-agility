@@ -73,11 +73,7 @@ export class UsersService {
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new AppException(
-          "EMAIL_ALREADY_USED",
-          "A user with this email already exists.",
-          HttpStatus.CONFLICT,
-        );
+        throw emailAlreadyUsed();
       }
       throw error;
     }
@@ -107,6 +103,44 @@ export class UsersService {
       link: this.link(token),
     });
     return toSummary({ ...user, invitations: [invitation] });
+  }
+
+  /**
+   * Changes the name and/or email (FR-ADM-USER-07). A new email must not be used by another
+   * user; notices go to the old and the new address, and devices stay signed in.
+   */
+  async update(id: string, changes: { name?: string; email?: string }): Promise<UserSummary> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw userNotFound();
+    const emailChanged =
+      changes.email !== undefined && changes.email.toLowerCase() !== user.email.toLowerCase();
+
+    let updated: UserWithInvitation;
+    try {
+      updated = await this.prisma.user.update({
+        where: { id },
+        data: {
+          ...(changes.name !== undefined && { name: changes.name }),
+          ...(changes.email !== undefined && { email: changes.email }),
+        },
+        include: NEWEST_INVITATION,
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw emailAlreadyUsed();
+      }
+      throw error;
+    }
+    if (emailChanged) {
+      this.logger.log(
+        { userId: id, from: maskEmail(user.email), to: maskEmail(updated.email) },
+        "User email changed",
+      );
+      const variables = { name: updated.name, oldEmail: user.email, newEmail: updated.email };
+      await this.email.send("email-changed", user.email, variables);
+      await this.email.send("email-changed", updated.email, variables);
+    }
+    return toSummary(updated);
   }
 
   /**
@@ -210,6 +244,14 @@ function toInvitation(invitation: Invitation): UserInvitation {
     expiresAt: invitation.expiresAt.toISOString(),
     acceptedAt: invitation.usedAt?.toISOString() ?? null,
   };
+}
+
+function emailAlreadyUsed(): AppException {
+  return new AppException(
+    "EMAIL_ALREADY_USED",
+    "A user with this email already exists.",
+    HttpStatus.CONFLICT,
+  );
 }
 
 function userNotFound(): AppException {

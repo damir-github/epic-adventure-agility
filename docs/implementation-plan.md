@@ -268,17 +268,17 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] A blocked user cannot sign in; after unblocking they can sign in again (old devices stay signed out).
 - [x] Block and unblock are available as admin endpoints.
 
-#### M1-06 Password reset, password change, email change
+#### M1-06 Password reset, password change, email change ✅
 **Branch:** `feature/password-reset` · **PR:** — · **FS:** FR-AUTH-02, FR-AUTH-08, FR-ADM-USER-07 · **TS:** §6.1
 
 **Mockups:** [Mobile §1](mockups/mobile-app.html#g-account): set password (same page used for reset).
 
-- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] `POST /auth/password/forgot` always answers 202, also for unknown emails.
-- [ ] The reset link is valid for 1 hour and can be used once; completing it revokes all devices of the user.
-- [ ] `POST /auth/password/change` requires the current password, revokes all other devices and returns new tokens for the current one.
-- [ ] A password-changed notice email is sent after a reset or change.
-- [ ] Admin email change rejects an email that is already used, sends notices to the old and the new address and keeps existing devices signed in.
+- [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
+- [x] `POST /auth/password/forgot` always answers 202, also for unknown emails.
+- [x] The reset link is valid for 1 hour and can be used once; completing it revokes all devices of the user.
+- [x] `POST /auth/password/change` requires the current password, revokes all other devices and returns new tokens for the current one.
+- [x] A password-changed notice email is sent after a reset or change.
+- [x] Admin email change rejects an email that is already used, sends notices to the old and the new address and keeps existing devices signed in. *(`PATCH /admin/users/{id}`; the change-email dialog comes with the user page actions in M9.)*
 
 #### M1-07 Terms and privacy acceptance
 **Branch:** `feature/terms` · **PR:** — · **FS:** FR-AUTH-03 · **TS:** §4.1, §5.1

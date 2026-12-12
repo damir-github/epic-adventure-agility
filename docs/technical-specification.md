@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.9 (draft, for refinement) |
+| **Version** | 0.10 (draft, for refinement) |
 | **Date** | 2026-12-12 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
@@ -23,6 +23,7 @@
 | 0.7 | 2026-12-12 | Invitations as built in M1-03 (sections 5.3, 6.1, 14): `GET /users/{id}`; only the newest invitation of a user works (older links answer `INVITATION_REPLACED`); link problems answer 404 `INVITATION_INVALID` or 410 `INVITATION_EXPIRED` / `INVITATION_USED` / `INVITATION_REPLACED`; tokens are redacted from request logs. |
 | 0.8 | 2026-12-12 | App tokens and devices as built in M1-04 (sections 6.2, 6.3): refresh tokens expire 60 days after issue (each rotation issues a new one); the install-ID hash is salted with the user ID; a signed-out install that signs in again gets a new device row; the login ticket is an EdDSA JWT valid 10 minutes, also accepted by `GET /devices`; a blocked user's correct sign-in answers `403 ACCOUNT_BLOCKED`. |
 | 0.9 | 2026-12-12 | Immediate revocation as built in M1-05 (sections 6.2, 5.3): the status cache is written through after every change and filled with `SET NX`, so a request that read the old status cannot restore it; app requests of a blocked user answer `401 ACCOUNT_BLOCKED`, of a signed-out device or after a password change `401 DEVICE_SIGNED_OUT`; blocking signs out every device, unblocking returns the user to `active` (or `invited` without a password) and devices stay signed out. |
+| 0.10 | 2026-12-12 | Passwords and email change as built in M1-06 (sections 5.2, 6.1): `GET /auth/password/reset/{token}` lets the page show the email; reset links answer 404 `RESET_LINK_INVALID` or 410 `RESET_LINK_EXPIRED` / `RESET_LINK_USED`, and completing one also ends the user's other open links; only active users get a link; a wrong current password answers 400 `CURRENT_PASSWORD_INCORRECT`; a new `password_changed_at` is at least one second after the previous one, so older access tokens never match the `pwd` claim. |
 
 ---
 
@@ -227,7 +228,7 @@ Courses and exercises are **soft-deleted** (`deleted_at`) because sessions and w
 | Group | Endpoints | FS |
 |---|---|---|
 | Auth | `POST /auth/login` (email, password, device info) · `POST /auth/refresh` · `POST /auth/logout` · `POST /auth/password/forgot` · `POST /auth/password/change` | FR-AUTH-02, 04, 05, 08 |
-| Public account pages (web) | `GET /auth/invitations/{token}` · `POST /auth/invitations/{token}/accept` (set password) · `POST /auth/password/reset` (token + new password) | FR-AUTH-01, 02 |
+| Public account pages (web) | `GET /auth/invitations/{token}` · `POST /auth/invitations/{token}/accept` (set password) · `GET /auth/password/reset/{token}` (email to show) · `POST /auth/password/reset` (token + new password) | FR-AUTH-01, 02 |
 | Me | `GET /me` (profile, status, pending terms, devices) · `POST /me/terms/accept` · `DELETE /me` | FR-AUTH-03, 05, FR-SET-01 |
 | Devices | `GET /devices` · `DELETE /devices/{id}` (sign out a device) | FR-AUTH-06, 07 |
 | Content | `GET /content` (enabled published courses with sections and exercises incl. photo IDs, sizes and captions, generic exercises of the blocks, blocks, skill categories, equipment) | FR-COURSE-01..04, FR-EX-01, 05, 07, FR-WORK-03 |
@@ -269,8 +270,8 @@ There are deliberately **no admin endpoints** returning a user's dogs, sessions,
 
 1. Admin creates a user → `users.status = invited`, an invitation with a random 32-byte token (only its SHA-256 hash stored), valid 7 days; email with link `https://account.<domain>/invite/<token>` (FR-AUTH-01).
 2. The public page validates the token, asks for a password (min. 10 characters, checked against a common-password list), stores an argon2id hash, marks the invitation used, sets `status = active` and shows App Store / Google Play links. Only the newest invitation of a user works: a resent invitation makes older links answer `410 INVITATION_REPLACED`; an expired or used link answers `410 INVITATION_EXPIRED` / `INVITATION_USED`, an unknown one `404 INVITATION_INVALID`, and the page explains each.
-3. Forgot password: `POST /auth/password/forgot` always answers 202 (no account enumeration); the email links to `https://account.<domain>/reset/<token>` (valid 1 hour). Completing a reset **revokes all devices** of the user (FR-AUTH-08).
-4. Changing the password in the app (current + new password) revokes all other devices of the user; the current device gets new tokens (FR-AUTH-08).
+3. Forgot password: `POST /auth/password/forgot` always answers 202 (no account enumeration); only active users get an email, linking to `https://account.<domain>/reset/<token>` (valid 1 hour, single use; only the token's SHA-256 hash is stored in `password_resets`). Completing a reset **revokes all devices** of the user (FR-AUTH-08) and ends the user's other open reset links. Link problems answer 404 `RESET_LINK_INVALID` or 410 `RESET_LINK_EXPIRED` / `RESET_LINK_USED`, and the page explains each. A password-changed notice is sent after every reset or change.
+4. Changing the password in the app (current + new password; a wrong one answers 400 `CURRENT_PASSWORD_INCORRECT`) revokes all other devices of the user; the current device gets new tokens of a new family, and its earlier tokens stop working (FR-AUTH-08). A new `password_changed_at` is at least one second after the previous one, so the `pwd` claim of older access tokens never matches.
 5. Admin email change (FR-ADM-USER-07): new email must be unique; emails go to both addresses; sign-ins continue on existing devices.
 
 ### 6.2 Tokens
