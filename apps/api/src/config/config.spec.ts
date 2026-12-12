@@ -17,6 +17,7 @@ const valid = {
   SMTP_SECURE: "false",
   MAIL_FROM: "Epic Adventure Agility <no-reply@localhost>",
   ACCOUNT_URL: "http://localhost:5173/account/",
+  JWT_PRIVATE_KEY: "MC4CAQAwBQYDK2VwBCIEIBhQXby4lkAjk96tFeT+PUPzwXBtwJQb+BPYsW/xEIkH",
 };
 
 describe("loadConfig", () => {
@@ -48,6 +49,15 @@ describe("loadConfig", () => {
   it("rejects a TOTP encryption key that is not 32 bytes", () => {
     expect(() => loadConfig({ ...valid, ADMIN_TOTP_ENC_KEY: "c2hvcnQ=" })).toThrow(
       "ADMIN_TOTP_ENC_KEY must be 32 bytes",
+    );
+  });
+
+  it("derives the JWT public key and rejects a key that is not Ed25519", () => {
+    const { jwtKeys } = loadConfig(valid);
+    expect(jwtKeys.privateKey.asymmetricKeyType).toBe("ed25519");
+    expect(jwtKeys.publicKey.type).toBe("public");
+    expect(() => loadConfig({ ...valid, JWT_PRIVATE_KEY: "bm90IGEga2V5" })).toThrow(
+      "JWT_PRIVATE_KEY must be an Ed25519 private key",
     );
   });
 

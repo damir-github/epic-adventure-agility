@@ -1,8 +1,11 @@
+import { generateKeyPairSync } from "node:crypto";
+
 import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 
 import { ADMIN_CSRF_SCHEME, ADMIN_SESSION_SCHEME } from "./admin-auth/admin-session.guard.js";
 import { CSRF_COOKIE, SESSION_COOKIE } from "./admin-auth/cookies.js";
+import { APP_BEARER_SCHEME } from "./app-auth/app-auth.guard.js";
 import { createApp } from "./app.js";
 import { ErrorBody } from "./common/errors.js";
 import type { AppConfig } from "./config/config.js";
@@ -19,6 +22,8 @@ const CONTRACT_CONFIG: AppConfig = {
   smtp: { host: "localhost", port: 1025, secure: false },
   mailFrom: "contract@localhost",
   accountUrl: "http://localhost/account",
+  // A fixed throw-away key: the contract does not depend on it.
+  jwtKeys: generateKeyPairSync("ed25519"),
 };
 
 /**
@@ -51,6 +56,8 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     .addTag("admin-auth", "Admin sign-in with two-factor authentication (cookie session)")
     .addTag("admin-users", "App users: list, create and invite")
     .addTag("account", "Public account pages: set password from an invitation")
+    .addTag("auth", "App sign-in, token refresh and sign-out")
+    .addTag("devices", "Signed-in devices of the app user (at most 3)")
     .addCookieAuth(
       SESSION_COOKIE,
       {
@@ -59,6 +66,15 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
         description: "HttpOnly admin session cookie, set by `adminLogin`.",
       },
       ADMIN_SESSION_SCHEME,
+    )
+    .addBearerAuth(
+      {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+        description: "Access token from `login` or `refreshAuth` (EdDSA JWT, 15 minutes).",
+      },
+      APP_BEARER_SCHEME,
     )
     .addApiKey(
       {

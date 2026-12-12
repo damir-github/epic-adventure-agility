@@ -132,6 +132,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in on this device
+         * @description Registers the device (or reuses its place when the same install ID signs in again) and returns an access token (15 minutes) and a refresh token.
+         */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New tokens for a refresh token
+         * @description Each refresh token works once. Using one a second time signs the device out (it may have been copied).
+         */
+        post: operations["refreshAuth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign out this device
+         * @description Frees the device's place; its refresh token stops working.
+         */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Signed-in devices
+         * @description Also accepts the login ticket of `DEVICE_LIMIT_REACHED`.
+         */
+        get: operations["listDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Sign out a device
+         * @description Frees the device's place. Also accepts the login ticket of `DEVICE_LIMIT_REACHED`, so the sign-in can be retried.
+         */
+        delete: operations["signOutDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users": {
         parameters: {
             query?: never;
@@ -288,6 +388,93 @@ export interface components {
             otpauthUri: string;
             /** @description The QR code as a PNG data URL (`data:image/png;base64,…`). */
             qrCode: string;
+        };
+        /** @enum {string} */
+        Platform: "ios" | "android";
+        DeviceRegistration: {
+            /** @description Stable ID of the app install on this phone (iOS: UUID in the Keychain; Android: `ANDROID_ID`). Signing in again with the same ID keeps the device's place. Only a hash is stored. */
+            installId: string;
+            platform: components["schemas"]["Platform"];
+            /**
+             * @description Device model shown in the device list.
+             * @example iPhone 15
+             */
+            model: string;
+            /** @example 18.1 */
+            osVersion: string;
+            /** @example 1.0.0 */
+            appVersion: string;
+        };
+        AppLoginRequest: {
+            /** @example ana.handler@example.com */
+            email: string;
+            /** Format: password */
+            password: string;
+            device: components["schemas"]["DeviceRegistration"];
+        };
+        AuthTokens: {
+            /** @description EdDSA JWT for `Authorization: Bearer`; valid 15 minutes. */
+            accessToken: string;
+            /** Format: date-time */
+            accessTokenExpiresAt: string;
+            /** @description Opaque token for `refreshAuth`. Every refresh returns a new one; the old one stops working, and using it again signs the device out. */
+            refreshToken: string;
+            /**
+             * Format: uuid
+             * @description This device.
+             */
+            deviceId: string;
+        };
+        DeviceInfo: {
+            /** Format: uuid */
+            id: string;
+            platform: components["schemas"]["Platform"];
+            /** @example iPhone 15 */
+            model: string;
+            /** @example 18.1 */
+            osVersion: string;
+            /** @example 1.0.0 */
+            appVersion: string;
+            /**
+             * Format: date-time
+             * @description Last use; updated at most every 10 minutes.
+             */
+            lastSeenAt: string;
+            /** Format: date-time */
+            signedInAt: string;
+            /** @description The device making this request. */
+            current: boolean;
+        };
+        DeviceLimitDetails: {
+            /** @description The signed-in devices (`current` is false). */
+            devices: components["schemas"]["DeviceInfo"][];
+            /** @description Short-lived token for `Authorization: Bearer` on `listDevices` and `signOutDevice` only. Sign one device out with it, then sign in again. */
+            loginTicket: string;
+            /** Format: date-time */
+            loginTicketExpiresAt: string;
+        };
+        DeviceLimitErrorDetail: {
+            /** @example DEVICE_LIMIT_REACHED */
+            code: string;
+            /** @description English message for logs and developers; not shown to users. */
+            message: string;
+            details: components["schemas"]["DeviceLimitDetails"];
+        };
+        DeviceLimitErrorBody: {
+            error: components["schemas"]["DeviceLimitErrorDetail"];
+        };
+        RefreshRequest: {
+            /** @description The refresh token of the last sign-in or refresh. */
+            refreshToken: string;
+        };
+        DeviceList: {
+            /** @description Signed-in devices, most recently used first. */
+            items: components["schemas"]["DeviceInfo"][];
+            /**
+             * @description How many devices may be signed in at a time.
+             * @example 3
+             */
+            limit: number;
         };
         /** @enum {string} */
         UserStatusFilter: "invited" | "invitation_expired" | "active" | "blocked";
@@ -824,6 +1011,331 @@ export interface operations {
             };
             /** @description `CSRF_TOKEN_INVALID`: the CSRF header is missing or wrong. `TWO_FACTOR_REQUIRED`: the two-factor step is not done. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppLoginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokens"];
+                };
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INVALID_CREDENTIALS`: wrong email or password, or the account is not set up. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ACCOUNT_BLOCKED`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `DEVICE_LIMIT_REACHED`: signed in on 3 devices already. `details` lists them and holds a login ticket for `signOutDevice`; then sign in again. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceLimitErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    refreshAuth: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokens"];
+                };
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `REFRESH_TOKEN_INVALID`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed out. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceList"];
+                };
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `UPGRADE_REQUIRED`: the app is older than the minimum version. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    signOutDevice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Version of the mobile app (e.g. `1.2.0`). An older version than the minimum gets 426. */
+                "X-App-Version"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed out (also when it already was). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request, e.g. `INVALID_APP_VERSION`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description `DEVICE_NOT_FOUND`. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -63,6 +63,25 @@ With the API, worker and admin dev server running, the link in Mailpit opens the
 - Request logs redact tokens in email-link URLs, route params and the `Referer` header
   (`src/logging/logging.module.ts`); add new token routes to `TOKEN_IN_PATH`.
 
+## App sign-in and devices (M1-04)
+
+`POST /v1/auth/login` (email, password and device info with the install ID) returns an access
+token (EdDSA JWT, 15 minutes; claims `sub`, `did`, `pwd`) and an opaque refresh token.
+`POST /v1/auth/refresh` rotates the refresh token; using a used one again signs the device out.
+`POST /v1/auth/logout` signs out the calling device. A user has at most 3 signed-in devices: a 4th
+sign-in gets `409 DEVICE_LIMIT_REACHED` with the devices and a login ticket (10 minutes) that
+`GET /v1/devices` and `DELETE /v1/devices/{id}` accept, so the app can free a place and retry.
+
+- `JWT_PRIVATE_KEY` (Ed25519, PKCS#8 DER, base64; the public key is derived from it) signs the
+  tokens; an `.env` copied before M1-04 needs it added from `.env.example`.
+- `src/app-auth/`: `AppAuthService` (sign-in with the device limit, rotation), `DevicesService`
+  (list, sign out, `last_seen_at` at most every 10 minutes), `AppTokens` (JWTs).
+- App routes use `@AppAuth()`: they need `Authorization: Bearer <access token>`;
+  `@AppAuth("accessOrTicket")` also admits the login ticket. Inject the caller with
+  `@CurrentApp()` (`userId`, `deviceId`).
+- The device limit holds under parallel sign-ins because each sign-in locks the user row
+  (`SELECT … FOR UPDATE`) while it counts and registers devices.
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.

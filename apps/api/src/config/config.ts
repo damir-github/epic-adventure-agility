@@ -1,3 +1,5 @@
+import { createPrivateKey, createPublicKey, type KeyObject } from "node:crypto";
+
 import { z } from "zod";
 
 import { parseVersion } from "../common/app-version.js";
@@ -24,7 +26,27 @@ const schema = z.object({
   SMTP_SECURE: z.enum(["true", "false"]),
   MAIL_FROM: z.string().min(3),
   ACCOUNT_URL: z.url({ protocol: /^https?$/ }),
+  JWT_PRIVATE_KEY: z
+    .string()
+    .refine(
+      (value) => parseEd25519PrivateKey(value) !== undefined,
+      "must be an Ed25519 private key: PKCS#8 DER, base64-encoded (see .env.example)",
+    ),
 });
+
+/** An Ed25519 private key from base64 PKCS#8 DER, or `undefined` if it is not one. */
+function parseEd25519PrivateKey(value: string): KeyObject | undefined {
+  try {
+    const key = createPrivateKey({
+      key: Buffer.from(value, "base64"),
+      format: "der",
+      type: "pkcs8",
+    });
+    return key.asymmetricKeyType === "ed25519" ? key : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Validated configuration. Injected by class; there is one instance per process. */
 export abstract class AppConfig {
@@ -53,6 +75,11 @@ export abstract class AppConfig {
    * slash; email links point to `<accountUrl>/invite/<token>` (TS §6.1).
    */
   abstract readonly accountUrl: string;
+  /**
+   * Ed25519 key pair that signs and verifies the app's access tokens and login tickets
+   * (TS §6.2). The public key is derived from `JWT_PRIVATE_KEY`.
+   */
+  abstract readonly jwtKeys: { readonly privateKey: KeyObject; readonly publicKey: KeyObject };
 }
 
 export class ConfigError extends Error {
@@ -95,5 +122,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     },
     mailFrom: e.MAIL_FROM,
     accountUrl: e.ACCOUNT_URL.replace(/\/+$/, ""),
+    jwtKeys: ed25519KeyPair(e.JWT_PRIVATE_KEY),
   };
+}
+
+function ed25519KeyPair(value: string): { privateKey: KeyObject; publicKey: KeyObject } {
+  const privateKey = parseEd25519PrivateKey(value);
+  if (!privateKey) throw new Error("JWT_PRIVATE_KEY was validated above");
+  return { privateKey, publicKey: createPublicKey(privateKey) };
 }

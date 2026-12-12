@@ -2,6 +2,7 @@ import { type DynamicModule, Module, type Type } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 
 import { AdminAuthModule } from "./admin-auth/admin-auth.module.js";
+import { AppAuthModule } from "./app-auth/app-auth.module.js";
 import { AllExceptionsFilter } from "./common/all-exceptions.filter.js";
 import { AppVersionGuard } from "./common/app-version.guard.js";
 import { type AppConfig } from "./config/config.js";
@@ -26,6 +27,7 @@ export class AppModule {
         RedisModule,
         HealthModule,
         AdminAuthModule,
+        AppAuthModule,
         UsersModule,
         ...extra,
       ],
