@@ -38,6 +38,28 @@ export class CreateUserRequest {
   email!: string;
 }
 
+/** Changes to a user; omitted fields stay as they are (FR-ADM-USER-07). */
+export class UpdateUserRequest {
+  @ApiPropertyOptional({ example: "Eva Novak", minLength: 1, maxLength: 100 })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @Length(1, 100)
+  name?: string;
+
+  @ApiPropertyOptional({
+    example: "eva.novak@example.org",
+    maxLength: 254,
+    description:
+      "New sign-in email. Notices go to the old and the new address; devices stay signed in.",
+  })
+  @IsOptional()
+  @Transform(trim)
+  @IsEmail()
+  @MaxLength(254)
+  email?: string;
+}
+
 export class ListUsersQuery {
   @ApiPropertyOptional({
     description: "Part of the name or email (case-insensitive).",

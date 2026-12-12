@@ -9,8 +9,11 @@ import {
   Post,
 } from "@nestjs/common";
 import {
+  ApiAcceptedResponse,
+  ApiBadRequestResponse,
   ApiConflictResponse,
   ApiForbiddenResponse,
+  ApiGoneResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -24,19 +27,32 @@ import { ErrorBody } from "../common/errors.js";
 import {
   AppLoginRequest,
   AuthTokens,
+  ChangePasswordRequest,
   DeviceLimitErrorBody,
   DeviceList,
+  ForgotPasswordRequest,
+  PasswordResetInfo,
   RefreshRequest,
+  ResetPasswordRequest,
 } from "./app-auth.dto.js";
 import { AppAuth, type AppPrincipal, CurrentApp } from "./app-auth.guard.js";
 import { AppAuthService } from "./app-auth.service.js";
 import { DevicesService } from "./devices.service.js";
+import { PasswordService } from "./password.service.js";
+
+const PASSWORD_RULES = {
+  type: ErrorBody,
+  description: "`PASSWORD_TOO_SHORT` (with `minLength`) or `PASSWORD_TOO_COMMON`.",
+};
 
 /** App sign-in, token refresh and sign-out (TS §5.2, §6.2, §6.3). */
 @ApiTags("auth")
 @Controller("auth")
 export class AppAuthController {
-  constructor(private readonly auth: AppAuthService) {}
+  constructor(
+    private readonly auth: AppAuthService,
+    private readonly passwords: PasswordService,
+  ) {}
 
   @Post("login")
   @HttpCode(200)
@@ -79,6 +95,42 @@ export class AppAuthController {
   })
   refresh(@Body() body: RefreshRequest): Promise<AuthTokens> {
     return this.auth.refresh(body.refreshToken);
+  }
+
+  @Post("password/forgot")
+  @HttpCode(202)
+  @ApiOperation({
+    operationId: "forgotPassword",
+    summary: "Email a password reset link (valid 1 hour)",
+    description: "Always answers 202, whether or not the email belongs to an account.",
+  })
+  @ApiAcceptedResponse({ description: "If the account exists, the email is on its way." })
+  async forgotPassword(@Body() body: ForgotPasswordRequest): Promise<void> {
+    await this.passwords.forgot(body.email);
+  }
+
+  @Post("password/change")
+  @HttpCode(200)
+  @AppAuth()
+  @ApiOperation({
+    operationId: "changePassword",
+    summary: "Change the password",
+    description:
+      "Needs the current password. Signs out every other device and returns new tokens for " +
+      "this one; the earlier tokens of this device stop working.",
+  })
+  @ApiOkResponse({ type: AuthTokens })
+  @ApiBadRequestResponse({
+    type: ErrorBody,
+    description:
+      "`CURRENT_PASSWORD_INCORRECT`, `PASSWORD_TOO_SHORT` (with `minLength`) or " +
+      "`PASSWORD_TOO_COMMON`.",
+  })
+  changePassword(
+    @CurrentApp() app: AppPrincipal,
+    @Body() body: ChangePasswordRequest,
+  ): Promise<AuthTokens> {
+    return this.passwords.change(app.userId, app.deviceId!, body.currentPassword, body.newPassword);
   }
 
   @Post("logout")
@@ -134,5 +186,46 @@ export class DevicesController {
       id,
       app.deviceId ? "signed-out-by-user" : "device-limit",
     );
+  }
+}
+
+const RESET_INVALID = { type: ErrorBody, description: "`RESET_LINK_INVALID`: unknown link." };
+const RESET_GONE = {
+  type: ErrorBody,
+  description: "`RESET_LINK_EXPIRED` (older than 1 hour) or `RESET_LINK_USED`.",
+};
+
+/** Public reset page of the password reset email (no session; TS §6.1). */
+@ApiTags("account")
+@Controller("auth/password/reset")
+export class PasswordResetController {
+  constructor(private readonly passwords: PasswordService) {}
+
+  @Get(":token")
+  @ApiOperation({
+    operationId: "getPasswordReset",
+    summary: "Check a reset link; returns the email to show",
+  })
+  @ApiParam({ name: "token", description: "The token from the reset link." })
+  @ApiOkResponse({ type: PasswordResetInfo })
+  @ApiNotFoundResponse(RESET_INVALID)
+  @ApiGoneResponse(RESET_GONE)
+  info(@Param("token") token: string): Promise<PasswordResetInfo> {
+    return this.passwords.resetInfo(token);
+  }
+
+  @Post()
+  @HttpCode(204)
+  @ApiOperation({
+    operationId: "resetPassword",
+    summary: "Set a new password from a reset link",
+    description: "Uses up the link and signs the user out on all devices.",
+  })
+  @ApiNoContentResponse({ description: "Password changed; sign in again in the app." })
+  @ApiBadRequestResponse(PASSWORD_RULES)
+  @ApiNotFoundResponse(RESET_INVALID)
+  @ApiGoneResponse(RESET_GONE)
+  async reset(@Body() body: ResetPasswordRequest): Promise<void> {
+    await this.passwords.reset(body.token, body.password);
   }
 }

@@ -200,6 +200,34 @@ export class AppAuthService {
     });
   }
 
+  /**
+   * New tokens for a device that stays signed in after a password change: its earlier refresh
+   * tokens stop working, and a new family starts (FR-AUTH-08).
+   */
+  async renewSession(
+    userId: string,
+    passwordChangedAt: Date,
+    deviceId: string,
+  ): Promise<AuthTokens> {
+    const now = new Date();
+    const refreshToken = newToken();
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.updateMany({
+        where: { deviceId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+      this.prisma.refreshToken.create({
+        data: {
+          deviceId,
+          tokenHash: hashToken(refreshToken),
+          familyId: randomUUID(),
+          expiresAt: new Date(now.getTime() + REFRESH_TOKEN_TTL_MS),
+        },
+      }),
+    ]);
+    return this.issue(userId, passwordChangedAt, deviceId, refreshToken);
+  }
+
   private async issue(
     userId: string,
     passwordChangedAt: Date | null,

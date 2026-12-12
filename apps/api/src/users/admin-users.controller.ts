@@ -1,4 +1,4 @@
-import { Body, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from "@nestjs/common";
+import { Body, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -9,7 +9,13 @@ import {
 
 import { AdminController } from "../admin-auth/admin-session.guard.js";
 import { ErrorBody } from "../common/errors.js";
-import { CreateUserRequest, ListUsersQuery, UserList, UserSummary } from "./users.dto.js";
+import {
+  CreateUserRequest,
+  ListUsersQuery,
+  UpdateUserRequest,
+  UserList,
+  UserSummary,
+} from "./users.dto.js";
 import { UsersService } from "./users.service.js";
 
 @AdminController("users", "admin-users")
@@ -46,6 +52,27 @@ export class AdminUsersController {
   @ApiNotFoundResponse({ type: ErrorBody, description: "`USER_NOT_FOUND`." })
   get(@Param("id", ParseUUIDPipe) id: string): Promise<UserSummary> {
     return this.users.get(id);
+  }
+
+  @Patch(":id")
+  @ApiOperation({
+    operationId: "updateUser",
+    summary: "Change a user's name or email",
+    description:
+      "A changed email is the new sign-in; notices go to the old and the new address, and the " +
+      "user stays signed in on their devices.",
+  })
+  @ApiOkResponse({ type: UserSummary })
+  @ApiNotFoundResponse({ type: ErrorBody, description: "`USER_NOT_FOUND`." })
+  @ApiConflictResponse({
+    type: ErrorBody,
+    description: "`EMAIL_ALREADY_USED`: another user has this email (any case).",
+  })
+  update(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: UpdateUserRequest,
+  ): Promise<UserSummary> {
+    return this.users.update(id, body);
   }
 
   @Post(":id/invitation")

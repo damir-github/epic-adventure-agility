@@ -41,6 +41,10 @@ export class Browser {
     return this.call(request(this.http()).post(path).set(this.headers(csrf)).send(body));
   }
 
+  patch(path: string, body: object = {}, csrf = true): Call {
+    return this.call(request(this.http()).patch(path).set(this.headers(csrf)).send(body));
+  }
+
   get(path: string, csrf = true): Call {
     return this.call(request(this.http()).get(path).set(this.headers(csrf)));
   }

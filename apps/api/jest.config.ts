@@ -10,6 +10,10 @@ const shared: Config = {
 };
 
 const config: Config = {
+  // Integration suites run in parallel, each starting the app and hashing passwords (argon2id,
+  // 64 MiB), so hooks need more than Jest's 5 s default on a busy machine. (A global option:
+  // Jest ignores it inside a project.)
+  testTimeout: 30_000,
   projects: [
     // Unit tests: next to the code, no external services.
     { ...shared, displayName: "unit", testMatch: ["<rootDir>/src/**/*.spec.ts"] },

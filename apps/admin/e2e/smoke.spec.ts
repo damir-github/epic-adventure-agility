@@ -49,6 +49,9 @@ test("navigation opens a page inside the admin layout", async ({ page }) => {
 });
 
 test("account pages render without the admin layout", async ({ page }) => {
+  await page.route("**/v1/auth/password/reset/some-token", (route) =>
+    route.fulfill({ json: { email: "ana@example.com", expiresAt: "2099-01-01T00:00:00.000Z" } }),
+  );
   await page.goto("/account/reset/some-token");
   await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);

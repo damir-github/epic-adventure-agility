@@ -1,5 +1,8 @@
+import { HttpStatus } from "@nestjs/common";
 import { dictionary } from "@zxcvbn-ts/language-common";
 import argon2 from "argon2";
+
+import { AppException } from "./errors.js";
 
 /** argon2id with the library defaults (64 MiB, 3 passes, 4 lanes): TS §14. */
 const OPTIONS = { type: argon2.argon2id } as const;
@@ -27,6 +30,32 @@ export function passwordProblem(password: string): PasswordProblem | undefined {
   if ([...password].length < MIN_PASSWORD_LENGTH) return "PASSWORD_TOO_SHORT";
   if (isCommonPassword(password)) return "PASSWORD_TOO_COMMON";
   return undefined;
+}
+
+/** Throws `400 PASSWORD_TOO_SHORT` / `PASSWORD_TOO_COMMON` for a new password not allowed. */
+export function assertPasswordAllowed(password: string): void {
+  const problem = passwordProblem(password);
+  if (problem === "PASSWORD_TOO_SHORT") {
+    throw new AppException(
+      problem,
+      `The password must have at least ${MIN_PASSWORD_LENGTH} characters.`,
+      HttpStatus.BAD_REQUEST,
+      { minLength: MIN_PASSWORD_LENGTH },
+    );
+  }
+  if (problem === "PASSWORD_TOO_COMMON") {
+    throw new AppException(problem, "This password is too common.", HttpStatus.BAD_REQUEST);
+  }
+}
+
+/**
+ * The `password_changed_at` to store for a new password: now, but at least a whole second after
+ * the previous one, so the `pwd` claim (epoch seconds) of older access tokens never matches.
+ */
+export function nextPasswordChangedAt(previous: Date | null, now = new Date()): Date {
+  if (!previous) return now;
+  const minimum = (Math.floor(previous.getTime() / 1000) + 1) * 1000;
+  return now.getTime() >= minimum ? now : new Date(minimum);
 }
 
 export function hashPassword(password: string): Promise<string> {

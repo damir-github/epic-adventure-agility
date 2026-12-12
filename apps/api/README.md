@@ -95,6 +95,19 @@ signed-out device or an access token from before a password change answers
   cache is written after the commit and filled only with `SET NX`, so a request that read the old
   value cannot put it back.
 
+## Passwords and email change (M1-06)
+
+`POST /v1/auth/password/forgot` always answers 202 and emails active users a link to
+`<ACCOUNT_URL>/reset/<token>` (valid 1 hour, single use). The page calls
+`GET /v1/auth/password/reset/{token}` and `POST /v1/auth/password/reset`; a reset signs the user out
+on all devices. `POST /v1/auth/password/change` (app, current + new password) signs out the other
+devices and returns new tokens for the calling one. `PATCH /v1/admin/users/{id}` changes the name
+or email; an email change notifies both addresses and keeps devices signed in.
+
+- `src/app-auth/password.service.ts`; new passwords go through `assertPasswordAllowed()` and get
+  `nextPasswordChangedAt()` (`src/common/passwords.ts`), which keeps the `pwd` claim of older
+  access tokens from matching.
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.

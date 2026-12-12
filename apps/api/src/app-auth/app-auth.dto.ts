@@ -169,3 +169,52 @@ export class DeviceLimitErrorBody {
   @ApiProperty({ type: DeviceLimitErrorDetail })
   error!: DeviceLimitErrorDetail;
 }
+
+export class ForgotPasswordRequest {
+  @ApiProperty({ example: "ana.handler@example.com", maxLength: 254 })
+  @Transform(trim)
+  @IsEmail()
+  @MaxLength(254)
+  email!: string;
+}
+
+export class ChangePasswordRequest {
+  @ApiProperty({ format: "password", maxLength: MAX_PASSWORD_LENGTH })
+  @IsString()
+  @MaxLength(MAX_PASSWORD_LENGTH)
+  currentPassword!: string;
+
+  @ApiProperty({
+    format: "password",
+    description: "At least 10 characters and not a common password.",
+    maxLength: MAX_PASSWORD_LENGTH,
+  })
+  @IsString()
+  @MaxLength(MAX_PASSWORD_LENGTH)
+  newPassword!: string;
+}
+
+/** What the reset page shows for a valid link. */
+export class PasswordResetInfo {
+  @ApiProperty()
+  email!: string;
+
+  @ApiProperty({ format: "date-time", description: "1 hour after the request." })
+  expiresAt!: string;
+}
+
+export class ResetPasswordRequest {
+  @ApiProperty({ description: "The token from the reset link." })
+  @IsString()
+  @MaxLength(100)
+  token!: string;
+
+  @ApiProperty({
+    format: "password",
+    description: "At least 10 characters and not a common password.",
+    maxLength: MAX_PASSWORD_LENGTH,
+  })
+  @IsString()
+  @MaxLength(MAX_PASSWORD_LENGTH)
+  password!: string;
+}
