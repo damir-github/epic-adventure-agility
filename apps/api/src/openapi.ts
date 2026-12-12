@@ -18,6 +18,7 @@ const CONTRACT_CONFIG: AppConfig = {
   adminTotpEncKey: Buffer.alloc(32),
   smtp: { host: "localhost", port: 1025, secure: false },
   mailFrom: "contract@localhost",
+  accountUrl: "http://localhost/account",
 };
 
 /**
@@ -48,6 +49,8 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setVersion("v1")
     .addTag("system", "Health and service information")
     .addTag("admin-auth", "Admin sign-in with two-factor authentication (cookie session)")
+    .addTag("admin-users", "App users: list, create and invite")
+    .addTag("account", "Public account pages: set password from an invitation")
     .addCookieAuth(
       SESSION_COOKIE,
       {

@@ -17,10 +17,12 @@ pnpm --filter @eaa/admin e2e:install  # once: download Chromium for Playwright
 pnpm --filter @eaa/admin test:e2e     # Playwright smoke tests (builds, serves on :5174, API mocked)
 ```
 
-| Variable            | Default                 | Meaning                                                          |
-| ------------------- | ----------------------- | ---------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | page origin             | API origin for a build that is not served next to the API        |
-| `API_PROXY_TARGET`  | `http://localhost:3000` | Where the dev server forwards `/v1` (shell environment variable) |
+| Variable               | Default                 | Meaning                                                          |
+| ---------------------- | ----------------------- | ---------------------------------------------------------------- |
+| `VITE_API_BASE_URL`    | page origin             | API origin for a build that is not served next to the API        |
+| `VITE_APP_STORE_URL`   | App Store home page     | The app's App Store page, linked after setting a password        |
+| `VITE_GOOGLE_PLAY_URL` | Google Play home page   | The app's Google Play page, linked after setting a password      |
+| `API_PROXY_TARGET`     | `http://localhost:3000` | Where the dev server forwards `/v1` (shell environment variable) |
 
 ## Signing in
 
@@ -32,7 +34,9 @@ two-factor authentication: scan the QR code with an authenticator app.
 
 - `src/router.tsx`: routes. Admin pages use `layout/AdminLayout.tsx` (sidebar from
   `layout/nav.ts`) inside `auth/RequireAdmin.tsx`; `/sign-in` and `/setup-2fa` are in `auth/`;
-  `/account/*` uses `layout/AccountLayout.tsx` without the admin frame or a session.
+  `/account/*` uses `layout/AccountLayout.tsx` without the admin frame or a session:
+  `/account/invite/:token` is the set-password page of the invitation email (`account/`).
+- `src/users/`: users list with the new-user dialog, and the user page (resend invitation).
 - `src/auth/session.ts`: the admin session (`useAdminSession`); a 401 from any admin endpoint
   signs the app out.
 - `src/api.ts`: the typed API client from `@eaa/api-contract` (sends the CSRF header); call it

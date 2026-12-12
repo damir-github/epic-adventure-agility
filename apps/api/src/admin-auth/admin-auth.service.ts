@@ -6,8 +6,8 @@ import { open, seal } from "../common/secret-box.js";
 import { AppConfig } from "../config/config.js";
 import { PrismaService } from "../database/prisma.service.js";
 import type { AdminSessionInfo, AdminSignInStep, AdminTotpEnrolment } from "./admin-auth.dto.js";
-import { hashToken, newSessionToken } from "./cookies.js";
-import { verifyPassword } from "./passwords.js";
+import { verifyPassword } from "../common/passwords.js";
+import { hashToken, newToken } from "../common/tokens.js";
 import { formatSecret, generateTotpSecret, totpUri, verifyTotp } from "./totp.js";
 
 /** A signed-in session after the password step (TOTP step not done yet). */
@@ -49,7 +49,7 @@ export class AdminAuthService {
     const ok = await verifyPassword(admin?.passwordHash, password);
     if (!admin || !ok || admin.status !== "active") throw INVALID_CREDENTIALS();
 
-    const token = newSessionToken();
+    const token = newToken();
     const now = new Date();
     await this.prisma.adminSession.create({
       data: {
@@ -179,7 +179,7 @@ export class AdminAuthService {
 
   /** Marks the session verified under a new token (no session fixation across the steps). */
   private async verifySession(context: AdminSessionContext): Promise<VerifiedSession> {
-    const token = newSessionToken();
+    const token = newToken();
     const now = new Date();
     await this.prisma.adminSession.update({
       where: { id: context.sessionId },

@@ -13,6 +13,11 @@ export type HealthReport = components["schemas"]["HealthReport"];
 export type AdminSessionInfo = components["schemas"]["AdminSessionInfo"];
 export type AdminSignInStep = components["schemas"]["AdminSignInStep"];
 export type AdminTotpEnrolment = components["schemas"]["AdminTotpEnrolment"];
+export type UserSummary = components["schemas"]["UserSummary"];
+export type UserList = components["schemas"]["UserList"];
+export type UserStatus = components["schemas"]["UserStatus"];
+export type UserStatusFilter = components["schemas"]["UserStatusFilter"];
+export type InvitationInfo = components["schemas"]["InvitationInfo"];
 
 export type ApiClient = Client<paths>;
 

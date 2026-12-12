@@ -48,6 +48,21 @@ retrying 8 times with exponential backoff from 30 s. Locally every email lands i
 - Logs never contain full addresses: use `maskEmail()` (`n***@example.com`).
 - `Mailer` is the sending interface; `SmtpMailer` implements it (replace for another provider).
 
+## Users and invitations (M1-03)
+
+`POST /v1/admin/users` creates an invited user and emails a link to `<ACCOUNT_URL>/invite/<token>`
+(valid 7 days, single use; only the token's SHA-256 hash is stored). The page calls
+`GET /v1/auth/invitations/{token}` and `POST /v1/auth/invitations/{token}/accept` to set the
+password. Resending (`POST /v1/admin/users/{id}/invitation`) makes older links stop working.
+With the API, worker and admin dev server running, the link in Mailpit opens the page.
+
+- `src/users/`: admin endpoints (`UsersService`) and the public invitation endpoints
+  (`InvitationsService`).
+- `src/common/passwords.ts`: argon2id and `passwordProblem()` (min. 10 characters, not on the
+  common-password list of `@zxcvbn-ts/language-common`); use it for every new password.
+- Request logs redact tokens in email-link URLs, route params and the `Referer` header
+  (`src/logging/logging.module.ts`); add new token routes to `TOKEN_IN_PATH`.
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.
