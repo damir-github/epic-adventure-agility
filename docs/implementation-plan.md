@@ -246,18 +246,18 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Only the SHA-256 hash of the token is stored.
 - [x] A minimal admin page lets the admin create a user and resend the invitation.
 
-#### M1-04 App tokens and device limit
-**Branch:** `feature/app-auth-tokens` · **PR:** — · **FS:** FR-AUTH-02, FR-AUTH-04, FR-AUTH-06, FR-AUTH-07 · **TS:** §6.2, §6.3
+#### M1-04 App tokens and device limit ✅
+**Branch:** `feature/app-auth-tokens` · **PR:** [#31](https://github.com/damir-github/epic-adventure-agility/pull/31) · **FS:** FR-AUTH-02, FR-AUTH-04, FR-AUTH-06, FR-AUTH-07 · **TS:** §6.2, §6.3
 
-- [ ] `POST /auth/login` returns an EdDSA access JWT (15 minutes, claims `sub`, `did`, `pwd`) and a refresh token.
-- [ ] `POST /auth/refresh` rotates the refresh token; reusing an old one revokes the device.
-- [ ] `POST /auth/logout` revokes the device and frees its place.
-- [ ] Signing in again with the same install ID reuses the device row; only the install-ID hash is stored.
-- [ ] A 4th device gets `409 DEVICE_LIMIT_REACHED` with the active devices (model, last use) and a short-lived login ticket.
-- [ ] `DELETE /devices/{id}` with the login ticket frees a place; the retried login succeeds.
-- [ ] Parallel logins from 4 new devices never leave more than 3 active devices (test).
-- [ ] `last_seen_at` is written at most every 10 minutes per device.
-- [ ] Invited and blocked users cannot sign in.
+- [x] `POST /auth/login` returns an EdDSA access JWT (15 minutes, claims `sub`, `did`, `pwd`) and a refresh token.
+- [x] `POST /auth/refresh` rotates the refresh token; reusing an old one revokes the device.
+- [x] `POST /auth/logout` revokes the device and frees its place.
+- [x] Signing in again with the same install ID reuses the device row; only the install-ID hash is stored.
+- [x] A 4th device gets `409 DEVICE_LIMIT_REACHED` with the active devices (model, last use) and a short-lived login ticket. *(EdDSA JWT, 10 minutes.)*
+- [x] `DELETE /devices/{id}` with the login ticket frees a place; the retried login succeeds.
+- [x] Parallel logins from 4 new devices never leave more than 3 active devices (test).
+- [x] `last_seen_at` is written at most every 10 minutes per device.
+- [x] Invited and blocked users cannot sign in.
 
 #### M1-05 Immediate revocation and blocking
 **Branch:** `feature/revocation-cache` · **PR:** — · **FS:** FR-ADM-USER-05 (blocking) · **TS:** §6.2
