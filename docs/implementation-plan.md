@@ -231,20 +231,20 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Templates of TS §13 (invitation, invitation resent, password reset, password changed, email changed) exist as text and HTML, with texts outside code.
 - [x] Email addresses are masked in logs.
 
-#### M1-03 User invitations and set-password page
-**Branch:** `feature/user-invitations` · **PR:** — · **FS:** FR-AUTH-01, FR-ADM-USER-02 · **TS:** §6.1
+#### M1-03 User invitations and set-password page ✅
+**Branch:** `feature/user-invitations` · **PR:** [#30](https://github.com/damir-github/epic-adventure-agility/pull/30) · **FS:** FR-AUTH-01, FR-ADM-USER-02 · **TS:** §6.1
 
 **Mockups:** [Admin §5](mockups/admin-web-app.html#g-users): users list with new user; [Mobile §1](mockups/mobile-app.html#g-account): set password (content of the public web page).
 
-- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] `POST /admin/users` creates a user with status `invited` and sends the invitation email.
-- [ ] Creating a user with an existing email (case-insensitive) returns 409.
-- [ ] Resending creates a new invitation; the previous link stops working.
-- [ ] The set-password page explains an expired (older than 7 days), used or invalid link.
-- [ ] Passwords shorter than 10 characters or on the common-password list are refused.
-- [ ] Setting a password stores an argon2id hash, sets the user `active`, marks the invitation used and shows App Store / Google Play links.
-- [ ] Only the SHA-256 hash of the token is stored.
-- [ ] A minimal admin page lets the admin create a user and resend the invitation.
+- [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
+- [x] `POST /admin/users` creates a user with status `invited` and sends the invitation email.
+- [x] Creating a user with an existing email (case-insensitive) returns 409.
+- [x] Resending creates a new invitation; the previous link stops working.
+- [x] The set-password page explains an expired (older than 7 days), used or invalid link.
+- [x] Passwords shorter than 10 characters or on the common-password list are refused.
+- [x] Setting a password stores an argon2id hash, sets the user `active`, marks the invitation used and shows App Store / Google Play links.
+- [x] Only the SHA-256 hash of the token is stored.
+- [x] A minimal admin page lets the admin create a user and resend the invitation.
 
 #### M1-04 App tokens and device limit
 **Branch:** `feature/app-auth-tokens` · **PR:** — · **FS:** FR-AUTH-02, FR-AUTH-04, FR-AUTH-06, FR-AUTH-07 · **TS:** §6.2, §6.3
