@@ -45,6 +45,21 @@ export class Browser {
     return this.call(request(this.http()).patch(path).set(this.headers(csrf)).send(body));
   }
 
+  put(path: string, body: object = {}, csrf = true): Call {
+    return this.call(request(this.http()).put(path).set(this.headers(csrf)).send(body));
+  }
+
+  delete(path: string, csrf = true): Call {
+    return this.call(request(this.http()).delete(path).set(this.headers(csrf)));
+  }
+
+  /** A multipart/form-data request with one file. */
+  upload(method: "post" | "put", path: string, field: string, file: Buffer, name: string): Call {
+    return this.call(
+      request(this.http())[method](path).set(this.headers(true)).attach(field, file, name),
+    );
+  }
+
   get(path: string, csrf = true): Call {
     return this.call(request(this.http()).get(path).set(this.headers(csrf)));
   }

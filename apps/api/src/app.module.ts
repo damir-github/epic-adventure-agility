@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 
 import { AdminAuthModule } from "./admin-auth/admin-auth.module.js";
 import { AppAuthModule } from "./app-auth/app-auth.module.js";
+import { ContentModule } from "./content/content.module.js";
 import { AllExceptionsFilter } from "./common/all-exceptions.filter.js";
 import { AppVersionGuard } from "./common/app-version.guard.js";
 import { type AppConfig } from "./config/config.js";
@@ -12,6 +13,7 @@ import { HealthModule } from "./health/health.module.js";
 import { LoggingModule } from "./logging/logging.module.js";
 import { MeModule } from "./me/me.module.js";
 import { RedisModule } from "./redis/redis.module.js";
+import { StorageModule } from "./storage/storage.module.js";
 import { TermsModule } from "./terms/terms.module.js";
 import { UsersModule } from "./users/users.module.js";
 
@@ -27,10 +29,12 @@ export class AppModule {
         LoggingModule,
         DatabaseModule,
         RedisModule,
+        StorageModule,
         HealthModule,
         AdminAuthModule,
         AppAuthModule,
         UsersModule,
+        ContentModule,
         TermsModule,
         MeModule,
         ...extra,

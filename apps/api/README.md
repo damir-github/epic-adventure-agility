@@ -154,3 +154,14 @@ Both live in `src/maintenance/`, take `now` (tests control the clock) and are id
   `packages/api-contract` (see its README). `src/openapi.ts` builds the document.
 - Tests: unit tests next to the code (`*.spec.ts`); integration tests in `test/` need the local
   stack; suites that change state all others see go in `test/serial/` (run alone, after the rest).
+
+## Courses and storage (M2-02)
+
+`src/content/`: admin endpoints for courses and sections (`/v1/admin/courses`, `/v1/admin/sections`).
+Courses, sections and exercises are soft-deleted. A reorder request lists the moved items in their
+new order; they take the places they hold now, so items added meanwhile are not disturbed.
+
+`src/storage/StorageService` (global) writes and deletes objects in the private bucket and signs
+read URLs. It needs the `S3_*` settings from `.env.example`; integration tests need RustFS
+(`pnpm stack:up`), and CI starts it as a service container and creates the buckets with
+`infra/storage/init-buckets.sh`.

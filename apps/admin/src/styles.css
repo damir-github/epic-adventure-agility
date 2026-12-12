@@ -674,3 +674,208 @@ a.plain {
   color: inherit;
   text-decoration: none;
 }
+
+/* Courses and course page (admin mockup §3) [M2-02] */
+.btn.sec {
+  background: var(--accent-2);
+  color: var(--accent);
+}
+.btn.danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--accent);
+}
+.btn.sm {
+  height: 30px;
+  font-size: 13px;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+.pill.nodot::before {
+  display: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eceeed;
+  color: #444;
+  white-space: nowrap;
+}
+.chip.basic {
+  background: var(--basic-bg);
+  color: var(--basic);
+}
+.chip.adv {
+  background: var(--adv-bg);
+  color: var(--adv);
+}
+.grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #b4bcb8;
+  cursor: grab;
+}
+.grip:hover,
+.grip:focus-visible {
+  color: var(--muted);
+  background: #f0f2f1;
+}
+.dragging {
+  opacity: 0.45;
+}
+.thumb {
+  width: 64px;
+  height: 38px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+  position: relative;
+  background: #e3e7e5;
+  display: grid;
+  place-items: center;
+  color: #9aa19d;
+}
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb.big {
+  width: 100%;
+  height: 140px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.course-cell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.course-cell .s {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 460px;
+}
+.box {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.secth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fafbfa;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.box.collapsed .secth {
+  border-bottom: 0;
+}
+.exrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.exrow:last-child {
+  border-bottom: 0;
+}
+.exrow.empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 12px 14px;
+}
+.exrow .t,
+.tbl .t {
+  font-weight: 600;
+}
+.iconbtn.dark:hover,
+.menu-wrap .iconbtn.dark[aria-expanded="true"] {
+  background: #eceeed;
+}
+.menu-wrap {
+  position: relative;
+}
+.menu {
+  position: fixed;
+  min-width: 170px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  padding: 6px;
+  z-index: 5;
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.menu button:hover,
+.menu button:focus-visible {
+  background: #f0f2f1;
+}
+.menu button.danger {
+  color: var(--danger);
+}
+.details-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+.details-dl dd {
+  margin: 0;
+}
+textarea.input {
+  height: auto;
+  min-height: 84px;
+  padding-top: 8px;
+  resize: vertical;
+  line-height: 1.45;
+}
+.cover-field {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.cover-field .thumb {
+  width: 112px;
+  height: 66px;
+}

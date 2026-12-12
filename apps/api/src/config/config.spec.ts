@@ -17,6 +17,13 @@ const valid = {
   SMTP_SECURE: "false",
   MAIL_FROM: "Epic Adventure Agility <no-reply@localhost>",
   ACCOUNT_URL: "http://localhost:5173/account/",
+  S3_ENDPOINT: "http://localhost:9000",
+  S3_REGION: "eu-central-1",
+  S3_ACCESS_KEY_ID: "eaa-local",
+  S3_SECRET_ACCESS_KEY: "eaa-local-secret",
+  S3_FORCE_PATH_STYLE: "true",
+  S3_BUCKET_PRIVATE: "private",
+  S3_BUCKET_MEDIA: "media",
   JWT_PRIVATE_KEY: "MC4CAQAwBQYDK2VwBCIEIBhQXby4lkAjk96tFeT+PUPzwXBtwJQb+BPYsW/xEIkH",
 };
 
