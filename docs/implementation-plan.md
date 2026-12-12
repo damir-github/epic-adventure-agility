@@ -260,7 +260,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Invited and blocked users cannot sign in.
 
 #### M1-05 Immediate revocation and blocking ✅
-**Branch:** `feature/revocation-cache` · **PR:** — · **FS:** FR-ADM-USER-05 (blocking) · **TS:** §6.2
+**Branch:** `feature/revocation-cache` · **PR:** [#32](https://github.com/damir-github/epic-adventure-agility/pull/32) · **FS:** FR-ADM-USER-05 (blocking) · **TS:** §6.2
 
 - [x] Every app request checks the Redis user and device status cache.
 - [x] Blocking a user makes the next request from each of their devices fail with 401, with no waiting for the cache TTL.
