@@ -49,12 +49,7 @@ test("navigation opens a page inside the admin layout", async ({ page }) => {
 });
 
 test("account pages render without the admin layout", async ({ page }) => {
-  for (const [path, heading] of [
-    ["/account/set-password", "Set your password"],
-    ["/account/reset-password", "Reset your password"],
-  ] as const) {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
-  }
+  await page.goto("/account/reset/some-token");
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
 });

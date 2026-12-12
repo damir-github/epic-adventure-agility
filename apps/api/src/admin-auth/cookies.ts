@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 import type { Request, Response } from "express";
 
@@ -9,15 +9,6 @@ export const CSRF_COOKIE = "eaa_admin_csrf";
 export const CSRF_HEADER = "x-csrf-token";
 
 const SESSION_COOKIE_PATH = "/v1/admin";
-
-/** A new random session token (32 bytes, base64url). Only its SHA-256 hash is stored. */
-export function newSessionToken(): string {
-  return randomBytes(32).toString("base64url");
-}
-
-export function hashToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
-}
 
 /**
  * The CSRF token is derived from the session token (signed double submit), so it needs no

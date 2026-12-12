@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.6 (draft, for refinement) |
-| **Date** | 2026-12-11 |
+| **Version** | 0.7 (draft, for refinement) |
+| **Date** | 2026-12-12 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
 | **Mockups** | [Mobile app](mockups/mobile-app.html) · [Admin web app](mockups/admin-web-app.html) |
@@ -20,6 +20,7 @@
 | 0.4 | 2026-12-10 | Mockup column added to the screen list (section 9.2) and admin page list (section 10); design tokens taken from the mockups. |
 | 0.5 | 2026-12-10 | Local S3-compatible store is RustFS instead of MinIO, which no longer publishes container images (sections 3.3, 15.3, 16). |
 | 0.6 | 2026-12-11 | Admin authentication as built in M1-01 (sections 4.1, 6.4): TOTP replay protection (`totp_last_used_step`), pending sessions between the password and TOTP steps (`verified_at`, 10 minutes, at most 5 wrong codes), session token renewed after the TOTP step, CSRF token derived from the session token. |
+| 0.7 | 2026-12-12 | Invitations as built in M1-03 (sections 5.3, 6.1, 14): `GET /users/{id}`; only the newest invitation of a user works (older links answer `INVITATION_REPLACED`); link problems answer 404 `INVITATION_INVALID` or 410 `INVITATION_EXPIRED` / `INVITATION_USED` / `INVITATION_REPLACED`; tokens are redacted from request logs. |
 
 ---
 
@@ -251,7 +252,7 @@ Exercise history (FR-LOG-03) is computed in the app from synced sessions; no ext
 | Generic exercises, blocks | CRUD for exercises with `course_id = null`; `PUT /blocks/{kind}` (items) | FR-ADM-CONT-05, 06, 07 |
 | Videos | `POST /exercises/{id}/videos` (create upload, S3 multipart pre-signed parts) · `POST /videos/{id}/complete` · `GET /videos/{id}` (status) · `POST /videos/{id}/playback` (admin preview) | FR-ADM-CONT-02, 04, 08 |
 | Exercise photos | `POST /exercises/{id}/photos` (create row + pre-signed PUT URL; `409 PHOTO_LIMIT` at 6) · `POST /photos/{id}/complete` · `PATCH /photos/{id}` (caption) · `PUT /exercises/{id}/photos/order` · `DELETE /photos/{id}` | FR-ADM-CONT-09 |
-| Users | `GET /users?q=` · `POST /users` (+ invitation) · `POST /users/{id}/invitation` (resend) · `PATCH /users/{id}` (name, email) · `POST /users/{id}/block` / `unblock` · `DELETE /users/{id}` · `PUT /users/{id}/access/{courseId}` · `GET /users/{id}/access-audit` · `GET/DELETE /users/{id}/devices/{deviceId}` | FR-ADM-USER-01..07 | [§5](mockups/admin-web-app.html#g-users) users list |
+| Users | `GET /users?q=&status=` · `GET /users/{id}` · `POST /users` (+ invitation) · `POST /users/{id}/invitation` (resend) · `PATCH /users/{id}` (name, email) · `POST /users/{id}/block` / `unblock` · `DELETE /users/{id}` · `PUT /users/{id}/access/{courseId}` · `GET /users/{id}/access-audit` · `GET/DELETE /users/{id}/devices/{deviceId}` | FR-ADM-USER-01..07 | [§5](mockups/admin-web-app.html#g-users) users list |
 | Feedback | `GET /feedback` | FR-ADM-FEED-01 |
 | Statistics | `GET /stats/dashboard?courseId=&from=&to=` | FR-ADM-STAT-01, 02 |
 | Terms | `GET/POST /terms-versions` | FR-AUTH-03 |
@@ -265,7 +266,7 @@ There are deliberately **no admin endpoints** returning a user's dogs, sessions,
 ### 6.1 Invitation and passwords
 
 1. Admin creates a user → `users.status = invited`, an invitation with a random 32-byte token (only its SHA-256 hash stored), valid 7 days; email with link `https://account.<domain>/invite/<token>` (FR-AUTH-01).
-2. The public page validates the token, asks for a password (min. 10 characters, checked against a common-password list), stores an argon2id hash, marks the invitation used, sets `status = active` and shows App Store / Google Play links.
+2. The public page validates the token, asks for a password (min. 10 characters, checked against a common-password list), stores an argon2id hash, marks the invitation used, sets `status = active` and shows App Store / Google Play links. Only the newest invitation of a user works: a resent invitation makes older links answer `410 INVITATION_REPLACED`; an expired or used link answers `410 INVITATION_EXPIRED` / `INVITATION_USED`, an unknown one `404 INVITATION_INVALID`, and the page explains each.
 3. Forgot password: `POST /auth/password/forgot` always answers 202 (no account enumeration); the email links to `https://account.<domain>/reset/<token>` (valid 1 hour). Completing a reset **revokes all devices** of the user (FR-AUTH-08).
 4. Changing the password in the app (current + new password) revokes all other devices of the user; the current device gets new tokens (FR-AUTH-08).
 5. Admin email change (FR-ADM-USER-07): new email must be unique; emails go to both addresses; sign-ins continue on existing devices.
@@ -514,7 +515,7 @@ Jobs are idempotent and retried with exponential backoff; failures are logged an
 | Storage | Private bucket never publicly readable; access only via short-lived pre-signed URLs; media bucket readable only by the CDN. | FR-VID-01, NFR-10 |
 | Audio notes | Pre-signed GET URL (5 min) issued only to the owner; not available to admins. | NFR-10, FR-ADM-STAT-02 |
 | Input | DTO validation on every endpoint; Prisma parameterised queries; output encoding in the admin (React). | |
-| Logging | Structured logs with request IDs; no passwords, tokens, keys or note contents; emails masked. Log retention 30 days. | |
+| Logging | Structured logs with request IDs; no passwords, tokens, keys or note contents (tokens in email-link URLs, route params and the `Referer` header are redacted); emails masked. Log retention 30 days. | |
 | GDPR | EU hosting; account deletion cascades (section 4.4); access requests handled by the school by email (no export endpoint); privacy policy text per NFR-11. | NFR-04, NFR-11 |
 | Backups | Daily PostgreSQL dumps (plus point-in-time recovery if the provider offers it) and daily copies of the private bucket (originals, audio), encrypted, kept 30 days, stored in a second EU location. HLS output can be regenerated and is not backed up. | NFR-05 |
 

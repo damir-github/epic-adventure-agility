@@ -10,6 +10,7 @@ import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { LoggingModule } from "./logging/logging.module.js";
 import { RedisModule } from "./redis/redis.module.js";
+import { UsersModule } from "./users/users.module.js";
 
 /** The HTTP API. */
 @Module({})
@@ -25,6 +26,7 @@ export class AppModule {
         RedisModule,
         HealthModule,
         AdminAuthModule,
+        UsersModule,
         ...extra,
       ],
       providers: [

@@ -16,6 +16,7 @@ const valid = {
   SMTP_PASSWORD: "",
   SMTP_SECURE: "false",
   MAIL_FROM: "Epic Adventure Agility <no-reply@localhost>",
+  ACCOUNT_URL: "http://localhost:5173/account/",
 };
 
 describe("loadConfig", () => {
@@ -24,6 +25,7 @@ describe("loadConfig", () => {
     expect(config.port).toBe(3000);
     expect(config.minAppVersion).toBe("1.0.0");
     expect(config.adminTotpEncKey).toHaveLength(32);
+    expect(config.accountUrl).toBe("http://localhost:5173/account");
   });
 
   it("reads SMTP settings; empty credentials mean no authentication", () => {

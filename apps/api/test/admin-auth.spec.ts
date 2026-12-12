@@ -7,12 +7,14 @@ import type { App } from "supertest/types.js";
 
 import { AdminController } from "../src/admin-auth/admin-session.guard.js";
 import { IDLE_TIMEOUT_MS, MAX_TOTP_FAILURES } from "../src/admin-auth/admin-auth.service.js";
-import { CSRF_COOKIE, csrfTokenFor, hashToken, SESSION_COOKIE } from "../src/admin-auth/cookies.js";
-import { hashPassword } from "../src/admin-auth/passwords.js";
+import { CSRF_COOKIE, csrfTokenFor, SESSION_COOKIE } from "../src/admin-auth/cookies.js";
+import { hashPassword } from "../src/common/passwords.js";
+import { hashToken } from "../src/common/tokens.js";
 import { totpCodeAt } from "../src/admin-auth/totp.js";
 import { createApp } from "../src/app.js";
 import type { ErrorBody } from "../src/common/errors.js";
 import { PrismaService } from "../src/database/prisma.service.js";
+import { Browser } from "./browser.js";
 import { testConfig } from "./test-config.js";
 
 /** A route for verified admins only, to test the guard before real admin pages exist. */
@@ -28,64 +30,6 @@ class ProbeController {
 class ProbeModule {}
 
 const PASSWORD = "correct horse battery";
-
-/** Cookies of one browser. Supertest's cookie jar drops `Secure` cookies over http, so by hand. */
-class Browser {
-  cookies = new Map<string, string>();
-
-  constructor(private readonly http: () => App) {}
-
-  get session(): string | undefined {
-    return this.cookies.get(SESSION_COOKIE);
-  }
-
-  private headers(csrf: boolean): Record<string, string> {
-    const headers: Record<string, string> = {};
-    if (this.cookies.size > 0) {
-      headers.Cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
-    }
-    const token = this.cookies.get(CSRF_COOKIE);
-    if (csrf && token) headers["X-CSRF-Token"] = token;
-    return headers;
-  }
-
-  private store(res: request.Response): request.Response {
-    const setCookie = res.headers["set-cookie"] as unknown as string[] | undefined;
-    for (const line of setCookie ?? []) {
-      const [pair] = line.split(";");
-      const index = pair!.indexOf("=");
-      const name = pair!.slice(0, index);
-      const value = pair!.slice(index + 1);
-      if (value === "" || /expires=Thu, 01 Jan 1970/i.test(line)) this.cookies.delete(name);
-      else this.cookies.set(name, value);
-    }
-    return res;
-  }
-
-  post(path: string, body: object = {}, csrf = true): Call {
-    return this.call(request(this.http()).post(path).set(this.headers(csrf)).send(body));
-  }
-
-  get(path: string, csrf = true): Call {
-    return this.call(request(this.http()).get(path).set(this.headers(csrf)));
-  }
-
-  private call(test: request.Test): Call {
-    const stored = Promise.resolve(test).then((res) => this.store(res));
-    return Object.assign(stored, {
-      expect: async (status: number) => {
-        const res = await stored;
-        expect(res.status).toBe(status);
-        return res;
-      },
-    });
-  }
-}
-
-/** A request whose cookies are stored; `.expect(status)` like Supertest. */
-type Call = Promise<request.Response> & {
-  expect(status: number): Promise<request.Response>;
-};
 
 // Needs the local stack (`pnpm stack:up`) and applied migrations.
 describe("Admin authentication (integration)", () => {
@@ -256,7 +200,7 @@ describe("Admin authentication (integration)", () => {
   });
 
   describe("later sign-ins: two-factor code", () => {
-    it("requires a valid code (±1 step), each code only once", async () => {
+    it("requires a valid code (Â±1 step), each code only once", async () => {
       const { email, secret } = await enrolledAdmin();
       const browser = new Browser(http);
       const login = await browser.post(
@@ -267,7 +211,7 @@ describe("Admin authentication (integration)", () => {
       expect(login.body).toMatchObject({ step: "totp" });
       expect((await browser.get("/v1/admin/probe")).status).toBe(403);
 
-      // Two steps old: outside the ±1 window.
+      // Two steps old: outside the Â±1 window.
       const old = await browser.post("/v1/admin/auth/totp", {
         code: totpCodeAt(secret, Date.now() - 90_000),
       });

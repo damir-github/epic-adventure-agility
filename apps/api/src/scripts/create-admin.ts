@@ -7,7 +7,7 @@ import "reflect-metadata";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 
-import { MIN_PASSWORD_LENGTH, hashPassword } from "../admin-auth/passwords.js";
+import { hashPassword, MIN_PASSWORD_LENGTH, passwordProblem } from "../common/passwords.js";
 import { configOrExit } from "../bootstrap.js";
 import { PrismaService } from "../database/prisma.service.js";
 
@@ -34,8 +34,12 @@ try {
     fail(`An admin with the email ${email} already exists.`);
   }
   const password = await readPassword(`Password for ${email} (min. ${MIN_PASSWORD_LENGTH}): `);
-  if (password.length < MIN_PASSWORD_LENGTH) {
+  const problem = passwordProblem(password);
+  if (problem === "PASSWORD_TOO_SHORT") {
     fail(`The password must have at least ${MIN_PASSWORD_LENGTH} characters.`);
+  }
+  if (problem === "PASSWORD_TOO_COMMON") {
+    fail("This password is too common. Choose a less predictable one.");
   }
   if (process.stdin.isTTY && (await readPassword("Repeat the password: ")) !== password) {
     fail("The passwords do not match.");
@@ -65,7 +69,8 @@ function readPassword(prompt: string): Promise<string> {
     }
     rl.question("", (answer) => {
       rl.close();
-      resolve(answer);
+      // Windows PowerShell starts piped input with a byte order mark; it is not part of it.
+      resolve(answer.replace(/^\uFEFF/, ""));
     });
   });
 }

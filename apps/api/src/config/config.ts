@@ -23,6 +23,7 @@ const schema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   SMTP_SECURE: z.enum(["true", "false"]),
   MAIL_FROM: z.string().min(3),
+  ACCOUNT_URL: z.url({ protocol: /^https?$/ }),
 });
 
 /** Validated configuration. Injected by class; there is one instance per process. */
@@ -47,6 +48,11 @@ export abstract class AppConfig {
   };
   /** Sender, e.g. `Epic Adventure Agility <no-reply@example.com>`. */
   abstract readonly mailFrom: string;
+  /**
+   * Base URL of the public account pages (set password, reset password), without a trailing
+   * slash; email links point to `<accountUrl>/invite/<token>` (TS §6.1).
+   */
+  abstract readonly accountUrl: string;
 }
 
 export class ConfigError extends Error {
@@ -88,5 +94,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       secure: e.SMTP_SECURE === "true",
     },
     mailFrom: e.MAIL_FROM,
+    accountUrl: e.ACCOUNT_URL.replace(/\/+$/, ""),
   };
 }
