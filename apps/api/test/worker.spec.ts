@@ -31,8 +31,14 @@ describe("Worker (integration)", () => {
   });
 
   it("processes a ping job", async () => {
-    const job = await queue.add(SystemJob.Ping, {}, { removeOnComplete: true });
-    const result = (await job.waitUntilFinished(events, 10_000)) as PingResult;
-    expect(result.pong).toBe(true);
+    // Kept until the result is read: other test suites run workers too, and a job removed on
+    // completion can be gone before `waitUntilFinished` looks it up ("Missing key").
+    const job = await queue.add(SystemJob.Ping, {}, { removeOnComplete: false });
+    try {
+      const result = (await job.waitUntilFinished(events, 10_000)) as PingResult;
+      expect(result.pong).toBe(true);
+    } finally {
+      await job.remove();
+    }
   });
 });
