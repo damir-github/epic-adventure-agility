@@ -77,7 +77,7 @@ sign-in gets `409 DEVICE_LIMIT_REACHED` with the devices and a login ticket (10 
 - `src/app-auth/`: `AppAuthService` (sign-in with the device limit, rotation), `DevicesService`
   (list, sign out, `last_seen_at` at most every 10 minutes), `AppTokens` (JWTs).
 - App routes use `@AppAuth()`: they need `Authorization: Bearer <access token>`;
-  `@AppAuth("accessOrTicket")` also admits the login ticket. Inject the caller with
+  `@AppAuth({ loginTicket: true })` also admits the login ticket. Inject the caller with
   `@CurrentApp()` (`userId`, `deviceId`).
 - The device limit holds under parallel sign-ins because each sign-in locks the user row
   (`SELECT … FOR UPDATE`) while it counts and registers devices.
@@ -108,6 +108,24 @@ or email; an email change notifies both addresses and keeps devices signed in.
   `nextPasswordChangedAt()` (`src/common/passwords.ts`), which keeps the `pwd` claim of older
   access tokens from matching.
 
+## Terms and privacy (M1-07)
+
+`POST /v1/admin/terms-versions` (kind `terms` or `privacy`, version, HTTPS URL) publishes a version;
+the newest per kind is current, and `GET /v1/admin/terms-versions` lists all with how many active
+users accepted each. `GET /v1/me` returns the profile, devices, the current versions and
+`pendingTerms`; `POST /v1/me/terms/accept` records the accepted version IDs (only current ones:
+`409 TERMS_VERSION_NOT_CURRENT` otherwise).
+
+- Every `@AppAuth` route answers `403 TERMS_NOT_ACCEPTED` while a current version is not accepted.
+  Only me, terms, sign-out, devices and account deletion opt out with
+  `@AppAuth({ termsGate: false })`.
+- The gate reads Redis only (`TermsService.hasAcceptedCurrent`): `terms:current` (current version
+  IDs, rewritten on publish) and `terms-accepted:{userId}` (the current IDs the user was last found
+  to have accepted). Publishing changes `terms:current`, so every user is gated on their next request.
+- Tests: a published version gates every user in the database, so `test/serial/terms.spec.ts` runs
+  on its own after the parallel suites (`pnpm test` = `test:parallel`, then `test:serial`). Other
+  suites that call gated routes accept the current terms with `acceptCurrentTerms()` (`test/terms.ts`).
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.
@@ -120,4 +138,5 @@ or email; an email change notifies both addresses and keeps devices signed in.
   request and response bodies are classes with explicit `@ApiProperty` decorators (no Swagger CLI
   plugin). After a change run `pnpm contract:generate` at the root and commit the updated
   `packages/api-contract` (see its README). `src/openapi.ts` builds the document.
-- Tests: unit tests next to the code (`*.spec.ts`); integration tests in `test/` need the local stack.
+- Tests: unit tests next to the code (`*.spec.ts`); integration tests in `test/` need the local
+  stack; suites that change state all others see go in `test/serial/` (run alone, after the rest).

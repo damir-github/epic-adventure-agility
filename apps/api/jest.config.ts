@@ -18,7 +18,15 @@ const config: Config = {
     // Unit tests: next to the code, no external services.
     { ...shared, displayName: "unit", testMatch: ["<rootDir>/src/**/*.spec.ts"] },
     // Integration tests: need the local stack (`pnpm stack:up`) and a migrated database.
-    { ...shared, displayName: "integration", testMatch: ["<rootDir>/test/**/*.spec.ts"] },
+    {
+      ...shared,
+      displayName: "integration",
+      testMatch: ["<rootDir>/test/**/*.spec.ts"],
+      testPathIgnorePatterns: ["/node_modules/", "<rootDir>/test/serial/"],
+    },
+    // Integration tests that change state every other suite sees (e.g. publishing terms gates
+    // every user): `pnpm test` runs them on their own, after the others.
+    { ...shared, displayName: "serial", testMatch: ["<rootDir>/test/serial/**/*.spec.ts"] },
   ],
 };
 

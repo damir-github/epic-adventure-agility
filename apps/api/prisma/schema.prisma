@@ -86,9 +86,10 @@ model User {
   createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  invitations    Invitation[]
-  devices        Device[]
-  passwordResets PasswordReset[]
+  invitations     Invitation[]
+  devices         Device[]
+  passwordResets  PasswordReset[]
+  termsAcceptance TermsAcceptance[]
 
   @@index([createdAt])
   @@map("users")
@@ -184,4 +185,45 @@ model RefreshToken {
   @@index([deviceId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+// ---------- Terms and privacy (TS §4.1) [M1-07] ----------
+
+enum TermsKind {
+  terms
+  privacy
+
+  @@map("terms_kind")
+}
+
+/// Published versions of the terms of use and the privacy policy. The newest per kind is current;
+/// a user must have accepted both current versions to use the app (FR-AUTH-03).
+model TermsVersion {
+  id          String    @id @default(uuid()) @db.Uuid
+  kind        TermsKind
+  /// Shown to users, e.g. "2" or "2026-12".
+  version     String
+  /// Public page with the text.
+  url         String
+  publishedAt DateTime  @default(now()) @map("published_at") @db.Timestamptz(3)
+
+  acceptances TermsAcceptance[]
+
+  @@unique([kind, version])
+  @@index([kind, publishedAt])
+  @@map("terms_versions")
+}
+
+/// A user's acceptance of one terms version.
+model TermsAcceptance {
+  userId         String   @map("user_id") @db.Uuid
+  termsVersionId String   @map("terms_version_id") @db.Uuid
+  acceptedAt     DateTime @default(now()) @map("accepted_at") @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  termsVersion TermsVersion @relation(fields: [termsVersionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, termsVersionId])
+  @@index([termsVersionId])
+  @@map("terms_acceptances")
 }

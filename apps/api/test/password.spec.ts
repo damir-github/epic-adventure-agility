@@ -19,6 +19,7 @@ import type { UserSummary } from "../src/users/users.dto.js";
 import { WorkerModule } from "../src/worker.module.js";
 import { Browser } from "./browser.js";
 import { waitForMail } from "./mailpit.js";
+import { acceptCurrentTerms } from "./terms.js";
 import { testConfig } from "./test-config.js";
 
 const ADMIN_PASSWORD = "correct horse battery";
@@ -60,6 +61,8 @@ describe("Password reset, password change, email change (integration)", () => {
         passwordChangedAt: status === "invited" ? null : new Date(),
       },
     });
+    // Password change is behind the terms gate.
+    await acceptCurrentTerms(prisma, user.id);
     return { id: user.id, email };
   }
 

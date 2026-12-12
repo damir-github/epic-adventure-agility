@@ -8,20 +8,34 @@ import {
   SetMetadata,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { ApiBearerAuth, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiForbiddenResponse, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import type { Request } from "express";
 
 import { AppException, ErrorBody } from "../common/errors.js";
+import { TermsService } from "../terms/terms.service.js";
 import { type AccessClaims, AppTokens } from "./app-tokens.js";
 import { AuthStatusCache } from "./auth-status.cache.js";
 import { DevicesService } from "./devices.service.js";
 
-/**
- * What an app route accepts as `Authorization: Bearer`:
- * - `access`: an access token (the default).
- * - `accessOrTicket`: also the login ticket of a `409 DEVICE_LIMIT_REACHED` (device routes).
- */
-export type AppAuthMode = "access" | "accessOrTicket";
+/** Options of `@AppAuth`. */
+export interface AppAuthOptions {
+  /**
+   * Also accept the login ticket of a `409 DEVICE_LIMIT_REACHED` as `Authorization: Bearer`
+   * (device routes). Default false.
+   */
+  loginTicket?: boolean;
+  /**
+   * Answer `403 TERMS_NOT_ACCEPTED` while the user has not accepted the current terms and privacy
+   * policy. Default true; off only for me, terms, sign-out, devices and account deletion
+   * (TS §5.1, FR-AUTH-03).
+   */
+  termsGate?: boolean;
+}
+
+interface AppAuthSettings {
+  loginTicket: boolean;
+  termsGate: boolean;
+}
 
 const APP_AUTH = "eaa:app-auth";
 
@@ -35,22 +49,36 @@ export interface AppPrincipal {
 }
 
 /** Marks an app route (or controller) that needs a signed-in app (TS §5.1, §6.2). */
-export function AppAuth(mode: AppAuthMode = "access"): ClassDecorator & MethodDecorator {
-  return applyDecorators(
-    SetMetadata(APP_AUTH, mode),
+export function AppAuth(options: AppAuthOptions = {}): ClassDecorator & MethodDecorator {
+  const settings: AppAuthSettings = {
+    loginTicket: options.loginTicket ?? false,
+    termsGate: options.termsGate ?? true,
+  };
+  const decorators = [
+    SetMetadata(APP_AUTH, settings),
     ApiBearerAuth(APP_BEARER_SCHEME),
     ApiUnauthorizedResponse({
       type: ErrorBody,
-      description:
-        mode === "access"
-          ? "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. " +
-            "`DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign " +
-            "in again. `ACCOUNT_BLOCKED`: the user is blocked."
-          : "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. " +
-            "`DEVICE_SIGNED_OUT`: this device was signed out; sign in again. " +
-            "`ACCOUNT_BLOCKED`: the user is blocked.",
+      description: settings.loginTicket
+        ? "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. " +
+          "`DEVICE_SIGNED_OUT`: this device was signed out; sign in again. " +
+          "`ACCOUNT_BLOCKED`: the user is blocked."
+        : "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. " +
+          "`DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign " +
+          "in again. `ACCOUNT_BLOCKED`: the user is blocked.",
     }),
-  );
+  ];
+  if (settings.termsGate) {
+    decorators.push(
+      ApiForbiddenResponse({
+        type: ErrorBody,
+        description:
+          "`TERMS_NOT_ACCEPTED`: a new version of the terms or privacy policy is waiting; " +
+          "show `pendingTerms` of `getMe` and accept them with `acceptTerms`.",
+      }),
+    );
+  }
+  return applyDecorators(...decorators);
 }
 
 type AppRequest = Request & { appPrincipal?: AppPrincipal };
@@ -67,7 +95,7 @@ export const CurrentApp = createParamDecorator(
 /**
  * Global guard; acts only on routes marked `@AppAuth`. Checks the JWT, then the user and device
  * status in the Redis cache (TS §6.2): a blocked user, a signed-out device or a changed password
- * fails on the next request. Records the device's last use.
+ * fails on the next request. Records the device's last use. Then the terms gate (TS §5.1).
  */
 @Injectable()
 export class AppAuthGuard implements CanActivate {
@@ -76,14 +104,15 @@ export class AppAuthGuard implements CanActivate {
     private readonly tokens: AppTokens,
     private readonly devices: DevicesService,
     private readonly status: AuthStatusCache,
+    private readonly terms: TermsService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const mode = this.reflector.getAllAndOverride<AppAuthMode | undefined>(APP_AUTH, [
+    const settings = this.reflector.getAllAndOverride<AppAuthSettings | undefined>(APP_AUTH, [
       context.getHandler(),
       context.getClass(),
     ]);
-    if (!mode) return true;
+    if (!settings) return true;
 
     const req = context.switchToHttp().getRequest<AppRequest>();
     const token = bearerToken(req);
@@ -94,9 +123,13 @@ export class AppAuthGuard implements CanActivate {
       await this.checkAccess(claims);
       req.appPrincipal = { userId: claims.sub, deviceId: claims.did };
       await this.devices.touch(claims.did);
+      if (settings.termsGate && !(await this.terms.hasAcceptedCurrent(claims.sub))) {
+        throw termsNotAccepted();
+      }
       return true;
     }
-    if (mode === "accessOrTicket") {
+    // A login ticket is for device routes only, which have no terms gate.
+    if (settings.loginTicket) {
       const userId = await this.tokens.verifyLoginTicket(token);
       if (userId) {
         await this.checkUser(userId);
@@ -149,6 +182,14 @@ function deviceSignedOut(): AppException {
     "DEVICE_SIGNED_OUT",
     "This device was signed out. Sign in again.",
     HttpStatus.UNAUTHORIZED,
+  );
+}
+
+function termsNotAccepted(): AppException {
+  return new AppException(
+    "TERMS_NOT_ACCEPTED",
+    "Accept the current terms of use and privacy policy first.",
+    HttpStatus.FORBIDDEN,
   );
 }
 
