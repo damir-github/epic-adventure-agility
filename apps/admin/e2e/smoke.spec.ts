@@ -40,6 +40,7 @@ test("dashboard reports a dependency that is down", async ({ page }) => {
 
 test("navigation opens a page inside the admin layout", async ({ page }) => {
   await page.route("**/v1/health", (route) => route.abort());
+  await page.route("**/v1/admin/courses", (route) => route.fulfill({ json: { items: [] } }));
   await page.goto("/dashboard");
 
   await page.getByRole("link", { name: "Courses" }).click();

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Implementation plan (MVP) |
-| **Version** | 0.5 (draft, for refinement) |
+| **Version** | 0.6 (draft, for refinement) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 (FS), [Technical specification](technical-specification.md) v0.5 (TS) |
@@ -18,6 +18,7 @@
 | 0.3 | 2026-12-10 | Mockups as UI reference: principle B7, a **Mockups** line and a matching acceptance criterion in every task that builds screens or pages, rule 3.2.6. |
 | 0.4 | 2026-12-10 | M0-02 and M3-03 use RustFS instead of MinIO (TS v0.5). |
 | 0.5 | 2026-12-10 | Task status marks on headings (✅ done, 🟡 merged with open criteria) and PR fields as links (rule 3.2.2, 3.2.3). |
+| 0.6 | 2026-12-12 | Parts of the Admin §3 screens that need later data moved out of M2-02 into the tasks that build it: editor links (M2-03), cover image processing (M2-05), video status on the course page (M3-01), users with access (M4-03), workouts containing a course (M6-07). |
 
 ---
 
@@ -316,17 +317,17 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Exactly one warm-up and one cool-down block exist after migration.
 - [x] A seed script creates a sample course for local development.
 
-#### M2-02 Courses and sections in the admin
-**Branch:** `feature/admin-courses` · **PR:** — · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §5.3, §10
+#### M2-02 Courses and sections in the admin ✅
+**Branch:** `feature/admin-courses` · **PR:** [#41](https://github.com/damir-github/epic-adventure-agility/pull/41) · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §5.3, §10
 
 **Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): courses list, course detail.
 
-- [ ] Screens match the listed mockups in layout, content and states (rule 3.2.6).
-- [ ] The admin creates and edits courses (title, description, cover image) and sections.
-- [ ] Courses, sections and exercises can be reordered by dragging; the order is saved.
-- [ ] Courses switch between draft and published.
-- [ ] Deleting a course or section asks for confirmation; deleted courses disappear from admin lists.
-- [ ] Pages follow the admin mockups.
+- [x] Screens match the listed mockups in layout, content and states (rule 3.2.6).
+- [x] The admin creates and edits courses (title, description, cover image) and sections.
+- [x] Courses, sections and exercises can be reordered by dragging; the order is saved.
+- [x] Courses switch between draft and published.
+- [x] Deleting a course or section asks for confirmation; deleted courses disappear from admin lists.
+- [x] Pages follow the admin mockups.
 
 #### M2-03 Exercise editor
 **Branch:** `feature/admin-exercise-editor` · **PR:** — · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §4.2, §10
@@ -339,6 +340,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] The prerequisite picker offers only exercises of the same course and never the exercise itself.
 - [ ] The admin maintains the skill category and equipment lists.
 - [ ] Exercises switch between draft and published and can be deleted (soft delete) after confirmation.
+- [ ] The course page opens the editor from an exercise row and from "+ Exercise" on a section (left out of M2-02).
 
 #### M2-04 Generic exercises and warm-up / cool-down blocks
 **Branch:** `feature/generic-exercises-blocks` · **PR:** — · **FS:** FR-ADM-CONT-05, FR-ADM-CONT-06 · **TS:** §4.2, §5.3, §7
@@ -363,6 +365,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] A 7th photo is refused (`409 PHOTO_LIMIT`) and the upload control is disabled at 6.
 - [ ] Captions up to 120 characters can be added and edited; drag reorder is saved; delete removes the row and its stored objects.
 - [ ] Everything above also works for generic exercises.
+- [ ] Course cover images (stored as uploaded since M2-02) get the same processing: EXIF rotation, metadata removed, WebP versions.
 
 **Exit check:** Playwright test creates a course with a section, two exercises with a prerequisite and photos, both blocks, and publishes them.
 
@@ -380,6 +383,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] Completing the upload sets the status to `processing` and queues `video.transcode`.
 - [ ] The editor shows uploading, processing, ready and failed (with message), updated by polling.
 - [ ] An anonymous request for an original file is refused.
+- [ ] The course page shows each exercise's video status and poster thumbnail, as in the course detail mockup (left out of M2-02).
 
 #### M3-02 Transcoding and encryption
 **Branch:** `feature/video-transcode` · **PR:** — · **FS:** FR-VID-02, FR-VID-03, FR-ADM-CONT-08 · **TS:** §8.2, §12
@@ -455,6 +459,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] The users list searches by name or email (partial, case-insensitive) and is paginated.
 - [ ] The user page shows status, course checkboxes with note, access history, devices (model, last use) with sign-out, block/unblock, resend invitation and last trained date.
 - [ ] The user page shows no dogs, sessions, ratings or notes.
+- [ ] The courses list and the course page show the number of users with access to each course (Admin §3 mockups; left out of M2-02).
 
 #### M4-04 Content endpoint
 **Branch:** `feature/app-content` · **PR:** — · **FS:** FR-COURSE-01, FR-COURSE-04 · **TS:** §5.2, §7
@@ -638,6 +643,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [ ] `GET …/usage` returns the number of distinct users whose workouts contain the course or exercise.
 - [ ] Before unpublishing or deleting a course or exercise, the admin sees this number in the confirmation dialog.
 - [ ] The count is correct for a fixture with several users and duplicate items.
+- [ ] The course page shows how many workouts contain the course's exercises ("In users' workouts", Admin §3 course detail).
 
 **Exit check:** a dog and a workout created offline on phone A (iOS) appear on phone B (Android) after both are online.
 

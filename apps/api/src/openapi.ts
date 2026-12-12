@@ -24,6 +24,15 @@ const CONTRACT_CONFIG: AppConfig = {
   accountUrl: "http://localhost/account",
   // A fixed throw-away key: the contract does not depend on it.
   jwtKeys: generateKeyPairSync("ed25519"),
+  storage: {
+    endpoint: "http://localhost:9000",
+    region: "eu-central-1",
+    accessKeyId: "contract",
+    secretAccessKey: "contract",
+    forcePathStyle: true,
+    privateBucket: "private",
+    mediaBucket: "media",
+  },
 };
 
 /**
@@ -55,6 +64,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     .addTag("system", "Health and service information")
     .addTag("admin-auth", "Admin sign-in with two-factor authentication (cookie session)")
     .addTag("admin-users", "App users: list, create and invite")
+    .addTag("admin-content", "Courses, sections and exercises")
     .addTag("account", "Public account pages: set password from an invitation")
     .addTag("auth", "App sign-in, token refresh and sign-out")
     .addTag("devices", "Signed-in devices of the app user (at most 3)")

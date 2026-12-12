@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Technical specification (mobile apps, backend, admin web app, video delivery) |
-| **Version** | 0.11 (draft, for refinement) |
+| **Version** | 0.12 (draft, for refinement) |
 | **Date** | 2026-12-12 |
 | **Status** | Draft |
 | **Based on** | [Functional specification](functional-specification.md) v0.11 |
@@ -25,6 +25,7 @@
 | 0.9 | 2026-12-12 | Immediate revocation as built in M1-05 (sections 6.2, 5.3): the status cache is written through after every change and filled with `SET NX`, so a request that read the old status cannot restore it; app requests of a blocked user answer `401 ACCOUNT_BLOCKED`, of a signed-out device or after a password change `401 DEVICE_SIGNED_OUT`; blocking signs out every device, unblocking returns the user to `active` (or `invited` without a password) and devices stay signed out. |
 | 0.10 | 2026-12-12 | Passwords and email change as built in M1-06 (sections 5.2, 6.1): `GET /auth/password/reset/{token}` lets the page show the email; reset links answer 404 `RESET_LINK_INVALID` or 410 `RESET_LINK_EXPIRED` / `RESET_LINK_USED`, and completing one also ends the user's other open links; only active users get a link; a wrong current password answers 400 `CURRENT_PASSWORD_INCORRECT`; a new `password_changed_at` is at least one second after the previous one, so older access tokens never match the `pwd` claim. |
 | 0.11 | 2026-12-12 | Content data model as built in M2-01 (section 4.2): sections are soft-deleted like courses; exercise equipment is the join table `exercise_equipment`; the section foreign key includes the course, an exercise's course never changes, and blocks take generic exercises only (triggers); exactly one of reps or duration also in `block_items`; `current_video_id` is added with `videos` in M3-01. |
+| 0.12 | 2026-12-12 | Courses and sections as built in M2-02 (sections 4.2, 5.3): `PUT/DELETE /courses/{id}/cover` (JPEG, PNG or WebP up to 5 MB, sent through the API into the private bucket; the admin gets a pre-signed URL); reorder requests list the moved items, which take the places they hold now (`409 ORDER_OUTDATED` if one was deleted); deleting a section soft-deletes it with its exercises. |
 
 ---
 
@@ -167,7 +168,7 @@ PostgreSQL schema, managed by Prisma migrations. All primary keys are UUIDs. All
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `courses` | id, title, description, cover_image_key, status (`draft`/`published`), sort_order, deleted_at | |
+| `courses` | id, title, description, cover_image_key, status (`draft`/`published`), sort_order, deleted_at | The cover is an object in the private bucket (`courses/{id}/cover-…`); the admin reads it through a pre-signed URL. |
 | `sections` | id, course_id, title, sort_order, deleted_at | Soft-deleted like courses, because soft-deleted exercises keep pointing to them. Unique (id, course_id): target of the exercises' section foreign key. |
 | `exercises` | id, course_id (**NULL = generic exercise**), section_id (NULL for generic), title, steps (text[] 3–5), goal, common_mistakes (text[]), skill_category_id, level (`basic`/`advanced`), suitable_for, min_age_months, contraindications, default_sets, default_reps, default_duration_s, default_rest_s, safety_note, status, current_video_id, sort_order, deleted_at | Check: `(course_id IS NULL) = (section_id IS NULL)`; foreign key (section_id, course_id) → sections, so the section is in the same course. Exactly one of reps and duration is set. `course_id` never changes (trigger). `current_video_id` is added with `videos` (M3-01). Steps (3–5) are checked by the API so drafts can be saved incomplete. |
 | `exercise_prerequisites` | exercise_id, prerequisite_id | Trigger: both exercises have the same non-null `course_id`; check: never the exercise itself (FR-ADM-CONT-01). |
@@ -253,7 +254,7 @@ Exercise history (FR-LOG-03) is computed in the app from synced sessions; no ext
 |---|---|---|
 | Auth | `POST /auth/login` → TOTP step `POST /auth/totp` · `POST /auth/logout` · TOTP enrolment | FR-ADM-AUTH-01 |
 | Admins | `GET/POST /admins` · `PATCH /admins/{id}` | FR-ADM-AUTH-02 |
-| Courses, sections, exercises | CRUD, `POST …/reorder`, `POST …/publish`, `POST …/unpublish`, `GET …/usage` (number of users whose workouts contain it) | FR-ADM-CONT-01, 03, 07 |
+| Courses, sections, exercises | CRUD, `POST …/reorder`, `POST …/publish`, `POST …/unpublish`, `GET …/usage` (number of users whose workouts contain it). As built (M2-02): `GET/POST /courses` · `POST /courses/reorder` · `GET/PATCH/DELETE /courses/{id}` · `POST /courses/{id}/publish` / `unpublish` · `PUT/DELETE /courses/{id}/cover` (multipart, ≤ 5 MB) · `POST /courses/{id}/sections` · `POST /courses/{id}/sections/reorder` · `PATCH/DELETE /sections/{id}` · `POST /sections/{id}/exercises/reorder`. A reorder lists the moved items; they take the places they hold now, others keep theirs (`409 ORDER_OUTDATED` if one is gone). | FR-ADM-CONT-01, 03, 07 |
 | Generic exercises, blocks | CRUD for exercises with `course_id = null`; `PUT /blocks/{kind}` (items) | FR-ADM-CONT-05, 06, 07 |
 | Videos | `POST /exercises/{id}/videos` (create upload, S3 multipart pre-signed parts) · `POST /videos/{id}/complete` · `GET /videos/{id}` (status) · `POST /videos/{id}/playback` (admin preview) | FR-ADM-CONT-02, 04, 08 |
 | Exercise photos | `POST /exercises/{id}/photos` (create row + pre-signed PUT URL; `409 PHOTO_LIMIT` at 6) · `POST /photos/{id}/complete` · `PATCH /photos/{id}` (caption) · `PUT /exercises/{id}/photos/order` · `DELETE /photos/{id}` | FR-ADM-CONT-09 |

@@ -26,6 +26,13 @@ const schema = z.object({
   SMTP_SECURE: z.enum(["true", "false"]),
   MAIL_FROM: z.string().min(3),
   ACCOUNT_URL: z.url({ protocol: /^https?$/ }),
+  S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
+  S3_REGION: z.string().min(1),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_FORCE_PATH_STYLE: z.enum(["true", "false"]),
+  S3_BUCKET_PRIVATE: z.string().min(3),
+  S3_BUCKET_MEDIA: z.string().min(3),
   JWT_PRIVATE_KEY: z
     .string()
     .refine(
@@ -80,6 +87,19 @@ export abstract class AppConfig {
    * (TS §6.2). The public key is derived from `JWT_PRIVATE_KEY`.
    */
   abstract readonly jwtKeys: { readonly privateKey: KeyObject; readonly publicKey: KeyObject };
+  /** S3-compatible object storage (TS §2, §14): RustFS locally. */
+  abstract readonly storage: {
+    readonly endpoint: string;
+    readonly region: string;
+    readonly accessKeyId: string;
+    readonly secretAccessKey: string;
+    /** Path-style URLs (`http://host/bucket/key`), needed for RustFS. */
+    readonly forcePathStyle: boolean;
+    /** Originals, photos, covers, audio: never public; read through pre-signed URLs only. */
+    readonly privateBucket: string;
+    /** Encrypted HLS segments and posters, served by the CDN. */
+    readonly mediaBucket: string;
+  };
 }
 
 export class ConfigError extends Error {
@@ -123,6 +143,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     mailFrom: e.MAIL_FROM,
     accountUrl: e.ACCOUNT_URL.replace(/\/+$/, ""),
     jwtKeys: ed25519KeyPair(e.JWT_PRIVATE_KEY),
+    storage: {
+      endpoint: e.S3_ENDPOINT,
+      region: e.S3_REGION,
+      accessKeyId: e.S3_ACCESS_KEY_ID,
+      secretAccessKey: e.S3_SECRET_ACCESS_KEY,
+      forcePathStyle: e.S3_FORCE_PATH_STYLE === "true",
+      privateBucket: e.S3_BUCKET_PRIVATE,
+      mediaBucket: e.S3_BUCKET_MEDIA,
+    },
   };
 }
 

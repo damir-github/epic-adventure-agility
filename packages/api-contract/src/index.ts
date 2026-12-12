@@ -18,6 +18,14 @@ export type UserList = components["schemas"]["UserList"];
 export type UserStatus = components["schemas"]["UserStatus"];
 export type UserStatusFilter = components["schemas"]["UserStatusFilter"];
 export type InvitationInfo = components["schemas"]["InvitationInfo"];
+export type ContentStatus = components["schemas"]["ContentStatus"];
+export type ExerciseLevel = components["schemas"]["ExerciseLevel"];
+export type CourseSummary = components["schemas"]["CourseSummary"];
+export type CourseList = components["schemas"]["CourseList"];
+export type CourseDetail = components["schemas"]["CourseDetail"];
+export type SectionSummary = components["schemas"]["SectionSummary"];
+export type SectionDetail = components["schemas"]["SectionDetail"];
+export type ExerciseRow = components["schemas"]["ExerciseRow"];
 
 export type ApiClient = Client<paths>;
 
