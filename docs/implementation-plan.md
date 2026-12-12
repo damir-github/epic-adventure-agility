@@ -296,7 +296,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Both jobs are idempotent and tested with a controlled clock.
 
 #### M1-09 Exit check: full account path ✅
-**Branch:** `chore/m1-exit-check` · **PR:** — · **FS:** FR-AUTH-01, 02, 06, 07, FR-ADM-USER-02, 05
+**Branch:** `chore/m1-exit-check` · **PR:** [#36](https://github.com/damir-github/epic-adventure-agility/pull/36) · **FS:** FR-AUTH-01, 02, 06, 07, FR-ADM-USER-02, 05
 
 - [x] One integration test runs the exit check below through the HTTP API only (admin and app routes, invitation link from the email).
 - [x] It runs in CI with the other integration tests.
