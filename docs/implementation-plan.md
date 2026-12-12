@@ -269,7 +269,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Block and unblock are available as admin endpoints.
 
 #### M1-06 Password reset, password change, email change ✅
-**Branch:** `feature/password-reset` · **PR:** — · **FS:** FR-AUTH-02, FR-AUTH-08, FR-ADM-USER-07 · **TS:** §6.1
+**Branch:** `feature/password-reset` · **PR:** [#33](https://github.com/damir-github/epic-adventure-agility/pull/33) · **FS:** FR-AUTH-02, FR-AUTH-08, FR-ADM-USER-07 · **TS:** §6.1
 
 **Mockups:** [Mobile §1](mockups/mobile-app.html#g-account): set password (same page used for reset).
 
