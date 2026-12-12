@@ -318,7 +318,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] A seed script creates a sample course for local development.
 
 #### M2-02 Courses and sections in the admin ✅
-**Branch:** `feature/admin-courses` · **PR:** — · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §5.3, §10
+**Branch:** `feature/admin-courses` · **PR:** [#41](https://github.com/damir-github/epic-adventure-agility/pull/41) · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §5.3, §10
 
 **Mockups:** [Admin §3](mockups/admin-web-app.html#g-content): courses list, course detail.
 
