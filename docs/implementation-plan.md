@@ -281,7 +281,7 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 - [x] Admin email change rejects an email that is already used, sends notices to the old and the new address and keeps existing devices signed in. *(`PATCH /admin/users/{id}`; the change-email dialog comes with the user page actions in M9.)*
 
 #### M1-07 Terms and privacy acceptance ✅
-**Branch:** `feature/terms` · **PR:** PRLINK · **FS:** FR-AUTH-03 · **TS:** §4.1, §5.1
+**Branch:** `feature/terms` · **PR:** [#34](https://github.com/damir-github/epic-adventure-agility/pull/34) · **FS:** FR-AUTH-03 · **TS:** §4.1, §5.1
 
 - [x] An admin endpoint publishes a new terms or privacy version (version, URL).
 - [x] `GET /me` returns profile, status, devices and the versions the user still has to accept.
