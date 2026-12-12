@@ -10,6 +10,7 @@ Start the local stack first (`pnpm stack:up`, see `infra/README.md`) and create 
 
 ```powershell
 pnpm --filter @eaa/api db:migrate      # apply migrations
+pnpm --filter @eaa/api db:seed         # builds, then adds sample content (course, blocks); safe to repeat
 pnpm --filter @eaa/api dev             # API on http://localhost:3000 (watch mode)
 pnpm --filter @eaa/api dev:worker      # worker (second terminal)
 pnpm --filter @eaa/api build

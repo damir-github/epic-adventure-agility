@@ -307,14 +307,14 @@ Every task has an ID `Mx-yy` (milestone, task number), a branch, a **PR** field,
 
 **Goal:** the admin creates the complete course structure, generic exercises, warm-up/cool-down blocks and exercise photos.
 
-#### M2-01 Content data model
-**Branch:** `feature/content-model` · **PR:** — · **TS:** §4.2
+#### M2-01 Content data model ✅
+**Branch:** `feature/content-model` · **PR:** [#40](https://github.com/damir-github/epic-adventure-agility/pull/40) · **TS:** §4.2
 
-- [ ] Migrations create `courses`, `sections`, `exercises`, `exercise_prerequisites`, `skill_categories`, `equipment`, `blocks`, `block_items`.
-- [ ] The database enforces `(course_id IS NULL) = (section_id IS NULL)`, reps-or-duration, and prerequisites within the same course.
-- [ ] Courses and exercises are soft-deleted (`deleted_at`).
-- [ ] Exactly one warm-up and one cool-down block exist after migration.
-- [ ] A seed script creates a sample course for local development.
+- [x] Migrations create `courses`, `sections`, `exercises`, `exercise_prerequisites`, `skill_categories`, `equipment`, `blocks`, `block_items`.
+- [x] The database enforces `(course_id IS NULL) = (section_id IS NULL)`, reps-or-duration, and prerequisites within the same course.
+- [x] Courses and exercises are soft-deleted (`deleted_at`).
+- [x] Exactly one warm-up and one cool-down block exist after migration.
+- [x] A seed script creates a sample course for local development.
 
 #### M2-02 Courses and sections in the admin
 **Branch:** `feature/admin-courses` · **PR:** — · **FS:** FR-ADM-CONT-01, FR-ADM-CONT-03 · **TS:** §5.3, §10
