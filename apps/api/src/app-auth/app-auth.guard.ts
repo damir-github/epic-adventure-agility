@@ -12,7 +12,8 @@ import { ApiBearerAuth, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import type { Request } from "express";
 
 import { AppException, ErrorBody } from "../common/errors.js";
-import { AppTokens } from "./app-tokens.js";
+import { type AccessClaims, AppTokens } from "./app-tokens.js";
+import { AuthStatusCache } from "./auth-status.cache.js";
 import { DevicesService } from "./devices.service.js";
 
 /**
@@ -42,8 +43,12 @@ export function AppAuth(mode: AppAuthMode = "access"): ClassDecorator & MethodDe
       type: ErrorBody,
       description:
         mode === "access"
-          ? "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it."
-          : "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket.",
+          ? "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token; refresh it. " +
+            "`DEVICE_SIGNED_OUT`: this device was signed out (or the password changed); sign " +
+            "in again. `ACCOUNT_BLOCKED`: the user is blocked."
+          : "`ACCESS_TOKEN_INVALID`: missing, expired or invalid access token or login ticket. " +
+            "`DEVICE_SIGNED_OUT`: this device was signed out; sign in again. " +
+            "`ACCOUNT_BLOCKED`: the user is blocked.",
     }),
   );
 }
@@ -60,8 +65,9 @@ export const CurrentApp = createParamDecorator(
 );
 
 /**
- * Global guard; acts only on routes marked `@AppAuth`. Checks the JWT and records the device's
- * last use. (The user and device status checks of TS §6.2 come with M1-05.)
+ * Global guard; acts only on routes marked `@AppAuth`. Checks the JWT, then the user and device
+ * status in the Redis cache (TS §6.2): a blocked user, a signed-out device or a changed password
+ * fails on the next request. Records the device's last use.
  */
 @Injectable()
 export class AppAuthGuard implements CanActivate {
@@ -69,6 +75,7 @@ export class AppAuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokens: AppTokens,
     private readonly devices: DevicesService,
+    private readonly status: AuthStatusCache,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -84,6 +91,7 @@ export class AppAuthGuard implements CanActivate {
 
     const claims = await this.tokens.verifyAccessToken(token);
     if (claims) {
+      await this.checkAccess(claims);
       req.appPrincipal = { userId: claims.sub, deviceId: claims.did };
       await this.devices.touch(claims.did);
       return true;
@@ -91,11 +99,34 @@ export class AppAuthGuard implements CanActivate {
     if (mode === "accessOrTicket") {
       const userId = await this.tokens.verifyLoginTicket(token);
       if (userId) {
+        await this.checkUser(userId);
         req.appPrincipal = { userId };
         return true;
       }
     }
     throw accessTokenInvalid();
+  }
+
+  private async checkAccess(claims: AccessClaims): Promise<void> {
+    const [user, device] = await Promise.all([
+      this.status.user(claims.sub),
+      this.status.device(claims.did),
+    ]);
+    if (user.status === "blocked") throw accountBlocked();
+    if (
+      user.status !== "active" ||
+      user.pwd !== claims.pwd ||
+      device.revoked ||
+      device.userId !== claims.sub
+    ) {
+      throw deviceSignedOut();
+    }
+  }
+
+  private async checkUser(userId: string): Promise<void> {
+    const user = await this.status.user(userId);
+    if (user.status === "blocked") throw accountBlocked();
+    if (user.status !== "active") throw accessTokenInvalid();
   }
 }
 
@@ -103,6 +134,22 @@ function bearerToken(req: Request): string | undefined {
   const header = req.header("authorization");
   const match = header ? /^Bearer\s+(\S+)$/i.exec(header) : null;
   return match?.[1];
+}
+
+function accountBlocked(): AppException {
+  return new AppException(
+    "ACCOUNT_BLOCKED",
+    "This account is blocked. Contact the school.",
+    HttpStatus.UNAUTHORIZED,
+  );
+}
+
+function deviceSignedOut(): AppException {
+  return new AppException(
+    "DEVICE_SIGNED_OUT",
+    "This device was signed out. Sign in again.",
+    HttpStatus.UNAUTHORIZED,
+  );
 }
 
 function accessTokenInvalid(): AppException {

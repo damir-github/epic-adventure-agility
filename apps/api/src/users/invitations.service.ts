@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 
+import { AuthStatusCache } from "../app-auth/auth-status.cache.js";
 import { AppException } from "../common/errors.js";
 import { hashPassword, MIN_PASSWORD_LENGTH, passwordProblem } from "../common/passwords.js";
 import { hashToken } from "../common/tokens.js";
@@ -18,7 +19,10 @@ const TOKEN_FORMAT = /^[\w-]{43}$/;
 export class InvitationsService {
   private readonly logger = new Logger(InvitationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly status: AuthStatusCache,
+  ) {}
 
   async info(token: string): Promise<InvitationInfo> {
     const { user, expiresAt } = await this.validInvitation(token);
@@ -56,6 +60,7 @@ export class InvitationsService {
       });
       if (activated.count === 0) throw invitationInvalid();
     });
+    await this.status.userChanged(invitation.userId);
     this.logger.log({ userId: invitation.userId }, "Invitation accepted");
   }
 

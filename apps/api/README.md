@@ -82,6 +82,19 @@ sign-in gets `409 DEVICE_LIMIT_REACHED` with the devices and a login ticket (10 
 - The device limit holds under parallel sign-ins because each sign-in locks the user row
   (`SELECT … FOR UPDATE`) while it counts and registers devices.
 
+## Revocation and blocking (M1-05)
+
+Every `@AppAuth` request checks the Redis cache `user:{id}` (status, `pwd`) and `device:{id}`
+(owner, revoked), 60 s TTL, in `AuthStatusCache`. A blocked user answers `401 ACCOUNT_BLOCKED`; a
+signed-out device or an access token from before a password change answers
+`401 DEVICE_SIGNED_OUT`. `POST /v1/admin/users/{id}/block` signs out every device of the user;
+`…/unblock` lets them sign in again (old devices stay signed out).
+
+- After changing a user's status or password, call `AuthStatusCache.userChanged(id)`; to sign
+  out devices use `DevicesService.revoke` / `revokeAll`, which update the cache themselves. The
+  cache is written after the commit and filled only with `SET NX`, so a request that read the old
+  value cannot put it back.
+
 ## Conventions
 
 - ES modules (NestJS 12 is ESM-only): relative imports end in `.js`.

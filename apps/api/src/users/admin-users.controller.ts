@@ -63,4 +63,34 @@ export class AdminUsersController {
   resend(@Param("id", ParseUUIDPipe) id: string): Promise<UserSummary> {
     return this.users.resendInvitation(id);
   }
+
+  @Post(":id/block")
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: "blockUser",
+    summary: "Block a user",
+    description:
+      "The user cannot sign in, and every device is signed out: their next request fails. " +
+      "Blocking a blocked user changes nothing.",
+  })
+  @ApiOkResponse({ type: UserSummary })
+  @ApiNotFoundResponse({ type: ErrorBody, description: "`USER_NOT_FOUND`." })
+  block(@Param("id", ParseUUIDPipe) id: string): Promise<UserSummary> {
+    return this.users.block(id);
+  }
+
+  @Post(":id/unblock")
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: "unblockUser",
+    summary: "Unblock a user",
+    description:
+      "Back to `active` (or `invited` if no password was set yet). Devices stay signed out; " +
+      "the user signs in again.",
+  })
+  @ApiOkResponse({ type: UserSummary })
+  @ApiNotFoundResponse({ type: ErrorBody, description: "`USER_NOT_FOUND`." })
+  unblock(@Param("id", ParseUUIDPipe) id: string): Promise<UserSummary> {
+    return this.users.unblock(id);
+  }
 }
